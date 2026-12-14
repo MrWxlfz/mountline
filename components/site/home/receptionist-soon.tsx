@@ -9,7 +9,7 @@ export function ReceptionistSoon() {
           <span className="pill-soon"><i aria-hidden="true" />{r.pill}</span>
           <h2>{r.title}</h2>
           <p className="lead">{r.lead}</p>
-          <div className="btns"><a className="btn btn-light hit" href="/receptionist/early-access">Try the demo</a></div>
+          <div className="btns"><a className="btn btn-light hit" href="/receptionist">Try the demo</a></div>
         </div>
         <div className="call" role="group" aria-label={r.call.label}>
           <div className="call-h"><b><i aria-hidden="true" />{r.call.title}</b><span>{r.call.when}</span></div>

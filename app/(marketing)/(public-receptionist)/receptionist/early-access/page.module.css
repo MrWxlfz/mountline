@@ -20,6 +20,14 @@
   margin: 0;
 }
 
+.landing .heroActions .bookingLink {
+  height: auto;
+  padding-block: 10px;
+  text-align: center;
+  line-height: 1.3;
+  white-space: normal;
+}
+
 .landing .steps h3,
 .landing .accessForm h2 {
   margin: 0;
@@ -48,7 +56,7 @@
 
 @media (min-width: 761px) {
   .landing :global(.hero) .heroActions {
-    grid-template-columns: max-content max-content;
+    grid-template-columns: max-content minmax(0, max-content);
   }
 
   .demoNote {

@@ -51,7 +51,7 @@ export default function ReceptionistEarlyAccessPage() {
               Call the demo line <span>(817) 482-0677</span>
             </a>
             <p className={`small ${styles.demoNote}`} id="demo-note">You&apos;ll reach Sam at North Texas Air, a pretend heating and air company. Try it like a real customer would. Calls to the demo line are recorded.</p>
-            <a className="btn btn-light btn-lg" href="https://calendar.app.google/Aa9caRNH9KRNx9BRA">Book a call with Luke</a>
+            <a className={`btn btn-light btn-lg ${styles.bookingLink}`} href="https://calendar.app.google/Aa9caRNH9KRNx9BRA">Learn how we can tailor our services to your businesses needs</a>
           </div>
         </section>
 

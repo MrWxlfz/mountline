@@ -7,7 +7,7 @@ import styles from "./page.module.css"
 
 const title = "AI Receptionist (Early Access) | Mountline"
 const description = "An AI receptionist that answers your business's calls after hours or while you're on a job."
-const path = "/receptionist/early-access"
+const path = "/receptionist"
 const images = ["/opengraph-image"]
 
 export const metadata: Metadata = {

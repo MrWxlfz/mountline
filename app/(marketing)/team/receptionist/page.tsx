@@ -11,13 +11,13 @@ export const metadata: Metadata = {
 }
 
 /**
- * The team-only live-demo portal for the AI receptionist (not a public page yet). Signed-out visitors
+ * The team-only live-demo portal for the AI receptionist. Signed-out visitors
  * go to /id; signed-in non-team accounts go to /access-restricted. ?view=studio opens Receptionist
  * Studio, which builds a demo receptionist for any business.
  */
 export default async function ReceptionistPortalPage({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
   const { view } = await searchParams
-  await requireNorthlineTeamMember(view === "studio" ? "/receptionist?view=studio" : "/receptionist")
+  await requireNorthlineTeamMember(view === "studio" ? "/team/receptionist?view=studio" : "/team/receptionist")
   if (view === "studio") {
     return (
       <ReceptionistPortal view="studio">

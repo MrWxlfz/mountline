@@ -98,7 +98,7 @@ export function SettingsDetail({
           <Row label="Business" value={business} />
           <Row label="Type" value={industry.label} />
           <Row label="Mode" value={demo ? "Demo (simulated bookings)" : "Live (takes requests)"} />
-          <li className="ip-row"><Link className="ip-link" href="/receptionist?view=studio">Open in Studio</Link></li>
+          <li className="ip-row"><Link className="ip-link" href="/team/receptionist?view=studio">Open in Studio</Link></li>
         </Group>
       </div>
     )

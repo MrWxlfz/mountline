@@ -3,14 +3,14 @@
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useRef, useState } from "react"
 import type { RetellWebClient } from "retell-client-js-sdk"
-import { startStudioTestCall, stopStudioTestCall } from "@/app/(marketing)/receptionist/studio-actions"
+import { startStudioTestCall, stopStudioTestCall } from "@/app/(marketing)/team/receptionist/studio-actions"
 
 type Phase = "idle" | "mic" | "connecting" | "live" | "ended" | "error"
 type Turn = { role: string; content: string }
 
 /** The staff app (the business's side of a call): Studio opens it the moment a test call ends. */
 export const staffHref = (agentId: string, callId?: string | null) =>
-  `/receptionist/staff?agent=${encodeURIComponent(agentId)}${callId ? `&call=${encodeURIComponent(callId)}` : ""}`
+  `/team/receptionist/staff?agent=${encodeURIComponent(agentId)}${callId ? `&call=${encodeURIComponent(callId)}` : ""}`
 
 /**
  * A real Retell web call in the browser. The server mints a short-lived access token for a Studio

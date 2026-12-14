@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { setNumberAgent, setNumberNickname } from "@/app/(marketing)/receptionist/studio-actions"
+import { setNumberAgent, setNumberNickname } from "@/app/(marketing)/team/receptionist/studio-actions"
 import type { AgentOption, StudioNumber } from "@/lib/receptionist/studio/service"
 
 /**

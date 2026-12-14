@@ -136,7 +136,7 @@ export async function isNorthlineTeamMember(): Promise<boolean> {
   return access.isTeamMember
 }
 
-/** For team-only pages. `returnTo` (a /receptionist path) brings a team member back after sign-in. */
+/** For team-only pages. `returnTo` (a /team/receptionist path) brings a team member back after sign-in. */
 export async function requireNorthlineTeamMember(returnTo?: string) {
   const access = await getNorthlineTeamAccess()
 

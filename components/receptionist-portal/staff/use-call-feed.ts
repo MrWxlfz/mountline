@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { ownerRecentCalls, readStudioCall, stopStudioTestCall } from "@/app/(marketing)/receptionist/studio-actions"
+import { ownerRecentCalls, readStudioCall, stopStudioTestCall } from "@/app/(marketing)/team/receptionist/studio-actions"
 import type { CallDetail, CallSummary } from "@/lib/receptionist/retell"
 import type { Industry } from "@/lib/receptionist/studio/industries"
 import { ownerEvent, readField, type OwnerEvent } from "@/lib/receptionist/studio/owner"

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { Wordmark } from "@/components/brand/wordmark"
 import { Account } from "@/components/receptionist-portal/account"
 import { DemoQr } from "@/components/receptionist-portal/demo-qr"
-import { hangUp, placeDemoCall, publishToAgent, readCall, recentCalls, pointDemoLineAtLatest } from "@/app/(marketing)/receptionist/actions"
+import { hangUp, placeDemoCall, publishToAgent, readCall, recentCalls, pointDemoLineAtLatest } from "@/app/(marketing)/team/receptionist/actions"
 import { receptionistDemo } from "@/lib/receptionist/demo"
 import type { Agent, CallDetail, CallSummary, Llm } from "@/lib/receptionist/retell"
 import dynamic from "next/dynamic"
@@ -46,9 +46,9 @@ export function ReceptionistPortal({ view, initial, children }: { view: PortalVi
           <Link href="/" className="logo hit" aria-label="Mountline home"><Wordmark /></Link>
           <span className="pt-title">Receptionist demo</span>
           <nav className="pt-views" aria-label="Portal sections">
-            <Link href="/receptionist" className="pt-view" aria-current={view === "line" ? "page" : undefined}>Demo line</Link>
-            <Link href="/receptionist?view=studio" className="pt-view" aria-current={view === "studio" ? "page" : undefined}>Studio</Link>
-            <Link href="/receptionist/staff" className="pt-view" aria-current={view === "staff" ? "page" : undefined}>Staff app</Link>
+            <Link href="/team/receptionist" className="pt-view" aria-current={view === "line" ? "page" : undefined}>Demo line</Link>
+            <Link href="/team/receptionist?view=studio" className="pt-view" aria-current={view === "studio" ? "page" : undefined}>Studio</Link>
+            <Link href="/team/receptionist/staff" className="pt-view" aria-current={view === "staff" ? "page" : undefined}>Staff app</Link>
           </nav>
           <div className="pt-top-right">
             <span className="pt-pill">{EARLY_ACCESS}</span>

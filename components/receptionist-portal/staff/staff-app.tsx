@@ -45,7 +45,7 @@ export function StaffApp({ initial }: { initial: StaffInitial }) {
         <section className="pt-card">
           <h1>The staff app has nothing to show yet</h1>
           <p className="pt-error">{initial.error}</p>
-          <p className="pt-muted"><Link href="/receptionist?view=studio" className="pt-linkbtn">Go to Studio</Link></p>
+          <p className="pt-muted"><Link href="/team/receptionist?view=studio" className="pt-linkbtn">Go to Studio</Link></p>
         </section>
       </main>
     )

@@ -413,10 +413,15 @@ test("a dentist's owner view stays minimal; trades get the job details", () => {
   }
 })
 
-test("sign-in only returns to /receptionist pages on this site", () => {
-  assert.equal(getSafeTeamRedirect("/receptionist?view=studio"), "/receptionist?view=studio")
-  assert.equal(getSafeTeamRedirect("/receptionist/owner?agent=agent_1"), "/receptionist/owner?agent=agent_1")
-  for (const bad of ["https://evil.example/receptionist", "//evil.example/receptionist", "/dashboard", "/receptionistx", "receptionist", "", null, undefined]) {
+test("sign-in only returns to /team/receptionist pages on this site", () => {
+  assert.equal(getSafeTeamRedirect("/team/receptionist"), "/team/receptionist")
+  assert.equal(getSafeTeamRedirect("/team/receptionist?view=studio"), "/team/receptionist?view=studio")
+  assert.equal(getSafeTeamRedirect("/team/receptionist/owner?agent=agent_1"), "/team/receptionist/owner?agent=agent_1")
+  assert.equal(getSafeTeamRedirect("/team/receptionist/staff?agent=agent_1"), "/team/receptionist/staff?agent=agent_1")
+  for (const bad of [
+    "https://evil.example/team/receptionist", "//evil.example/team/receptionist", "/dashboard",
+    "/receptionist", "/receptionist?view=studio", "/team/receptionistx", "receptionist", "", null, undefined,
+  ]) {
     assert.equal(getSafeTeamRedirect(bad), null, String(bad))
   }
 })

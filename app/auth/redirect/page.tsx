@@ -15,7 +15,7 @@ type AuthRedirectPageProps = {
 export default async function AuthRedirectPage({ searchParams }: AuthRedirectPageProps) {
   const params = searchParams ? await searchParams : {}
   const requestedPortalPath = getSafePortalRedirect(params.redirect_url)
-  // Team-only pages (/receptionist) a team member was sent to sign in from; ignored for everyone else.
+  // Team-only pages (/team/receptionist) a team member was sent to sign in from; ignored for everyone else.
   const requestedTeamPath = getSafeTeamRedirect(params.redirect_url)
   const identity = await getServerIdentity()
 

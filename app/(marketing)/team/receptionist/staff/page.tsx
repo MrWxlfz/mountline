@@ -19,7 +19,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
   const { agent, call } = await searchParams
   const query = new URLSearchParams()
   if (typeof agent === "string" && agent) query.set("agent", agent)
-  await requireNorthlineTeamMember(`/receptionist/staff${query.size ? `?${query}` : ""}`)
+  await requireNorthlineTeamMember(`/team/receptionist/staff${query.size ? `?${query}` : ""}`)
   return (
     <ReceptionistPortal view="staff">
       <StaffApp initial={await loadStaff(typeof agent === "string" ? agent : null, typeof call === "string" ? call : null)} />

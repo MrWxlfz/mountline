@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useMemo, useRef, useState } from "react"
-import { loadStudio, openStudioAgent, removeStudioAgent, saveStudioAgent } from "@/app/(marketing)/receptionist/studio-actions"
+import { loadStudio, openStudioAgent, removeStudioAgent, saveStudioAgent } from "@/app/(marketing)/team/receptionist/studio-actions"
 import { IndustryPicker } from "@/components/receptionist-portal/studio/industry-picker"
 import { NumbersPanel } from "@/components/receptionist-portal/studio/numbers"
 import { TestCall, staffHref } from "@/components/receptionist-portal/studio/test-call"

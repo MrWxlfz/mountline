@@ -1,15 +1,4 @@
-/**
- * Every word on the public site lives here, so copy can change without touching components.
- * Update docs/design/site-reference.html separately if it is still used as a design reference.
- *
- * Placeholders are written in square brackets in capitals, like the pricing below. While any remain,
- * previews and local dev show a banner listing them, and a production build on Vercel fails
- * (scripts/check-placeholders.mjs). The text number is the one exception: "Text me" links just stay
- * hidden until it's filled in.
- */
-
-import { isPlaceholder } from "@/lib/placeholders"
-
+/** Public copy for Mountline. Keep the placeholder check in sync with lib/placeholders.ts. */
 /** The rebrand notice ("Notice something new?") stops showing for everyone after this date. */
 export const REBRAND_NOTICE_UNTIL = "2027-01-31"
 
@@ -21,7 +10,7 @@ export type ServicePane = {
   title: string
   sub: string
   chips: readonly { label: string; live?: boolean }[]
-  ask: string
+  ask?: string
   steps: readonly string[]
   result: string
   footNote?: string
@@ -42,13 +31,9 @@ export const site = {
 
   contact: {
     email: "hello@mountline.dev",
-    // "Text me" appears when this number is not a placeholder.
-    textNumber: "8178801028",
-    // A Google Calendar appointment schedule or a Cal.com link. Set in .env.local and on Vercel.
-    bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL ?? "",
-    // The number printed on the business card and used by /luke (Text me, Call, and the vCard file
-    // public/luke-nordin.vcf, which has its own copy). TODO(luke): swap for the Google Voice number.
-    cardPhone: "+18178801028",
+    title: "Say hello.",
+    lead: "Want to try Sam, or have a question about a website or Google listing? Send me a note and I'll get back to you by email.",
+    note: "For websites or Google listings, you can email me directly. No form needed."
   },
 
   // The example business in every mockup. Labeled in the footer; never presented as a client.
@@ -58,9 +43,7 @@ export const site = {
   },
 
   announce: {
-    text: "I'm building an AI receptionist for the calls you miss. Early access is open.",
-    link: "Learn more",
-    href: "#early",
+    text: "Meet Sam, an AI receptionist for businesses that can't always get to the phone. Early access is open.",
     dismiss: "Dismiss announcement",
   },
 
@@ -72,43 +55,154 @@ export const site = {
   },
 
   nav: [
-    { href: "#what", label: "Services" },
-    { href: "#how", label: "How it works" },
-    { href: "#pricing", label: "Pricing" },
-    { href: "#about", label: "Meet Luke" },
+    { href: "/receptionist", label: "Sam" },
+    { href: "/websites", label: "Websites" },
+    { href: "/#about", label: "About" },
+    { href: "/contact", label: "Contact" },
   ],
+  home: "Mountline home",
+  skip: "Skip to content",
+  menu: "Sections",
+  faq: "FAQ",
+  allQuestions: "See all questions",
+  websiteQuestion: "How much does a website cost?",
+  websiteAnswer: "Website, from $230. Designed and written with you. Fast and easy to use on a phone. Hosting and small edits: $25/month.",
 
-  cta: {
-    book: "Book a call",
+  sam: {
+    early: "Early access",
+    hear: "Hear Sam",
+    try: "Try Sam free during early access",
+    number: "(817) 482-0677",
+    tel: "tel:+18174820677",
+    title: "For the calls you can't get to.",
+    lead: "Meet Sam, an AI receptionist. Sam answers in your business's name, finds out what the caller needs, and sends you the details so you can call back.",
+    note: "Call (817) 482-0677 and talk to Sam like a customer would. Sam works for North Texas Air, a pretend heating and air company. You'll be talking to an AI, and calls to this line are recorded.",
+    trust: "Early access · Hear it before you decide · Switch back anytime",
+    fallback: ["If Sam doesn't pick up, ", "send the form", " and I'll get back to you."],
+    example: "Here's the idea",
+    label: "Example call, not a real customer",
+    lines: [
+      ["Sam", "Thanks for calling North Texas Air, this is Sam. How can I help?"],
+      ["Caller", "My AC stopped blowing cold."],
+      ["Sam", "I'm sorry to hear that. Can I get your name and the best number to reach you?"]
+    ],
+    summary: ["New request.", "Maya R. says her AC isn't cooling.", "Callback number: (817) ***-**42."],
+    listen: "The real thing is one tap away. Hear Sam.",
+    how: "How Sam works",
+    steps: [
+      ["Answers in your name.", "When you're after hours or on a job, Sam picks up as your business."],
+      ["Asks the right questions.", "Sam finds out what's wrong, where they are, and how to reach them."],
+      ["Sends you the details.", "You get a clear summary so you can call back."]
+    ],
+    testing: "Sam is still in early access. I'll tell you exactly what works today and what I'm still testing.",
+    trial: "Trying Sam, step by step",
+    trialSteps: [
+      ["Tell me about your business.", "Fill out the short form. You'll get an email right away letting you know I got it."],
+      ["A quick walkthrough call with me.", "You hear Sam, I show you how it works on my screen, learn how your calls work today, and answer your questions."],
+      ["Try Sam free for 7 days.", "Up to 60 minutes of calls. I'll walk you through turning on call forwarding on your own phone, so your number and your current setup stay the same."],
+      ["Switch back anytime.", "Turn call forwarding off and your calls ring like they always have."]
+    ],
+    terms: "Free to try during early access. After the trial, we'll talk through options together, and nothing is charged without your written OK.",
+    closing: "Hear it for yourself.",
+    pageTitle: "Meet Sam, the AI receptionist.",
+    pageLead: "Sam answers your business's calls when you can't, finds out what the caller needs, and sends you the details. It's in early access, so I'll be upfront about what works today and what I'm still testing.",
+    pageNote: "Call (817) 482-0677. You'll reach Sam at North Texas Air, a pretend heating and air company. Try it like a real customer would: ask about a broken AC, ask for a callback. Sam will tell you it's a demo line and that calls are recorded.",
+    today: ["What Sam does today.", "Takes down the request and sends it to you. What Sam doesn't do yet: book jobs, quote prices, or take payments."],
+    faq: [
+      ["Will callers know it's an AI?", "Yes. Sam tells callers it's an AI and that calls are recorded. On the demo line, Sam says: \"...this is Sam. This is a demo line, and calls are recorded.\""],
+      ["Are calls recorded?", "Yes. Calls to Sam are recorded so I can check how Sam did and make it better. The details from each call go to you."],
+      ["Does it sound like a robot?", "Call the demo line and decide for yourself."],
+      ["Does it book jobs?", "Right now it takes down the request and sends it to you. You call back."],
+      ["Is it really free?", "Yes. Sam is free to try during early access: 7 days, up to 60 minutes of calls, whichever comes first."],
+      ["What happens after the trial?", "We'll talk through the options together. Nothing is charged without your written OK."],
+      ["Will it mess with my phone setup?", "No. You keep your number. I'll walk you through turning on call forwarding on your own phone, so calls you can't get to go to Sam. To switch back, you turn forwarding off."],
+      ["How do we get started?", "Fill out the form. You'll get an email right away, and I'll reach out soon to set up a quick walkthrough call."],
+      ["What if something goes wrong?", "You can switch back anytime by turning call forwarding off. For questions, you'll get quick automated help first, and I step in personally for anything important."],
+      ["What happens to my information?", "It's used to follow up with you about Sam and nothing else. Details are on the privacy page (/privacy)."]
+    ]
   },
 
-  hero: {
-    title: "Your business is great in person. Let's make it look that way online.",
-    lead: "I'm Luke. I build websites, set up Google listings, and run local ads for businesses around Keller. You'll work with me directly, from our first conversation to launch day and after.",
-    book: "Book a free 30-minute call",
-    secondary: { label: "See what I do", href: "#what" },
-    trust: ["Free 30-minute call", "Clear pricing up front", "You work with me, start to finish"],
-    stageLabel: "Example: a Keller bakery's website, Google listing, and a new order coming in",
+  form: {
+    title: "Want to try Sam?",
+    lead: "Tell me a little about your business. I'll reach out soon to set up a quick walkthrough call.",
+    name: "Name",
+    business: "Business name",
+    trade: "Trade",
+    trades: [
+      "HVAC",
+      "Plumbing",
+      "Garage door",
+      "Electrical",
+      "Roofing",
+      "Landscaping",
+      "Salon or personal care",
+      "Restaurant or food",
+      "Other"
+    ],
+    phone: "Phone (optional)",
+    email: "Email",
+    heard: "How'd you hear about us?",
+    sources: [
+      "Instagram",
+      "Email from Mountline",
+      "Nextdoor",
+      "A friend or neighbor",
+      "Google",
+      "Other"
+    ],
+    sending: "Sending…",
+    privacy: "I'll only use this to follow up about Sam. You'll get an email right away, then I'll reach out to set up a quick walkthrough call. Nothing starts automatically. Privacy note: /privacy.",
+    success: "Thanks, I got it! Check your email for a quick note from us. I'll reach out soon to set up a walkthrough call. Want to hear Sam in the meantime? Call (817) 482-0677.",
+    error: "Something went wrong. Email me at hello@mountline.dev instead."
+  },
+
+  websites: {
+    title: "A website that does your business justice.",
+    lead: "I build websites, set up Google listings, and run local ads for businesses around Keller. Your business is great in person. Let's make it look that way online.",
+    ask: "Ask about a website",
+    eyebrow: "Also from Mountline",
+    shortTitle: "Websites and Google listings that do your business justice",
+    intro: "I build websites, set up Google listings, and run local Facebook and Instagram ads for businesses around Keller. I'll give you a flat price in writing before I start.",
+    see: "See websites",
+    examples: "Example projects",
+    message: "Message from Dana",
+    faq: [
+      ["How much does it cost?", "Starting prices are listed above. After we talk, I'll send you the exact scope and price to approve before anything starts."],
+      ["How long does it take?", "It depends on the project. I'll give you a realistic timeline before we start, and I'll let you know right away if anything changes."],
+      ["Do I need to write the website myself?", "Nope! I'll ask you a few questions, write a first draft in your voice, and we'll adjust it until it feels right."],
+      ["Can you fix my current website?", "Yes. Some sites need a rebuild, and some just need a few things fixed. Send me the link and I'll give you my honest take."],
+      ["Do you work with established businesses?", "Definitely! Plenty of great businesses have been around for years and just haven't had time to update things online. That's exactly where I can help."],
+      ["Do I own my website?", "Yes! Your domain, your website, and your Google listing are all in your name. If you ever want to move on, you take everything with you."],
+      ["Who would I actually be working with?", "Me. I oversee every project and make the final call on everything. I also use AI assistants to help with some of the behind-the-scenes work, so a message might sometimes come from one of them. It will always say so, and I check the work before it goes out."],
+      ["Do you meet in person?", "We'll start with email or a quick call. If meeting in person makes sense later, we can work it out together."]
+    ]
+  },
+
+  privacy: {
+    title: "Privacy, in plain words",
+    sections: [
+      ["What the form collects:", "your name, business name, trade, phone number (if you add it), email, how you heard about us, and which link brought you to the site."],
+      ["Why:", "to reply to your request about Sam and set up your walkthrough and trial. That's it."],
+      ["Who sees it:", "me and the AI assistants that help me run Mountline. It goes to our business email (hello@mountline.dev, hosted by Purelymail). I don't sell it or share it with advertisers."],
+      ["Website visits:", "I use Vercel Web Analytics to count visits to the site. It doesn't use cookies and doesn't build a profile of you."],
+      ["Calls to Sam:", "calls to the demo line and to trial lines are recorded so I can check and improve Sam. Trial call details go to the business that was called."],
+      ["Opting out and deleting:", "email hello@mountline.dev and I'll stop contacting you and delete your request."],
+      ["How long I keep it:", "12 months, then I delete it. You can ask me to delete it sooner."]
+    ]
+  },
+
+  mockup: {
+    stageLabel: "Example business",
     site: {
       url: "oakandember.com",
       logo: "Oak & Ember",
       links: ["Menu", "Hours", "Visit"],
-      order: "Order ahead",
       eyebrow: "Main St, Keller",
       headlineStart: "Fresh bread, ",
       headlineEm: "every",
       headlineEnd: " morning.",
       body: "Sourdough, pastries, and all your usual favorites, baked before sunrise and ready for pickup.",
       pickup: "Order for pickup",
-      open: "Open today · 7 AM–3 PM",
-      menuTitle: "Today's bake",
-      menu: [
-        { item: "Country sourdough", price: "$9.00" },
-        { item: "Cinnamon roll", price: "$4.50" },
-        { item: "Kouign-amann", price: "$5.25", soldOut: true },
-        { item: "Olive fougasse", price: "$7.00" },
-      ],
-      soldOut: "Sold out",
     },
     google: {
       bar: "Google Business Profile",
@@ -117,21 +211,7 @@ export const site = {
       open: "Open",
       closes: " · Closes 3 PM",
       actions: ["Call", "Directions", "Website", "Order"],
-      popular: "Popular times",
-      day: "Saturdays",
-      bars: [
-        { h: 30 },
-        { h: 62 },
-        { h: 90, now: true },
-        { h: 76 },
-        { h: 56 },
-        { h: 46 },
-        { h: 34 },
-        { h: 18 },
-      ],
-      hours: ["7a", "9a", "11a", "1p", "3p"],
     },
-    toast: { title: "New order", detail: "Maya R. · Sat 9 AM pickup" },
   },
 
   towns: {
@@ -148,9 +228,7 @@ export const site = {
 
   what: {
     eyebrow: "What I do",
-    title: "Everything that helps people find you, and choose you",
     lead: "Your website, your Google listing, and your ads all have the same job: helping the right people find you and decide to come in. I take care of all three so they work together, and I keep the process simple.",
-    secondary: { label: "See pricing", href: "#pricing" },
     feats: [
       { icon: "phone", label: "Built for phones first" },
       { icon: "chat", label: "Written in your voice" },
@@ -159,14 +237,6 @@ export const site = {
       { icon: "camera", label: "Photos of your actual place" },
       { icon: "call", label: "AI call answering", soon: "Early access" },
     ],
-    app: {
-      title: "Oak & Ember",
-      subtitle: " · Project with Luke",
-      sync: "Up to date",
-      railLabel: "Services",
-      client: "Dana · Oak & Ember",
-      clientInitial: "D",
-    },
     panes: [
       {
         key: "web",
@@ -205,10 +275,8 @@ export const site = {
         tab: "Ads",
         title: "Facebook & Instagram ads",
         sub: "A good reason for your neighbors to stop scrolling.",
-        chips: [{ label: "Demo", live: true }, { label: "Thu–Sat" }, { label: "Example business" }],
-        ask: "How do we get the word out about our Saturday specials?",
+        chips: [{ label: "Demo", live: true }, { label: "Example business" }],
         steps: [
-          "Made a few ads around the Saturday bake",
           "Showed them to people who live nearby",
           "Stayed within the budget Dana set",
           "Made it easy to order or ask a question",
@@ -221,7 +289,7 @@ export const site = {
         tab: "Calls",
         title: "AI receptionist",
         sub: "Someone to pick up when your hands are full.",
-        chips: [{ label: "Coming soon" }, { label: "Early access" }],
+        chips: [{ label: "Example business" }, { label: "Early access" }],
         ask: "What happens when the phone rings during the morning rush?",
         steps: [
           "Answers in the bakery's name",
@@ -240,7 +308,7 @@ export const site = {
       {
         n: "01",
         title: "We talk first",
-        body: "Tell me about your business and what you'd like to improve. We can meet around Keller or hop on a quick call.",
+        body: "Tell me about your business and what you'd like to improve. We can start by email or a quick call.",
       },
       {
         n: "02",
@@ -255,23 +323,8 @@ export const site = {
       {
         n: "04",
         title: "I stick around",
-        body: "Launch day isn't the end. When your hours, menu, or plans change, I'm just a text away!",
+        body: "Launch day isn't the end. When your hours, menu, or plans change, send me a message.",
       },
-    ],
-    invite: { app: "Google Calendar", title: "Call with Luke", when: "Tue · 4:30–5:00 PM · Google Meet", join: "Join" },
-    preview: {
-      logo: "Oak & Ember",
-      headline: "Fresh bread, every morning.",
-      button: "Order for pickup",
-      toastName: "Luke",
-      toastText: " sent a preview",
-    },
-    thread: { ask: "Could we mention we're family-owned?", reply: "Of course! It's in the preview now.", done: "Approved ✓" },
-    log: [
-      { what: "Added pumpkin loaf to menu", when: "Oct 3" },
-      { what: "Updated holiday hours", when: "Sep 28" },
-      { what: "New photos on Google", when: "Sep 20" },
-      { what: "Site launched", when: "Sep 12" },
     ],
   },
 
@@ -310,82 +363,13 @@ export const site = {
     body: [
       "I'm 15, I live in Keller, and I've been building things for as long as I can remember: websites, apps, whatever I can get my hands on. I care a lot about good design, and I love it when something I make actually helps someone.",
       "I started Mountline because I kept noticing the same thing. Some of the best businesses around here have websites that don't do them justice. Wrong hours, confusing pages, buttons that don't go anywhere. Those businesses deserve better, and so do the people trying to find them.",
-      "So that's what I work on. I build websites, get Google listings right, and run local ads, and I handle every project myself, from the first conversation to the final details. I take the work seriously, and I do my best to make the process easy, and even a little fun.",
+      "I personally oversee every project, from the first conversation to the final details. I also use AI assistants to help with some of the behind-the-scenes work, and I check everything before it goes out. If an assistant ever writes to you, it will say so.",
     ],
-  },
-
-  receptionist: {
-    pill: "Coming soon",
-    title: "For the calls you can't get to",
-    lead: "I'm building an AI receptionist that picks up when you can't and finds out what the caller needs. It's in early access right now, and I'd love to show you how it works!",
-    cta: "See the early-access demo",
-    call: {
-      label: "Example call",
-      title: "Call · 6:42 PM",
-      when: "After hours",
-      lines: [
-        { who: "ai", text: "Thanks for calling Oak & Ember. How can I help?" },
-        { who: "caller", text: "Do you have sourdough left for tomorrow morning?" },
-        { who: "ai", text: "We do. Can I get a name for the pickup?" },
-      ],
-      smsTitle: "Request for Dana",
-      sms: "Maya R. wants 2 sourdough for 9 AM tomorrow. Number: (817) 555-0142",
-    },
-  },
-
-  faq: {
-    eyebrow: "Questions",
-    title: "Questions people ask me",
-    items: [
-      {
-        q: "How much does it cost?",
-        a: "Starting prices are listed above. After we talk, I'll send you the exact scope and price to approve before anything starts.",
-      },
-      {
-        q: "How long does it take?",
-        a: "It depends on the project. I'll give you a realistic timeline before we start, and I'll let you know right away if anything changes.",
-      },
-      {
-        q: "Do I need to write the website myself?",
-        a: "Nope! I'll ask you a few questions, write a first draft in your voice, and we'll adjust it until it feels right.",
-      },
-      {
-        q: "Can you fix my current website?",
-        a: "Yes. Some sites need a rebuild, and some just need a few things fixed. Send me the link and I'll give you my honest take.",
-      },
-      {
-        q: "Do you work with established businesses?",
-        a: "Definitely! Plenty of great businesses have been around for years and just haven't had time to update things online. That's exactly where I can help.",
-      },
-      {
-        q: "Do I own my website?",
-        a: "Yes! Your domain, your website, and your Google listing are all in your name. If you ever want to move on, you take everything with you.",
-      },
-      {
-        q: "You're 15. What about school?",
-        a: "Fair question! School comes first during the day, so I reply after school and on weekends. I'll always give you an honest timeline, and I'll stick to it.",
-      },
-      {
-        q: "Who would I actually be working with?",
-        a: "Me. The person you talk to is the person doing the work, so you'll never get passed around.",
-      },
-      {
-        q: "Do you meet in person?",
-        a: "Yes, when it works for both of us. I'm in Keller and happy to meet nearby. A quick Google Meet or Zoom call works too.",
-      },
-    ],
-  },
-
-  final: {
-    title: "Have something in mind? Let's talk!",
-    lead: "Tell me what's working, what's frustrating, or what you wish your website could do. It's 30 minutes, it's free, and there's no sales pitch.",
-    book: "Book a free call",
   },
 
   footer: {
-    description: "Websites, Google listings, and local ads for businesses around Keller. Built by Luke Nordin.",
-    siteTitle: "Site",
     contactTitle: "Contact",
+    privacy: "Privacy",
     area: "Keller · Southlake · DFW",
     login: "Client login",
     loginHref: "/id",
@@ -396,14 +380,10 @@ export const site = {
     homeLink: "mountline.dev",
     photoTag: "Keller, Texas",
     eyebrow: "Founder of Mountline · Keller, Texas",
-    introStart: "Hey, I'm Luke. I build websites, set up Google listings, and run Facebook ads for businesses around Keller. ",
-    introBold: "I'm 15, and I do all of it myself.",
+    introStart: "I'm 15, I live in Keller, and I've been building things for as long as I can remember: websites, apps, whatever I can get my hands on. ",
+    introBold: "I personally oversee every project, from the first conversation to the final details.",
     scanTitle: "Scanned my card? Nice to meet you.",
-    scanBody: "Text me your business name, website, or Instagram and I'll take a look. If I showed you a demo, I'll send you the link.",
-    actions: { text: "Text me", call: "Call", email: "Email", save: "Save my contact", book: "Book a call" },
-    // Prefilled email, unchanged from the original card page.
-    emailSubject: "Mountline Studio",
-    emailBody: "Hey Luke, it was great meeting you. My business is [business name].",
+    actions: { email: "Email", save: "Save my contact" },
     demos: {
       eyebrow: "See what I've built",
       title: "Concept sites for local businesses",
@@ -434,8 +414,8 @@ export const site = {
       items: [
         { key: "web", title: "Websites", body: "Fast on a phone, written with you, and easy to book from." },
         { key: "map", title: "Google listing", body: "Hours, photos, and services set up right so people nearby find you." },
-        { key: "ads", title: "Facebook & Instagram ads", body: "Local ads that bring in calls and orders, on a budget you set." },
-        { key: "call", title: "AI receptionist", soon: "SOON", body: "Answers the calls you miss and writes up what each caller needs." },
+        { key: "ads", title: "Facebook & Instagram ads", body: "Ads made from your real work." },
+        { key: "call", title: "AI receptionist", soon: "Early access", body: "Answers the calls you miss and writes up what each caller needs." },
       ] as readonly { key: "web" | "map" | "ads" | "call"; title: string; soon?: string; body: string }[],
     },
     fit: {
@@ -451,27 +431,14 @@ export const site = {
         "Owners who like straight answers",
       ],
     },
-    close: {
-      title: "Let's make your business easy to find",
-      body: "Text me, or book a free 30-minute call.",
-    },
     footer: { place: "Mountline · Keller, Texas", home: "Home", email: "Email" },
   },
 
   metadata: {
-    title: "Mountline | Websites for Businesses Around Keller, TX",
-    description:
-      "Websites, Google Business Profiles, and local Facebook and Instagram ads for businesses in Keller, Southlake, Roanoke, and nearby. Work directly with Luke Nordin.",
+    title: "Meet Sam, the AI receptionist. | Mountline",
+    description: "Meet Sam, an AI receptionist. Sam answers in your business's name, finds out what the caller needs, and sends you the details so you can call back.",
   },
 } as const
-
-/* Helpers ------------------------------------------------------------------ */
-
-/** The sms: link, or null while the number is still a placeholder. */
-export function smsHref() {
-  const number = site.contact.textNumber as string
-  return isPlaceholder(number) ? null : `sms:${number.replace(/[^\d+]/g, "")}`
-}
 
 export const mailtoHref = `mailto:${site.contact.email}`
 

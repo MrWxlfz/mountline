@@ -1,9 +1,10 @@
 "use client"
 
-import { useEffect, useRef, useState, useTransition } from "react"
+import { useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { MountlineMark } from "@/components/brand/wordmark"
 import { submitOwnerPasscode } from "@/app/o/actions"
+import { markOwnerBoot, OwnerBoot } from "@/components/owner/boot"
 
 const DIGITS = 6
 
@@ -12,16 +13,8 @@ export function OwnerPasscode({ slug, shopName }: { slug: string; shopName: stri
   const boxes = useRef<Array<HTMLInputElement | null>>([])
   const [code, setCode] = useState("")
   const [error, setError] = useState<string | null>(null)
+  const [entered, setEntered] = useState(false)
   const [pending, startTransition] = useTransition()
-
-  useEffect(() => {
-    const nodes = document.querySelectorAll('meta[name="theme-color"]')
-    const previous = [...nodes].map((node) => node.getAttribute("content"))
-    nodes.forEach((node) => node.setAttribute("content", "#000000"))
-    return () => {
-      nodes.forEach((node, index) => node.setAttribute("content", previous[index] ?? "#000000"))
-    }
-  }, [])
 
   function focusAt(index: number) {
     boxes.current[Math.max(0, Math.min(DIGITS - 1, index))]?.focus()
@@ -71,6 +64,8 @@ export function OwnerPasscode({ slug, shopName }: { slug: string; shopName: stri
         setError(result.error)
         return
       }
+      markOwnerBoot()
+      setEntered(true)
       router.refresh()
     })
   }
@@ -84,7 +79,8 @@ export function OwnerPasscode({ slug, shopName }: { slug: string; shopName: stri
       </div>
       <section className="own-pass-in">
         <MountlineMark className="own-mark" />
-        <h1>{shopName || "Sam"}</h1>
+        <h1>Welcome back</h1>
+        {shopName ? <p className="own-shop">{shopName}</p> : null}
         <p className="own-lead">Enter the 6-digit code from Mountline.</p>
         <form onSubmit={submit}>
           <div className="own-digits" role="group" aria-label="Passcode">
@@ -108,6 +104,7 @@ export function OwnerPasscode({ slug, shopName }: { slug: string; shopName: stri
           <button type="submit" disabled={pending || code.length !== DIGITS}>{pending ? "Checking…" : "Continue"}</button>
         </form>
       </section>
+      {entered ? <OwnerBoot hold /> : null}
     </div>
   )
 }

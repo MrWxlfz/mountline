@@ -1,7 +1,9 @@
 "use client"
 
 import { useEffect, useState, useTransition } from "react"
+import { useRouter } from "next/navigation"
 import { setOwnerPause } from "@/app/o/actions"
+import { OwnerBoot } from "@/components/owner/boot"
 import { MountlineMark } from "@/components/brand/wordmark"
 import type { HoursRow } from "@/lib/demo/hours"
 import { formatDuration } from "@/lib/demo/owner-copy"
@@ -53,6 +55,7 @@ export function OwnerHome({
   const [installed, setInstalled] = useState(false)
   const [confirm, setConfirm] = useState(false)
   const [pending, startTransition] = useTransition()
+  const router = useRouter()
 
   useEffect(() => {
     const media = window.matchMedia("(display-mode: standalone)")
@@ -77,12 +80,17 @@ export function OwnerHome({
         // The next poll retries. A missed tick should not blank the page.
       }
     }
+    void tick()
     const id = window.setInterval(tick, 3000)
     return () => {
       stop = true
       window.clearInterval(id)
     }
   }, [slug])
+
+  useEffect(() => {
+    router.prefetch("/receptionist")
+  }, [router])
 
   function applyPause() {
     setError(null)
@@ -100,14 +108,16 @@ export function OwnerHome({
   const minuteShare = Math.max(0, Math.min(100, (minutes / 60) * 100))
 
   return (
-    <main className="own">
+    <>
+    <OwnerBoot />
+    <main className="own" data-owner-home="">
       <header className="own-top">
         <MountlineMark className="own-mark" />
       </header>
       <p className="own-hello">{greeting}</p>
       <h1>{shop}</h1>
 
-      {currentLive ? <LiveCard live={currentLive} /> : <ReadyRow paused={isPaused} />}
+      <StatusSlot live={currentLive} paused={isPaused} />
 
       <section className="own-block">
         <h2>Recent calls</h2>
@@ -205,6 +215,39 @@ export function OwnerHome({
         </div>
       ) : null}
     </main>
+    </>
+  )
+}
+
+function StatusSlot({ live, paused }: { live: OwnerLive; paused: boolean }) {
+  const signature = live ? `${live.startedAt}|${live.status}|${live.callerLast4 ?? ""}` : ""
+  const [shown, setShown] = useState(live)
+  const [phase, setPhase] = useState(live ? "in" : "idle")
+  const [sig, setSig] = useState(signature)
+
+  if (live && signature !== sig) {
+    setSig(signature)
+    setShown(live)
+    setPhase("in")
+  } else if (!live && phase === "in") {
+    setSig("")
+    setPhase("out")
+  }
+
+  useEffect(() => {
+    if (phase !== "out") return
+    const timeout = window.setTimeout(() => {
+      setShown(null)
+      setPhase("idle")
+    }, 200)
+    return () => window.clearTimeout(timeout)
+  }, [phase])
+
+  return (
+    <div className="own-status">
+      <ReadyRow paused={paused} />
+      {shown ? <LiveCard live={shown} phase={phase} /> : null}
+    </div>
   )
 }
 
@@ -217,7 +260,7 @@ function ReadyRow({ paused }: { paused: boolean }) {
   )
 }
 
-function LiveCard({ live }: { live: NonNullable<OwnerLive> }) {
+function LiveCard({ live, phase }: { live: NonNullable<OwnerLive>; phase: string }) {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000)
@@ -226,14 +269,15 @@ function LiveCard({ live }: { live: NonNullable<OwnerLive> }) {
   const elapsed = Math.max(0, now - Date.parse(live.startedAt))
   const who = live.callerLast4 ? `···${live.callerLast4}` : "Unknown caller"
   const status = live.status === "starting" ? "Connecting" : "Taking the request"
+  const clock = formatDuration(elapsed)
   return (
-    <article className="own-live" aria-live="polite">
+    <article className="own-live" data-phase={phase} aria-live="polite">
       <div>
         <p className="own-live-kicker"><i aria-hidden="true" />Sam is on a call</p>
         <p className="own-mono own-live-who">{who}</p>
         <p className="own-muted">{status}</p>
       </div>
-      <p className="own-mono own-timer">{formatDuration(elapsed)}</p>
+      <p className="own-mono own-timer" key={clock}>{clock}</p>
     </article>
   )
 }

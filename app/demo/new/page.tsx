@@ -7,8 +7,8 @@ export default async function NewDemoPage() {
   await requireDemoAdmin("/demo/new")
   const options = industries.map((industry) => ({ id: industry.id, label: industry.label }))
   return (
-    <DemoShell current="demos">
-      <div className="dp-bar">
+    <DemoShell crumbs={[{ href: "/demo", label: "Demos" }, { label: "New" }]}>
+      <div className="dp-pagehead">
         <div>
           <h1>New demo</h1>
           <p>Start with the name and the city. The rest can wait.</p>

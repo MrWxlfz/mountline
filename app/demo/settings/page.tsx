@@ -16,23 +16,32 @@ export default async function DemoSettingsPage() {
     ["Demo number", number ? displayPhone(number) : "Missing"],
   ]
   return (
-    <DemoShell current="settings">
-      <div className="dp-bar">
+    <DemoShell crumbs={[{ label: "Settings" }]}>
+      <div className="dp-pagehead">
         <div>
           <h1>Settings</h1>
           <p>What’s connected. Values stay on the server.</p>
         </div>
       </div>
-      <div className="dp-list">
+      <section className="dp-card">
         {rows.map(([label, value]) => (
-          <div key={label} className="dp-card">
-            <div>
-              <h2>{label}</h2>
-              <p>{value}</p>
-            </div>
+          <div key={label} className="dp-set">
+            <h3>{label}</h3>
+            <p className="dp-status">
+              <i className="dp-dot" data-tone={tone(value)} aria-hidden="true" />
+              <span className={label === "Demo number" && value !== "Missing" ? "dp-mono" : undefined}>{value}</span>
+            </p>
           </div>
         ))}
-      </div>
+      </section>
     </DemoShell>
   )
+}
+
+function tone(value: string) {
+  if (value === "Blocked") return "bad"
+  if (value === "Missing") return "wait"
+  if (value === "Off") return "idle"
+  if (value === "Set" || value === "On") return "ok"
+  return "ok"
 }

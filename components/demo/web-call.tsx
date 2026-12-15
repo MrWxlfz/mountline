@@ -4,22 +4,46 @@ import { useEffect, useRef, useState } from "react"
 import type { RetellWebClient } from "retell-client-js-sdk"
 import { finishDemoCall, startDemoCall } from "@/app/demo/actions"
 
-type Turn = { role?: string; content?: string }
+type Turn = { role?: string; content?: string; at?: number }
 type Phase = "idle" | "connecting" | "live" | "ended" | "error"
 
-export function WebCall({ profileId, configured }: { profileId: string; configured: boolean }) {
+export function WebCall({
+  profileId,
+  configured,
+  preview,
+}: {
+  profileId: string
+  configured: boolean
+  preview?: { role: "agent" | "caller"; text: string }[] | null
+}) {
   const client = useRef<RetellWebClient | null>(null)
   const callIds = useRef<{ demoCallId: string; retellCallId: string } | null>(null)
   const turns = useRef<Turn[]>([])
-  const [phase, setPhase] = useState<Phase>("idle")
+  const started = useRef<number | null>(null)
+  const seedSeconds = useRef(preview?.length ? 42 : 0)
+  const [phase, setPhase] = useState<Phase>(preview?.length ? "live" : "idle")
   const [error, setError] = useState<string | null>(null)
-  const [transcript, setTranscript] = useState<Turn[]>([])
+  const [transcript, setTranscript] = useState<Turn[]>(() =>
+    preview?.map((turn, index) => ({ role: turn.role, content: turn.text, at: index * 7 })) ?? [],
+  )
+  const [elapsed, setElapsed] = useState(preview?.length ? 42 : 0)
+  const [callLabel, setCallLabel] = useState<string | null>(null)
 
   useEffect(() => {
     return () => {
       client.current?.stopCall()
     }
   }, [])
+
+  useEffect(() => {
+    if (phase !== "live") return
+    if (started.current == null) started.current = Date.now() - seedSeconds.current * 1000
+    const timer = window.setInterval(() => {
+      if (started.current == null) return
+      setElapsed(Math.max(0, Math.floor((Date.now() - started.current) / 1000)))
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [phase])
 
   async function hangUp() {
     const current = client.current
@@ -63,6 +87,9 @@ export function WebCall({ profileId, configured }: { profileId: string; configur
       const web = new RetellWebClient()
       client.current = web
       callIds.current = { demoCallId: ticket.data.demoCallId, retellCallId: ticket.data.callId }
+      setCallLabel(shortCallId(ticket.data.callId))
+      started.current = Date.now()
+      setElapsed(0)
       web.on("call_started", () => setPhase("live"))
       web.on("call_ended", () => {
         if (client.current === web) client.current = null
@@ -70,8 +97,9 @@ export function WebCall({ profileId, configured }: { profileId: string; configur
       })
       web.on("update", (update: { transcript?: Turn[] }) => {
         const next = Array.isArray(update?.transcript) ? update.transcript.filter((turn) => turn?.content) : []
-        turns.current = next
-        setTranscript(next.slice(-12))
+        const stamped = stampTurns(turns.current, next, started.current ?? Date.now())
+        turns.current = stamped
+        setTranscript(stamped.slice(-12))
       })
       web.on("error", () => {
         setError("The call dropped. Try again.")
@@ -95,27 +123,56 @@ export function WebCall({ profileId, configured }: { profileId: string; configur
 
   return (
     <section>
-      <h2>Call from this screen</h2>
+      <div className="dp-run-head">
+        <h2>Call from this screen</h2>
+        {phase === "live" ? (
+          <span className="dp-live"><i aria-hidden="true" />Live <span className="dp-mono">{clock(elapsed)}</span></span>
+        ) : phase === "connecting" ? (
+          <span className="dp-status"><i className="dp-dot" data-tone="idle" aria-hidden="true" />Connecting</span>
+        ) : null}
+      </div>
       <p>Sam uses the saved profile. The opening line says this is an AI and that the call is recorded.</p>
-      <div className="dp-actions" style={{ marginTop: 12 }}>
+      {callLabel ? <p className="dp-mono dp-callid">{callLabel}</p> : null}
+      <div className="dp-actions">
         {live ? (
-          <button type="button" className="dp-btn" onClick={() => { void hangUp().then(() => setPhase("ended")) }}>Hang up</button>
+          <button type="button" className="dp-btn-line" onClick={() => { void hangUp().then(() => setPhase("ended")) }}>Hang up</button>
         ) : (
           <button type="button" className="dp-btn dp-btn-go" onClick={() => { void begin() }}>{phase === "ended" ? "Call again" : "Start call"}</button>
         )}
         <button type="button" className="dp-btn-line" disabled>Call their phone (coming soon)</button>
       </div>
-      {error ? <p className="dp-error" style={{ marginTop: 12 }}>{error}</p> : null}
+      {error ? <p className="dp-error">{error}</p> : null}
       {transcript.length ? (
-        <div className="dp-transcript" style={{ marginTop: 12 }} aria-live="polite">
+        <div className="dp-transcript" aria-live="polite">
           {transcript.map((turn, index) => (
-            <div key={`${index}-${turn.content}`} className={turn.role === "agent" ? "dp-turn agent" : "dp-turn"}>
+            <div key={`${index}-${turn.content}`} className="dp-line">
+              <span className="dp-mono">{clock(turn.at ?? 0)}</span>
               <b>{turn.role === "agent" ? "Sam" : "Caller"}</b>
-              {turn.content}
+              <p>{turn.content}</p>
             </div>
           ))}
         </div>
       ) : null}
     </section>
   )
+}
+
+function stampTurns(previous: Turn[], next: Turn[], startedAt: number) {
+  const known = new Map(previous.filter((turn) => turn.content).map((turn) => [turn.content as string, turn.at ?? 0]))
+  const elapsed = Math.max(0, Math.floor((Date.now() - startedAt) / 1000))
+  return next.map((turn) => ({
+    role: turn.role,
+    content: turn.content,
+    at: known.get(turn.content ?? "") ?? elapsed,
+  }))
+}
+
+function clock(seconds: number) {
+  const safe = Math.max(0, seconds)
+  return `${String(Math.floor(safe / 60)).padStart(2, "0")}:${String(safe % 60).padStart(2, "0")}`
+}
+
+function shortCallId(id: string) {
+  if (id.length <= 12) return id
+  return `${id.slice(0, 10)}…`
 }

@@ -9,12 +9,12 @@ export default async function DemoHomePage() {
   const result = await listProfiles()
   const labels = Object.fromEntries(industries.map((industry) => [industry.id, industry.label]))
   return (
-    <DemoShell current="demos">
+    <DemoShell crumbs={[{ label: "Demos" }]}>
       {result.ok ? (
         <DemoList demos={result.data} industries={labels} />
       ) : (
         <>
-          <div className="dp-bar"><h1>Demos</h1></div>
+          <div className="dp-pagehead"><h1>Demos</h1></div>
           <p className="dp-note">{result.error}</p>
         </>
       )}

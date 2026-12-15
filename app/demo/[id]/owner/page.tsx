@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation"
 import { requireDemoAdmin } from "@/lib/auth/admin"
 import { OwnerView } from "@/components/demo/owner-view"
+import { DemoShell } from "@/components/demo/shell"
 import { demoFixtureEnabled } from "@/lib/demo/fixture-mode"
 import { getProfile, listCalls, openSession } from "@/lib/demo/store"
 
@@ -10,12 +11,17 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
   const record = await getProfile(id)
   if (!record.ok) {
     if (record.reason === "not_found") notFound()
-    return <p className="dp-note">{record.error}</p>
+    return (
+      <DemoShell crumbs={[{ href: "/demo", label: "Demos" }]}>
+        <p className="dp-note">{record.error}</p>
+      </DemoShell>
+    )
   }
   const session = await openSession(id, admin.userId)
   const calls = session.ok ? await listCalls(session.data.id) : { ok: true as const, data: [] }
   const now = demoFixtureEnabled() ? "2026-12-15T18:00:00.000Z" : new Date().toISOString()
   return (
+    <DemoShell crumbs={[{ href: "/demo", label: "Demos" }, { label: record.data.profile.businessName }]}>
     <OwnerView
       profileId={record.data.id}
       profile={record.data.profile}
@@ -29,5 +35,6 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
         extracted: call.extracted,
       }))}
     />
+    </DemoShell>
   )
 }

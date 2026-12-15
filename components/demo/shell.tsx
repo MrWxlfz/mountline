@@ -1,29 +1,37 @@
 import Link from "next/link"
-import { Phone, Settings } from "lucide-react"
 import { Wordmark } from "@/components/brand/wordmark"
+import { demoFixtureEnabled } from "@/lib/demo/fixture-mode"
+import { DemoAccount } from "./account"
 
 export function DemoShell({
-  current,
+  crumbs,
   children,
 }: {
-  current: "demos" | "settings"
+  crumbs: { href?: string; label: string }[]
   children: React.ReactNode
 }) {
   return (
     <div className="dp-app">
-      <aside className="dp-rail">
-        <Link href="/demo" aria-label="Demo portal home">
-          <Wordmark size={16} />
-        </Link>
-        <nav aria-label="Demo portal">
-          <Link href="/demo" className="nav" data-on={current === "demos"} aria-current={current === "demos" ? "page" : undefined}>
-            <Phone size={16} strokeWidth={1.75} /> Demos
+      <header className="dp-top">
+        <div className="dp-top-left">
+          <Link href="/demo" className="dp-logo" aria-label="Demo portal home">
+            <Wordmark size={15} />
           </Link>
-          <Link href="/demo/settings" className="nav" data-on={current === "settings"} aria-current={current === "settings" ? "page" : undefined}>
-            <Settings size={16} strokeWidth={1.75} /> Settings
-          </Link>
-        </nav>
-      </aside>
+          <span className="dp-slash" aria-hidden="true">/</span>
+          <nav className="dp-crumbs" aria-label="Breadcrumb">
+            {crumbs.map((crumb, index) => {
+              const last = index === crumbs.length - 1
+              return (
+                <span key={`${crumb.label}-${index}`} className="dp-crumb">
+                  {index > 0 ? <span className="dp-slash" aria-hidden="true">/</span> : null}
+                  {crumb.href && !last ? <Link href={crumb.href}>{crumb.label}</Link> : <span aria-current={last ? "page" : undefined}>{crumb.label}</span>}
+                </span>
+              )
+            })}
+          </nav>
+        </div>
+        <DemoAccount mode={demoFixtureEnabled() ? "local" : "clerk"} />
+      </header>
       <div className="dp-main">{children}</div>
     </div>
   )

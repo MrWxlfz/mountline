@@ -7,22 +7,30 @@ import { demoRetellConfig } from "@/lib/demo/retell"
 import { getProfile, openSession } from "@/lib/demo/store"
 import { industries } from "@/lib/receptionist/studio/industries"
 
-export default async function DemoWorkspacePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function DemoWorkspacePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ tab?: string; preview?: string }>
+}) {
   const { id } = await params
+  const query = await searchParams
   const admin = await requireDemoAdmin(`/demo/${id}`)
   const record = await getProfile(id)
   if (!record.ok) {
     if (record.reason === "not_found") notFound()
     return (
-      <DemoShell current="demos">
+      <DemoShell crumbs={[{ href: "/demo", label: "Demos" }]}>
         <p className="dp-note">{record.error}</p>
       </DemoShell>
     )
   }
   const session = await openSession(id, admin.userId)
   const options = industries.map((industry) => ({ id: industry.id, label: industry.label }))
+  const tab = query.tab === "business" || query.tab === "sam" || query.tab === "callers" || query.tab === "overview" ? query.tab : "overview"
   return (
-    <DemoShell current="demos">
+    <DemoShell crumbs={[{ href: "/demo", label: "Demos" }, { label: record.data.profile.businessName }]}>
       <Workspace
         id={record.data.id}
         initial={record.data.profile}
@@ -32,6 +40,8 @@ export default async function DemoWorkspacePage({ params }: { params: Promise<{ 
         dialInActive={session.ok ? session.data.dialInActive : false}
         number={demoPortalNumber()}
         callsConfigured={demoRetellConfig().ready}
+        initialTab={tab}
+        previewLive={query.preview === "live"}
       />
     </DemoShell>
   )

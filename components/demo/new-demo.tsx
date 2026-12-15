@@ -33,23 +33,33 @@ export function NewDemo({ industries }: { industries: { id: string; label: strin
   }
 
   return (
-    <form className="dp-panel dp-fields" onSubmit={submit}>
-      <label>
-        <span>Business name</span>
-        <input type="text" value={name} onChange={(event) => setName(event.target.value)} required />
-      </label>
-      <label>
-        <span>Business type</span>
-        <select value={industry} onChange={(event) => setIndustry(event.target.value as DemoProfile["industry"])}>
-          {industries.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
-        </select>
-      </label>
-      <label>
-        <span>City</span>
-        <input type="text" value={city} onChange={(event) => setCity(event.target.value)} required />
-      </label>
+    <form className="dp-card" onSubmit={submit}>
+      <div className="dp-sets">
+        <div className="dp-set">
+          <div>
+            <h3>Business name</h3>
+          </div>
+          <input type="text" aria-label="Business name" value={name} onChange={(event) => setName(event.target.value)} required />
+        </div>
+        <div className="dp-set">
+          <div>
+            <h3>Business type</h3>
+          </div>
+          <select aria-label="Business type" value={industry} onChange={(event) => setIndustry(event.target.value as DemoProfile["industry"])}>
+            {industries.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+          </select>
+        </div>
+        <div className="dp-set">
+          <div>
+            <h3>City</h3>
+          </div>
+          <input type="text" aria-label="City" value={city} onChange={(event) => setCity(event.target.value)} required />
+        </div>
+      </div>
       {error ? <p className="dp-error">{error}</p> : null}
-      <button type="submit" className="dp-btn" disabled={pending}>{pending ? "Creating…" : "Create demo"}</button>
+      <div className="dp-actions">
+        <button type="submit" className="dp-btn" disabled={pending}>{pending ? "Creating…" : "Create demo"}</button>
+      </div>
     </form>
   )
 }

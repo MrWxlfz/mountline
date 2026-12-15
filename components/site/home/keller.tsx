@@ -10,9 +10,11 @@ export function Keller() {
         <div className="keller-copy rv">
           <h2>{story.kellerTitle}</h2>
           <p className="lead">{towns.title}</p>
+          <p className="types">
+            {story.typesBefore.replace(/boutiques…$/, "")}
+            <span className="keep">boutiques… <em>{story.typesEm}</em></span>
+          </p>
         </div>
-        <p className="types rv">{story.typesBefore}</p>
-        <p className="types you rv"><em>{story.typesEm}</em></p>
         <ul className="town-list">
           {towns.items.map((town) => (
             <li key={town.name}>{town.name}<small>{town.zip}</small></li>

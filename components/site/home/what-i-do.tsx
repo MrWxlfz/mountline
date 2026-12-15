@@ -1,5 +1,5 @@
 import { site } from "@/content/site"
-import { ArrowRightIcon, PlusIcon } from "../icons"
+import { ArrowRightIcon } from "../icons"
 import { Steps } from "./how-it-works"
 
 const { mockup, websites, what, how } = site
@@ -62,24 +62,23 @@ export function WebsiteDetails() {
           <p className="lead">{what.lead}</p>
           <ul className="feats">
             {what.feats.map(feat => <li key={feat.label}>
-              {"soon" in feat ? <a className="text-link" href="/receptionist">{feat.label} · {feat.soon}</a> : feat.label}
+              {"soon" in feat ? <a className="text-link hit" href="/receptionist">{feat.label} · {feat.soon}</a> : feat.label}
             </li>)}
           </ul>
         </div>
         <div className="examples">
           <h2>{websites.examples}</h2>
-          <p className="small">{what.panes[0].footNote}</p>
-          <div className="qs">
-            {what.panes.map((pane, i) => (
-              <details key={pane.key} name="example" open={i === 0}>
-                <summary>{pane.title}<PlusIcon /></summary>
-                <span className="eyebrow">{mockup.stageLabel} · {site.example.business}</span>
+          <div className="example-list">
+            {what.panes.map((pane) => (
+              <article className="example-card" key={pane.key}>
+                <p className="eyebrow">{mockup.stageLabel}</p>
+                <h3>{pane.title}</h3>
                 <p>{pane.sub}</p>
-                {"ask" in pane && <blockquote>{pane.ask}</blockquote>}
+                {"ask" in pane && pane.ask ? <blockquote>{pane.ask}</blockquote> : null}
                 <ul>{pane.steps.map(step => <li key={step}>{step}</li>)}</ul>
-                <p>{pane.result}</p>
-                {i > 0 && "footNote" in pane && <p>{pane.footNote}</p>}
-              </details>
+                <p className="result">{pane.result}</p>
+                {"footNote" in pane && pane.footNote ? <p className="fine">{pane.footNote}</p> : null}
+              </article>
             ))}
           </div>
         </div>
@@ -90,7 +89,7 @@ export function WebsiteDetails() {
           <div className="message">
             <span className="eyebrow">{mockup.stageLabel}</span>
             <h3>{websites.message}</h3>
-            <p>{what.panes[0].ask}</p>
+            <blockquote>{what.panes[0].ask}</blockquote>
           </div>
         </div>
         <Steps items={how.steps.map(step => [step.title + ".", step.body])} />

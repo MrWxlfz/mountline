@@ -86,7 +86,7 @@ export function RebrandNotice({ afterIntro = false, delay }: { afterIntro?: bool
         !
       </span>
       <button className="rb-x hit" type="button" aria-label={site.rebrand.dismiss} onClick={dismiss}>
-        <CloseIcon size={10} />
+        <CloseIcon size={12} />
       </button>
     </div>
   )

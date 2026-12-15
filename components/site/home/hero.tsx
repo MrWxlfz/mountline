@@ -3,7 +3,7 @@ import { RebrandNotice } from "@/components/site/rebrand-notice"
 import { Waveform } from "@/components/site/drawings"
 import { site } from "@/content/site"
 
-const { sam, story, what } = site
+const { sam, story, websites } = site
 
 export function EarlyAccess() {
   return <span className="pill-soon"><i aria-hidden="true" />{sam.early}</span>
@@ -20,6 +20,11 @@ export function TrySam({ href = "#contact" }: { href?: string }) {
 export function DemoNumber({ text }: { text: string }) {
   const [before, after] = text.split(sam.number)
   return <>{before}<a className="text-link hit" href={sam.tel}>{sam.number}</a>{after}</>
+}
+
+/** The existing AI and recording disclosure, verbatim, under a Hear Sam button. */
+export function SamNote({ id }: { id?: string }) {
+  return <p className="hear-note" id={id}><DemoNumber text={sam.note} /></p>
 }
 
 function DemoLine() {
@@ -71,22 +76,64 @@ export function ExampleCall() {
   )
 }
 
+/** Forest-on-forest glass: the demo call, then the request it sends. */
+function HeroScene() {
+  return (
+    <div className="hero-scene">
+      <div className="glass">
+        <p className="scene-label">{sam.label}</p>
+        <div className="glass-call">
+          <div className="call-top">
+            <span className="avatar" aria-hidden="true">NT</span>
+            <span>
+              <strong>North Texas Air</strong>
+            </span>
+            <EarlyAccess />
+          </div>
+          <Waveform className="waveform live" />
+          <div className="scene-bubbles">
+            {sam.lines.slice(0, 2).map(([speaker, words], i) => (
+              <p className={i === 1 ? "bubble caller" : "bubble"} key={words}><span>{speaker}</span>{words}</p>
+            ))}
+          </div>
+        </div>
+        <div className="request-card scene-request">
+          <div className="request-top">
+            <span className="mini-mark" aria-hidden="true"><MountlineMark strokeWidth={2.4} /></span>
+            <span>Mountline</span>
+            <span className="now">{story.now}</span>
+          </div>
+          <p className="request-title">{sam.summary[0]}</p>
+          <p className="scene-line">{sam.summary[1]}</p>
+          <p className="scene-line">{sam.summary[2]}</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function HomeHero() {
   return (
     <section className="band forest hero">
       <div className="aurora" aria-hidden="true"><span /><span /></div>
-      <div className="wrap hero-in">
-        <div className="hero-mark rise">
-          <span className="glow" aria-hidden="true" />
-          <MountlineMark strokeWidth={2.2} />
+      <div className="wrap hero-grid">
+        <div className="hero-copy">
+          <div className="hero-mark rise">
+            <span className="glow" aria-hidden="true" />
+            <MountlineMark strokeWidth={2.2} />
+          </div>
+          <p className="eyebrow">{story.heroEyebrow}</p>
+          <h1>{story.heroTitle}<em>{story.heroEm}</em></h1>
+          <p className="lead">{story.heroLead}</p>
+          <div className="cta-stack">
+            <div className="btns">
+              <a className="btn btn-sam btn-lg hit" id="hear" href={sam.tel}><i className="pulse" aria-hidden="true" />{sam.hear}</a>
+              <a className="btn btn-ghost btn-lg hit" href="/websites">{websites.see}</a>
+            </div>
+            <SamNote id="sam-note" />
+          </div>
         </div>
-        <p className="eyebrow">{story.heroEyebrow}</p>
-        <h1>{story.heroTitle}<em>{story.heroEm}</em></h1>
-        <p className="lead">{what.lead}</p>
-        <div className="btns">
-          <a className="btn btn-sam btn-lg hit" href="/receptionist#contact"><i className="pulse" aria-hidden="true" />{sam.try}</a>
-          <a className="btn btn-ghost btn-lg hit" href="/websites">{site.websites.see}</a>
-        </div>
+        <HeroScene />
       </div>
       <div className="notice-slot"><RebrandNotice afterIntro delay={700} /></div>
     </section>

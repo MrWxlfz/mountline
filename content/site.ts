@@ -360,6 +360,7 @@ export const site = {
   about: {
     eyebrow: "Meet Luke",
     title: "Hey, I'm Luke!",
+    sign: "Founder of Mountline",
     body: [
       "I'm 15, I live in Keller, and I've been building things for as long as I can remember: websites, apps, whatever I can get my hands on. I care a lot about good design, and I love it when something I make actually helps someone.",
       "I started Mountline because I kept noticing the same thing. Some of the best businesses around here have websites that don't do them justice. Wrong hours, confusing pages, buttons that don't go anywhere. Those businesses deserve better, and so do the people trying to find them.",
@@ -437,9 +438,10 @@ export const site = {
   // Lines from Mountline's brand film, plus the few sentences the new pages needed.
   // Example businesses here are illustrations, never clients.
   story: {
-    heroEyebrow: "Keller, Texas",
-    heroTitle: "A Keller business, easy to ",
-    heroEm: "find.",
+    heroEyebrow: "A Keller business, easy to find.",
+    heroTitle: "Meet ",
+    heroEm: "Sam.",
+    heroLead: "Sam answers when you can't. I also build the website and the Google listing for businesses here in Keller.",
     problemBefore: "You're ",
     problemEm: "great",
     problemAfter: " at what you do.",
@@ -489,7 +491,7 @@ export const site = {
 
   metadata: {
     title: "A Keller business, easy to find. | Mountline",
-    description: "I build websites, set up Google listings, and run local Facebook and Instagram ads for businesses around Keller. I'll give you a flat price in writing before I start.",
+    description: "Sam answers when you can't. I also build the website and the Google listing for businesses here in Keller.",
   },
 } as const
 

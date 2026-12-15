@@ -89,7 +89,7 @@ export function RequestSection({ compact = false }: { compact?: boolean }) {
             <input type="text" name="company_website" tabIndex={-1} aria-hidden="true" autoComplete="off"
               style={{ position: "absolute", left: "-9999px" }} />
             <SourceFields />
-            <button className="btn btn-dark btn-lg" disabled={sending}>{sending ? form.sending : sam.try}</button>
+            <button className="btn btn-dark btn-lg hit" disabled={sending}>{sending ? form.sending : sam.try}</button>
             <p className="small">{beforePrivacy}<a className="text-link hit" href="/privacy">/privacy</a>{afterPrivacy}</p>
             <div role="alert">
               {status === "error" && <p>{beforeEmail}<a className="text-link hit" href={mailtoHref}>{site.contact.email}</a>{afterEmail}</p>}

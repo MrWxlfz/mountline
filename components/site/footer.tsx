@@ -9,9 +9,9 @@ export function Footer({ example }: { example: boolean }) {
       <div className="wrap">
         <div className="foot-line">
           <Link className="logo hit" href="/" aria-label={site.home}><Wordmark /></Link>
-          <a href="/contact">{footer.contactTitle}</a>
+          <a className="hit" href="/contact">{footer.contactTitle}</a>
           <a className="hit" href="/privacy">{footer.privacy}</a>
-          <a href={footer.loginHref}>{footer.login}</a>
+          <a className="hit" href={footer.loginHref}>{footer.login}</a>
           <a className="text-link hit" href={mailtoHref}>{site.contact.email}</a>
         </div>
         <div className="legal">

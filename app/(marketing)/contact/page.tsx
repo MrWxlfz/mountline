@@ -12,16 +12,16 @@ export default function ContactPage() {
       <div className="contact-page">
         <h1>{contact.title}</h1>
         <p className="lead">{contact.lead}</p>
-        <div className="grid-12 contact-grid">
-          <RequestSection compact />
-          <aside>
-            <h2><a className="text-link hit" href={mailtoHref}>{contact.email}</a></h2>
-            <p>{contact.note}</p>
-            <p className="eyebrow">{site.footer.area}</p>
-            <HearSam />
-          </aside>
-        </div>
+        <RequestSection compact />
       </div>
+      <section className="band forest contact-aside">
+        <div className="wrap">
+          <p className="eyebrow">{site.footer.area}</p>
+          <p className="aside-mail"><a className="hit" href={mailtoHref}>{contact.email}</a></p>
+          <p>{contact.note}</p>
+          <HearSam />
+        </div>
+      </section>
     </PublicPage>
   )
 }

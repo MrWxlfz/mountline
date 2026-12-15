@@ -113,28 +113,40 @@ export function ExampleSamStack() {
   )
 }
 
-export function TopoMap() {
-  const around = site.towns.items.filter((town) => town.name !== "Keller")
-  const spots = [
-    { name: "Trophy Club", x: "48%", y: "16%" },
-    { name: "Roanoke", x: "16%", y: "38%" },
-    { name: "Southlake", x: "78%", y: "36%" },
-    { name: "Grapevine", x: "84%", y: "58%" },
-    { name: "Colleyville", x: "70%", y: "74%" },
-  ].filter((spot) => around.some((town) => town.name === spot.name))
+const places = [
+  { name: "Roanoke", className: "nw" },
+  { name: "Trophy Club", className: "n" },
+  { name: "Southlake", className: "e" },
+  { name: "North Richland Hills", className: "s" },
+  { name: "Fort Worth", className: "sw" },
+] as const
 
+/** Flowing contour lines, with a small knoll at Keller. Not concentric rings. */
+export function TopoMap() {
   return (
-    <div className="topo">
-      <svg viewBox="0 0 640 520" aria-hidden="true">
-        {Array.from({ length: 8 }, (_, i) => (
-          <ellipse key={i} cx="320" cy="214" rx={58 + i * 36} ry={40 + i * 26} />
-        ))}
+    <div className="topo" role="img" aria-label="Topographic map centered on Keller, Texas, with Roanoke, Trophy Club, Southlake, North Richland Hills, and Fort Worth">
+      <svg viewBox="0 0 640 460" aria-hidden="true">
+        <path className="index" d="M-20 46c78-22 128 26 198 8 58-16 96 30 158 12 72-20 118 18 176 2 54-16 96 10 148-8" />
+        <path d="M-20 96c64 18 118-30 188-6 52 16 90-32 152-8 66 24 104-18 166 6 52 18 86-12 146 14" />
+        <path d="M-20 148c56-22 108 28 168 4 44-16 74 10 108-4 30-12 46 26 82 14 40-14 76 20 126 2 52-18 96 12 156-10" />
+        <path className="index" d="M-20 206c48-6 92 16 142 2 38-12 64 8 96-6 20-8 30-24 50-36 24-16 40-4 56 12 16 16 24 38 52 42 44 6 74-22 126-6 50 14 94-10 146 12" />
+        <path d="M-20 262c44 12 90-18 136 2 38 16 62-6 100 8 30 12 42 30 66 50 22 20 50 16 74 0 26-18 42-42 82-36 46 6 74 26 126 8 54-16 94 10 146-8" />
+        <path d="M-20 312c40-8 74 16 116 4 34-10 62 12 96 2 30-8 54 14 88 4 32-8 56 16 94 6 36-10 72 14 108 2 38-12 74 14 116 0" />
+        <path className="index" d="M-20 348c34 6 62-12 96 2 30 12 54-8 82 4 28 12 50 0 78 12 26 10 48-4 76 6 30 12 56 0 84 10 32 12 58-6 92 4 34 12 64 0 100 12" />
+        <path d="M-20 384c30-6 56 10 84 2 28-8 50 10 78 2 26-8 48 12 76 4 28-8 52 10 80 2 30-8 56 12 84 4 32-8 58 10 86 2" />
+        <path d="M-20 416c26 4 48-8 74 2 24 8 44 0 68 6 22 8 42-2 64 4 24 8 44 0 68 8 26 8 48 0 74 8" />
+        <path className="near" d="M268 164c22-32 70-36 92-8 20 26 12 58-16 72-32 16-78 2-90-22-8-16-6-28 14-42z" />
+        <path className="near" d="M290 174c12-18 40-18 50-2 10 16 2 34-16 40-18 6-44-4-48-18-2-8 2-14 14-20z" />
+        <path className="ridge" d="M352 156c30-8 46 12 78 2 28-8 52 14 84 0" />
+        <path className="ridge" d="M246 214c-34 10-52 32-92 24-28-6-48 8-78 2" />
       </svg>
       <span className="topo-pin" aria-hidden="true" />
       <p className="topo-keller">Keller, Texas</p>
       <p className="topo-coord">{story.kellerCoord}</p>
-      {spots.map((spot) => (
-        <span key={spot.name} className="topo-label" style={{ left: spot.x, top: spot.y }}>{spot.name}</span>
+      {places.map((place) => (
+        <span key={place.name} className={`topo-label ${place.className}`}>
+          {place.className === "s" ? <>North Richland<br />Hills</> : place.name}
+        </span>
       ))}
     </div>
   )

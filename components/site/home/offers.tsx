@@ -1,5 +1,6 @@
 import { ExampleBrowser, ExampleListing, ExampleSamStack } from "@/components/site/drawings"
 import { site } from "@/content/site"
+import { SamNote } from "./hero"
 
 const { story, what, sam, websites } = site
 
@@ -43,9 +44,12 @@ export function Offers() {
             <h2>{story.samBefore}<em>{story.samEm}</em></h2>
             <p className="lead">{sam.lead}</p>
             <p>{sam.testing}</p>
-            <div className="btns">
-              <a className="btn btn-sam btn-lg hit" href={sam.tel}><i className="pulse" aria-hidden="true" />{sam.hear}</a>
-              <a className="btn btn-ghost btn-lg hit" href="/receptionist#contact">{sam.try}</a>
+            <div className="cta-stack">
+              <div className="btns">
+                <a className="btn btn-sam btn-lg hit" href={sam.tel}><i className="pulse" aria-hidden="true" />{sam.hear}</a>
+                <a className="btn btn-ghost btn-lg hit" href="/receptionist#contact">{sam.try}</a>
+              </div>
+              <SamNote />
             </div>
           </div>
           <div className="rv"><ExampleSamStack /></div>

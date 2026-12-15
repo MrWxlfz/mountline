@@ -418,8 +418,12 @@ test("sign-in only returns to /team/receptionist pages on this site", () => {
   assert.equal(getSafeTeamRedirect("/team/receptionist?view=studio"), "/team/receptionist?view=studio")
   assert.equal(getSafeTeamRedirect("/team/receptionist/owner?agent=agent_1"), "/team/receptionist/owner?agent=agent_1")
   assert.equal(getSafeTeamRedirect("/team/receptionist/staff?agent=agent_1"), "/team/receptionist/staff?agent=agent_1")
+  assert.equal(getSafeTeamRedirect("/demo"), "/demo")
+  assert.equal(getSafeTeamRedirect("/demo/d1111111-1111-4111-8111-111111111111"), "/demo/d1111111-1111-4111-8111-111111111111")
+  assert.equal(getSafeTeamRedirect("/demo/d1111111-1111-4111-8111-111111111111/owner"), "/demo/d1111111-1111-4111-8111-111111111111/owner")
   for (const bad of [
     "https://evil.example/team/receptionist", "//evil.example/team/receptionist", "/dashboard",
+    "/portal", "/portal/acme", "/demo.evil", "/demo.evil/owner", "\\\\demo",
     "/receptionist", "/receptionist?view=studio", "/team/receptionistx", "receptionist", "", null, undefined,
   ]) {
     assert.equal(getSafeTeamRedirect(bad), null, String(bad))

@@ -15,8 +15,7 @@ export default function NoAccountPage() {
           </>
         }
       >
-        This account isn’t linked to a Mountline workspace or client portal. If you expected access, reply to your
-        project email or write to hello@mountline.dev.
+        This account isn’t on the Mountline team. If you expected access, write to hello@mountline.dev.
       </AccountMessage>
     </AccountShell>
   )

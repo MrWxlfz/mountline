@@ -52,7 +52,6 @@ export function ReceptionistPortal({ view, initial, children }: { view: PortalVi
           </nav>
           <div className="pt-top-right">
             <span className="pt-pill">{EARLY_ACCESS}</span>
-            <Link href="/dashboard" className="pt-link hit">Dashboard</Link>
             <Account />
           </div>
         </div>

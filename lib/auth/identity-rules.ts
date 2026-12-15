@@ -41,14 +41,22 @@ export function isValidPortalId(portalId: string) {
   return /^[a-z0-9][a-z0-9-]{0,119}$/i.test(portalId)
 }
 
-/** A team-only page to return to after sign-in: /team/receptionist and below, same site only. */
+/** A same-origin path to return to after sign-in: /demo, /team/receptionist, and the pages under them. */
 export function getSafeTeamRedirect(rawRedirect: string | string[] | undefined | null) {
   const value = Array.isArray(rawRedirect) ? rawRedirect[0] : rawRedirect
-  if (!value || !value.startsWith("/") || value.startsWith("//")) return null
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return null
   try {
     const url = new URL(value, "https://mountline.local")
     if (url.origin !== "https://mountline.local") return null
-    if (url.pathname === "/team/receptionist" || url.pathname.startsWith("/team/receptionist/")) return `${url.pathname}${url.search}`
-  } catch {}
-  return null
+    const path = url.pathname
+    const allowed =
+      path === "/demo" ||
+      path.startsWith("/demo/") ||
+      path === "/team/receptionist" ||
+      path.startsWith("/team/receptionist/")
+    if (!allowed) return null
+    return `${path}${url.search}`
+  } catch {
+    return null
+  }
 }

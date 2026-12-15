@@ -1,5 +1,4 @@
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
 import test from "node:test"
 import {
   affectedSignalArtifacts,
@@ -137,13 +136,4 @@ test("a strong current website produces a real hold with no outreach actions", (
   assert.equal(active.assistance_mode, "active_deal_support")
   assert.equal(active.recommendation.decision, "Pursue now")
   assert.equal(active.next_action.action_type, "follow_up")
-})
-
-test("confirming a corrected identity cannot retain the previous entity's website", () => {
-  const route = readFileSync(
-    new URL("../../../app/api/signal/prospects/[prospectId]/identity/candidates/[candidateId]/route.ts", import.meta.url),
-    "utf8",
-  )
-  assert.match(route, /const websiteUrl = candidate\.official_website_eligible \? candidate\.website_url : null/)
-  assert.doesNotMatch(route, /candidate\.official_website_eligible \? candidate\.website_url : prospect\.website_url/)
 })

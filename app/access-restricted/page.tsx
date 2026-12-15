@@ -14,7 +14,7 @@ export default function AccessRestrictedPage() {
           </>
         }
       >
-        If you’re a client, sign in with Mountline ID to see the projects assigned to you.
+        Sign in with the Mountline account you were given. If you need something from Mountline, head back to mountline.dev.
       </AccountMessage>
     </AccountShell>
   )

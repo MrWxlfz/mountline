@@ -40,16 +40,14 @@ test("migration denies direct roles and preserves evidence uniqueness", async ()
 })
 
 test("record creation no longer manufactures sales", async () => {
-  const [projectsRoute, clientsRoute, convertRoute, pipelineRoute, leadAction] = await Promise.all([
-    source("app/api/projects/route.ts"),
-    source("app/api/clients/route.ts"),
-    source("app/api/signal/prospects/[prospectId]/convert/route.ts"),
-    source("app/api/signal/prospects/[prospectId]/pipeline/route.ts"),
-    source("app/actions/submit-lead.ts"),
-  ])
-  assert.doesNotMatch(projectsRoute, /pipeline_stage:\s*["']won/)
-  assert.doesNotMatch(clientsRoute, /pipeline_stage:\s*["']interested/)
-  assert.doesNotMatch(convertRoute, /outreach_status:\s*["']interested/)
-  assert.match(pipelineRoute, /sale_confirmed_at/)
+  for (const path of [
+    "app/api/projects/route.ts",
+    "app/api/clients/route.ts",
+    "app/api/signal/prospects/[prospectId]/convert/route.ts",
+    "app/api/signal/prospects/[prospectId]/pipeline/route.ts",
+  ]) {
+    await assert.rejects(source(path))
+  }
+  const leadAction = await source("app/actions/submit-lead.ts")
   assert.match(leadAction, /createAdminClient/)
 })

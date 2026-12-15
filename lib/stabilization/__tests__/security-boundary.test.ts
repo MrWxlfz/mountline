@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import {
   getVerifiedEmails,
@@ -67,28 +67,11 @@ test("Clerk ID binding takes precedence and email fallback is unbound-only", () 
   )
 })
 
-test("portal client sources never expose internal project notes", () => {
-  const files = [
-    "lib/portal/access.ts",
-    "app/api/portal/[portalId]/route.ts",
-    "app/portal/[portalId]/page.tsx",
-  ]
-  for (const file of files) {
-    const source = readFileSync(join(root, file), "utf8")
-    assert.doesNotMatch(source, /project\.notes|\bnotes,/, file)
-  }
-
-  const route = readFileSync(join(root, "app/api/portal/[portalId]/route.ts"), "utf8")
-  assert.doesNotMatch(route, /\.\.\.access\.project/)
-  assert.doesNotMatch(route, /\b(thread_id|project_id|read_at|sender_email):/)
-
-  const access = readFileSync(join(root, "lib/portal/access.ts"), "utf8")
-  assert.match(access, /status: "unauthenticated"/)
-  assert.match(access, /\.in\("access_status", \["active", "invited"\]\)/)
-  assert.match(access, /\.is\("clerk_user_id", null\)/)
-  assert.match(access, /status: "not_found"/)
-  assert.match(access, /status: "error"/)
-  assert.match(access, /project: null/)
+test("the client portal pages and their unused access libraries are gone", () => {
+  assert.equal(existsSync(join(root, "app/api/portal")), false)
+  assert.equal(existsSync(join(root, "app/portal")), false)
+  assert.equal(existsSync(join(root, "lib/portal/access.ts")), false)
+  assert.equal(existsSync(join(root, "lib/auth/mountline-id.ts")), false)
 
   const team = readFileSync(join(root, "lib/auth/team.ts"), "utf8")
   assert.match(team, /\.eq\("status", "active"\)/)

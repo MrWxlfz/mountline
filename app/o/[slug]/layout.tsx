@@ -4,7 +4,10 @@ import { getProfileBySlug } from "@/lib/demo/store"
 import "../owner.css"
 
 export const viewport: Viewport = {
-  themeColor: "#f2f2f7",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#F2F2F7" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
   viewportFit: "cover",
   width: "device-width",
   initialScale: 1,
@@ -19,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: name,
     manifest: `/o/${slug}/manifest.webmanifest`,
     robots: { index: false, follow: false },
-    appleWebApp: { capable: true, title: short, statusBarStyle: "default" },
+    appleWebApp: { capable: true, title: short, statusBarStyle: "black-translucent" },
     icons: { apple: `/o/${slug}/icon` },
   }
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { reduceDemoCall, type DemoCallEvent } from "../events.ts"
+import { parseRetellCallEvent, reduceDemoCall, type DemoCallEvent } from "../events.ts"
 import { authorizeRetellWebhook, buildInboundResponse, signRetellWebhook, verifyRetellSignature } from "../webhook.ts"
 import { PUBLIC_SAM_AGENT_ID } from "../phones.ts"
 import { fixtureProfiles } from "../fixture.ts"
@@ -55,6 +55,25 @@ test("the same call event applied twice does not reopen or duplicate the call", 
   assert.equal(kept.status, "analyzed")
   assert.equal(kept.summary, "Elena asked for a callback.")
   assert.equal(analyzed.transcript.length, 1)
+})
+
+test("a Retell transcript masks a spoken phone number and leaves 911 alone", () => {
+  const parsed = parseRetellCallEvent({
+    event: "call_ended",
+    call: {
+      call_id: "call_demo_mask",
+      transcript_object: [
+        { role: "caller", content: "Please call me at 817-555-0142." },
+        { role: "agent", content: "If this is an emergency, call 911." },
+      ],
+    },
+  })
+  assert.ok(parsed && !("ignored" in parsed))
+  if (!parsed || "ignored" in parsed) return
+  assert.deepEqual(parsed.transcript, [
+    { role: "caller", text: "Please call me at (•••) •••-0142." },
+    { role: "agent", text: "If this is an emergency, call 911." },
+  ])
 })
 
 test("dial-in that is off does not attach a business brief, and the public agent is never used", () => {

@@ -2,6 +2,7 @@ import "server-only"
 
 import { randomUUID } from "node:crypto"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { liveDialIn, sessionAfterArchive } from "./dial-in.ts"
 import { reduceDemoCall, type DemoCallEvent, type DemoCallSnapshot } from "./events.ts"
 import {
   FIXTURE_DENTAL_ID,
@@ -154,7 +155,35 @@ export async function duplicateProfile(id: string, actor: string): Promise<Store
 export async function archiveProfile(id: string, actor: string): Promise<StoreResult<DemoProfileRecord>> {
   const current = await getProfile(id)
   if (!current.ok) return current
+  const closed = await endOpenSessions(id)
+  if (!closed.ok) return closed
   return updateProfile(id, { ...current.data.profile, status: "archived" }, actor)
+}
+
+async function endOpenSessions(profileId: string): Promise<StoreResult<{ closed: true }>> {
+  const now = new Date().toISOString()
+  if (demoFixtureEnabled()) {
+    for (const session of memory().sessions) {
+      if (session.profileId !== profileId) continue
+      Object.assign(session, sessionAfterArchive(session, now))
+    }
+    return { ok: true, data: { closed: true } }
+  }
+  if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
+  const supabase = client()
+  const ended = await supabase
+    .from("demo_sessions")
+    .update({ ended_at: now, dial_in_active: false, dial_in_expires_at: null })
+    .eq("profile_id", profileId)
+    .is("ended_at", null)
+  if (ended.error) return failure(ended.error, "Couldn't end the demo session.")
+  const cleared = await supabase
+    .from("demo_sessions")
+    .update({ dial_in_active: false, dial_in_expires_at: null })
+    .eq("profile_id", profileId)
+    .eq("dial_in_active", true)
+  if (cleared.error) return failure(cleared.error, "Couldn't turn dial-in off.")
+  return { ok: true, data: { closed: true } }
 }
 
 export async function openSession(profileId: string, actor: string): Promise<StoreResult<DemoSession>> {
@@ -412,6 +441,7 @@ export async function applyCallEvent(event: DemoCallEvent): Promise<StoreResult<
     extracted: reduced.extracted,
     disconnection_reason: reduced.disconnectionReason,
   }
+  // Read-then-write. Upsert cannot target the partial unique index on retell_call_id without a migration.
   const write = current
     ? await supabase.from("demo_calls").update(row).eq("id", id).select("*").maybeSingle()
     : await supabase.from("demo_calls").insert(row).select("*").maybeSingle()
@@ -423,10 +453,12 @@ export async function activeDialIn(): Promise<StoreResult<{ session: DemoSession
   const now = Date.now()
   if (demoFixtureEnabled()) {
     const store = memory()
-    const session = store.sessions.find((item) => item.dialInActive && item.dialInExpiresAt && Date.parse(item.dialInExpiresAt) > now)
-    if (!session) return { ok: true, data: null }
-    const profile = store.profiles.find((item) => item.id === session.profileId)
-    return profile ? { ok: true, data: { session, profile } } : { ok: true, data: null }
+    for (const session of store.sessions) {
+      const profile = store.profiles.find((item) => item.id === session.profileId)
+      const live = liveDialIn(session, profile, now)
+      if (live) return { ok: true, data: live }
+    }
+    return { ok: true, data: null }
   }
   if (!configured()) return { ok: true, data: null }
   const { data, error } = await client()
@@ -441,7 +473,8 @@ export async function activeDialIn(): Promise<StoreResult<{ session: DemoSession
   if (!data) return { ok: true, data: null }
   const profile = await getProfile(String(data.profile_id))
   if (!profile.ok) return { ok: true, data: null }
-  return { ok: true, data: { session: rowToSession(data), profile: profile.data } }
+  const live = liveDialIn(rowToSession(data), profile.data, now)
+  return { ok: true, data: live }
 }
 
 async function audit(actor: string, action: string, profileId: string | null, detail: Record<string, unknown> | null) {

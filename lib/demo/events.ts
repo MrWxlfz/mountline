@@ -1,3 +1,5 @@
+import { maskSpokenNumbers } from "./phones.ts"
+
 export type DemoCallSnapshot = {
   retellCallId: string | null
   profileId: string | null
@@ -155,7 +157,7 @@ function transcriptOf(call: Record<string, unknown>) {
       if (!turn || typeof turn !== "object") return null
       const role = (turn as { role?: unknown }).role === "agent" ? "agent" : "caller"
       const text = textOrNull((turn as { content?: unknown }).content)
-      return text ? { role, text } : null
+      return text ? { role, text: maskSpokenNumbers(text).slice(0, 2000) } : null
     })
     .filter((turn): turn is { role: string; text: string } => Boolean(turn))
     .slice(0, 80)

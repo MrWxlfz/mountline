@@ -6,6 +6,7 @@ import { asDemoAdmin } from "@/lib/auth/admin"
 import { demoWebCallRequest, eventsWebhookUrl } from "@/lib/demo/call-request"
 import { buildDemoBrief } from "@/lib/demo/prompt"
 import { createDemoWebCall, demoRetellConfig, stopDemoWebCall } from "@/lib/demo/retell"
+import { maskSpokenNumbers } from "@/lib/demo/phones"
 import { validateDemoProfile, type DemoProfile } from "@/lib/demo/schema"
 import {
   archiveProfile,
@@ -159,12 +160,4 @@ export async function finishDemoCall(demoCallId: string, retellCallId: string, t
   })
   if (!saved.ok) return { ok: false as const, error: saved.error }
   return { ok: true as const }
-}
-
-function maskSpokenNumbers(text: string) {
-  return text.replace(/\+?\d[\d\s().-]{6,}\d/g, (match) => {
-    const digits = match.replace(/\D/g, "")
-    if (digits.length < 7) return match
-    return `(•••) •••-${digits.slice(-4)}`
-  })
 }

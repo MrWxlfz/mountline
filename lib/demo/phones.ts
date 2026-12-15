@@ -29,3 +29,12 @@ export function maskLast4(value: string | null | undefined) {
   const tail = last4(value)
   return tail ? `(•••) •••-${tail}` : "No number"
 }
+
+/** Hide a spoken phone number, keeping the last four digits. Short numbers such as 911 stay. */
+export function maskSpokenNumbers(text: string) {
+  return text.replace(/\+?\d[\d\s().-]{6,}\d/g, (match) => {
+    const digits = match.replace(/\D/g, "")
+    if (digits.length < 7) return match
+    return `(•••) •••-${digits.slice(-4)}`
+  })
+}

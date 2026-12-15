@@ -67,18 +67,11 @@ test("Clerk ID binding takes precedence and email fallback is unbound-only", () 
   )
 })
 
-test("portal access rules stay in the library, and the client portal pages are gone", () => {
+test("the client portal pages and their unused access libraries are gone", () => {
   assert.equal(existsSync(join(root, "app/api/portal")), false)
   assert.equal(existsSync(join(root, "app/portal")), false)
-
-  const access = readFileSync(join(root, "lib/portal/access.ts"), "utf8")
-  assert.doesNotMatch(access, /project\.notes|\bnotes,/)
-  assert.match(access, /status: "unauthenticated"/)
-  assert.match(access, /\.in\("access_status", \["active", "invited"\]\)/)
-  assert.match(access, /\.is\("clerk_user_id", null\)/)
-  assert.match(access, /status: "not_found"/)
-  assert.match(access, /status: "error"/)
-  assert.match(access, /project: null/)
+  assert.equal(existsSync(join(root, "lib/portal/access.ts")), false)
+  assert.equal(existsSync(join(root, "lib/auth/mountline-id.ts")), false)
 
   const team = readFileSync(join(root, "lib/auth/team.ts"), "utf8")
   assert.match(team, /\.eq\("status", "active"\)/)

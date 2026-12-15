@@ -1,9 +1,10 @@
 import type { Viewport } from "next"
 import { figtree, fraunces } from "@/app/fonts/fonts"
 import "./marketing.css"
+import "./system.css"
 
 export const viewport: Viewport = {
-  themeColor: "#FCFCFC",
+  themeColor: "#F3F4F1",
   colorScheme: "light",
 }
 

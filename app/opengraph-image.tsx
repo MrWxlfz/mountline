@@ -18,16 +18,17 @@ export default async function OpenGraphImage() {
           width: "100%",
           height: "100%",
           padding: "68px 80px 60px",
-          background: ogColors.bg,
-          color: ogColors.ink,
+          background: ogColors.forest,
+          color: ogColors.onForest,
           fontFamily: "Figtree",
         }}
       >
-        <OgLogo size={38} />
+        <OgLogo size={38} color={ogColors.onForest} />
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <div style={{ display: "flex", marginTop: 34, fontSize: 30, fontWeight: 500, color: ogColors.ink2 }}>{site.sam.early}</div>
-          <div style={{ display: "flex", marginTop: 10, maxWidth: 940, fontSize: 70, fontWeight: 500, lineHeight: 1.06, letterSpacing: "-0.028em" }}>
-            {site.sam.pageTitle}
+          <div style={{ display: "flex", marginTop: 34, fontSize: 24, fontWeight: 500, letterSpacing: "0.14em", textTransform: "uppercase", color: "#D5E2D8" }}>Keller, Texas</div>
+          <div style={{ display: "flex", flexWrap: "wrap", marginTop: 12, maxWidth: 980, fontSize: 76, fontWeight: 600, lineHeight: 1.02, letterSpacing: "-0.045em" }}>
+            A Keller business, easy to&nbsp;
+            <span style={{ display: "flex", color: ogColors.sam }}>find.</span>
           </div>
         </div>
         <div
@@ -35,10 +36,10 @@ export default async function OpenGraphImage() {
             display: "flex",
             justifyContent: "space-between",
             paddingTop: 22,
-            borderTop: `1px solid ${ogColors.line}`,
+            borderTop: "1px solid rgba(244,247,242,.2)",
             fontSize: 24,
             fontWeight: 500,
-            color: ogColors.ink3,
+            color: "#D5E2D8",
           }}
         >
           <span style={{ display: "flex" }}>{site.card.homeLink}</span>

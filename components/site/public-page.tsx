@@ -27,7 +27,7 @@ export function PublicPage({ children, home = false, example = false }: {
       <a href="#main-content" className="mk-skip">{site.skip}</a>
       {home && <Announce />}
       <Nav />
-      <main className="wrap" id="main-content" tabIndex={-1}>{children}</main>
+      <main id="main-content" tabIndex={-1}>{children}</main>
       <Footer example={example} />
       <FirstTouch />
       <RevealObserver />

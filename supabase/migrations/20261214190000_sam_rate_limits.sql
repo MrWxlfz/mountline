@@ -1,16 +1,17 @@
 -- Sam request and acknowledgment reservations. Only hashed keys reach this table.
-create table public.sam_rate_limits (
+-- Idempotent: safe to run more than once. Not applied from this branch.
+create table if not exists public.sam_rate_limits (
   key_hash text not null check (key_hash ~ '^[a-f0-9]{64}$'),
   created_at timestamptz not null default now()
 );
 
-create index sam_rate_limits_key_time on public.sam_rate_limits (key_hash, created_at);
+create index if not exists sam_rate_limits_key_time on public.sam_rate_limits (key_hash, created_at);
 alter table public.sam_rate_limits enable row level security;
 revoke all on public.sam_rate_limits from public, anon, authenticated;
 grant select, insert, delete on public.sam_rate_limits to service_role;
 
 -- Serialize only competing reservations for the same key across server instances.
-create function public.reserve_sam_request(p_key_hash text, p_limit integer)
+create or replace function public.reserve_sam_request(p_key_hash text, p_limit integer)
 returns boolean
 language plpgsql
 security invoker

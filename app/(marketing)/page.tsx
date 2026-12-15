@@ -1,18 +1,14 @@
-import { About } from "@/components/site/home/about"
-import { Faq } from "@/components/site/home/faq"
 import { FinalCta } from "@/components/site/home/final-cta"
+import { Founder } from "@/components/site/home/founder"
 import { Hero } from "@/components/site/home/hero"
-import { HowSamWorks, Trial } from "@/components/site/home/how-it-works"
-import { Pricing } from "@/components/site/home/pricing"
-import { Towns } from "@/components/site/home/towns"
-import { Websites } from "@/components/site/home/what-i-do"
+import { Keller } from "@/components/site/home/keller"
+import { Offers } from "@/components/site/home/offers"
+import { Problem } from "@/components/site/home/problem"
 import { PublicPage, pageMetadata } from "@/components/site/public-page"
-import { RequestSection } from "@/components/site/sam-form"
 import { site } from "@/content/site"
 
-export const metadata = pageMetadata("/", site.sam.pageTitle, site.sam.lead)
+export const metadata = pageMetadata("/", "A Keller business, easy to find.", site.metadata.description)
 
-// What search engines read about the business. Facts only: no ratings, reviews, or prices.
 const businessJsonLd = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
@@ -30,14 +26,10 @@ export default function Home() {
     <PublicPage home example>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(businessJsonLd) }} />
       <Hero home />
-      <HowSamWorks />
-      <Trial />
-      <RequestSection />
-      <Websites />
-      <Pricing />
-      <About />
-      <Towns />
-      <Faq page="home" />
+      <Problem />
+      <Offers />
+      <Keller />
+      <Founder />
       <FinalCta />
     </PublicPage>
   )

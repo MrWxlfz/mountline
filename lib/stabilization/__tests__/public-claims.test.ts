@@ -17,11 +17,18 @@ test("the homepage describes the whole offer, labels its example, and claims not
   // Copy is Luke's to change (content/site.ts); this checks structure and claims, not wording.
   assert.match(content, /tel:\s*"tel:\+18174820677"/)
   let previous = -1
-  for (const section of ["Hero", "HowSamWorks", "Trial", "RequestSection", "Websites", "Pricing", "About", "Towns", "Faq", "FinalCta"]) {
+  for (const section of ["Hero", "Problem", "Offers", "Keller", "Founder", "FinalCta"]) {
     const position = page.indexOf(`<${section}`)
     assert.ok(position > previous, section)
     previous = position
   }
+  const receptionist = await read("app/(marketing)/(public-receptionist)/receptionist/page.tsx")
+  for (const section of ["Hero", "HowSamWorks", "Trial", "RequestSection", "Faq"]) {
+    assert.ok(receptionist.includes(`<${section}`), section)
+  }
+  const websites = await read("app/(marketing)/websites/page.tsx")
+  assert.match(websites, /<Pricing/)
+  assert.doesNotMatch(hero, /note\[0\]/)
   assert.doesNotMatch(content, /never miss|24\/7|around the clock|saturday|text me|book a (?:free )?call|school|817[- ]?880/i)
   assert.match(content, /Example call, not a real customer/)
   assert.match(content, /\(817\) \*{3}-\*{2}42/)

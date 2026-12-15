@@ -6,16 +6,19 @@ import { join } from "node:path"
 export const OG_SIZE = { width: 1200, height: 630 }
 
 export const ogColors = {
-  bg: "#FCFCFC",
-  ink: "#141518",
-  ink2: "#575B63",
-  ink3: "#6F737B",
-  line: "#E5E6E9",
-  panel: "#F4F4F5",
-  web: "#4A86F0",
-  map: "#2E9E66",
-  ads: "#F0913E",
-  call: "#DE5B98",
+  bg: "#F3F4F1",
+  ink: "#142019",
+  ink2: "#3C4A42",
+  ink3: "#5A675F",
+  line: "#D5DBD4",
+  panel: "#E7EAE4",
+  web: "#0E3D26",
+  map: "#0C6E36",
+  ads: "#8A4A1E",
+  call: "#0E3D26",
+  forest: "#0E3D26",
+  sam: "#27C265",
+  onForest: "#F4F7F2",
 }
 
 /** Figtree 500/600 as TTF (the image renderer can't read woff2). */

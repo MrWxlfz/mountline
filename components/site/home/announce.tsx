@@ -13,9 +13,10 @@ export function Announce() {
   }
   return (
     <div className="announce" id="announce">
+      <script dangerouslySetInnerHTML={{ __html: `try{if(sessionStorage.getItem("ml-ann")==="0")document.documentElement.setAttribute("data-ann","off")}catch{}` }} />
       <span className="pdot" aria-hidden="true" />
       <span>{site.announce.text}</span>
-      <a className="hit" href={site.announce.href}>{site.announce.link}</a>
+      <a className="hit" href={site.sam.tel} aria-describedby="sam-note">{site.sam.hear}</a>
       <button className="announce-x hit" type="button" aria-label={site.announce.dismiss} onClick={dismiss}>
         <CloseIcon />
       </button>

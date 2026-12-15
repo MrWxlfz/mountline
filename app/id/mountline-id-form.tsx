@@ -10,13 +10,12 @@ import type {
   SignInSecondFactor,
 } from "@clerk/nextjs/types"
 import Link from "next/link"
-import { MountlineMark, Wordmark } from "@/components/brand/wordmark"
+import { Wordmark } from "@/components/brand/wordmark"
 
 /*
-  Mountline ID sign-in, styled from docs/design/id-reference.html (styles in
-  app/(marketing)/marketing.css under .mk-id). The flow itself is unchanged: email first, then the
-  account's password or a one-time code, an optional second step, and Clerk's own <SignIn> as the
-  fallback for anything the custom flow can't handle.
+  Mountline ID sign-in. Styles live in app/(marketing)/marketing.css under .mk-id.
+  The flow itself is unchanged: email first, then the account's password or a one-time code,
+  an optional second step, and Clerk's own <SignIn> as the fallback.
 */
 
 type MountlineIdFormProps = {
@@ -46,12 +45,10 @@ const bookingHref = process.env.NEXT_PUBLIC_BOOKING_URL || "/#contact"
 export function MountlineIdForm({ redirectUrl, useCustomFlow }: MountlineIdFormProps) {
   return (
     <div className="mk-id">
-      {/* Soft brand-color light drifting behind the page. Decorative; still under reduced motion. */}
-      <div className="aurora" aria-hidden="true"><i /><i /><i /><i /></div>
       <div className="page">
         <header className="top">
           <Link href="/" aria-label="Mountline home" className="logo hit">
-            <Wordmark />
+            <Wordmark size={22} />
           </Link>
           <Link href="/" className="top-link hit">
             mountline.dev
@@ -79,7 +76,6 @@ export function MountlineIdForm({ redirectUrl, useCustomFlow }: MountlineIdFormP
 function AuthHead({ title, sub }: { title: string; sub: ReactNode }) {
   return (
     <div className="head">
-      <span className="tile" aria-hidden="true"><MountlineMark /></span>
       <h1>{title}</h1>
       <p className="sub">{sub}</p>
     </div>
@@ -506,17 +502,17 @@ function StableClerkSignIn({ redirectUrl }: { redirectUrl: string }) {
           signUpUrl={undefined}
           appearance={{
             variables: {
-              borderRadius: "10px",
+              borderRadius: "12px",
               colorBackground: "#FFFFFF",
-              colorDanger: "#C2362B",
-              colorPrimary: "#141518",
-              colorForeground: "#141518",
-              colorMutedForeground: "#575B63",
+              colorDanger: "#9E2B24",
+              colorPrimary: "#0E3D26",
+              colorForeground: "#142019",
+              colorMutedForeground: "#3C4A42",
               colorInput: "#FFFFFF",
-              colorInputForeground: "#141518",
-              colorNeutral: "#141518",
+              colorInputForeground: "#142019",
+              colorNeutral: "#142019",
               fontFamily: "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif",
-              fontSize: "15px",
+              fontSize: "16px",
             },
             elements: {
               rootBox: "clerk-root",

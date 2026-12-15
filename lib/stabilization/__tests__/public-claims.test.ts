@@ -15,39 +15,51 @@ test("the homepage describes the whole offer, labels its example, and claims not
     read("app/(marketing)/marketing.css"),
   ])
   // Copy is Luke's to change (content/site.ts); this checks structure and claims, not wording.
-  assert.match(content, /hero: \{\n    title: "[^"]+",/)
-  for (const section of ["Hero", "Towns", "WhatIDo", "HowItWorks", "Pricing", "About", "ReceptionistSoon", "Faq", "FinalCta"]) {
-    assert.match(page, new RegExp(`<${section} />`), section)
+  assert.match(content, /tel:\s*"tel:\+18174820677"/)
+  let previous = -1
+  for (const section of ["Hero", "Problem", "Offers", "Keller", "Founder", "FinalCta"]) {
+    const position = page.indexOf(`<${section}`)
+    assert.ok(position > previous, section)
+    previous = position
   }
+  const receptionist = await read("app/(marketing)/(public-receptionist)/receptionist/page.tsx")
+  for (const section of ["Hero", "HowSamWorks", "Trial", "RequestSection", "Faq"]) {
+    assert.ok(receptionist.includes(`<${section}`), section)
+  }
+  const websites = await read("app/(marketing)/websites/page.tsx")
+  assert.match(websites, /<Pricing/)
+  assert.doesNotMatch(hero, /note\[0\]/)
+  assert.doesNotMatch(content, /never miss|24\/7|around the clock|saturday|text me|book a (?:free )?call|school|817[- ]?880/i)
+  assert.match(content, /Example call, not a real customer/)
+  assert.match(content, /\(817\) \*{3}-\*{2}42/)
   // The example business is labeled in the footer, and each service mockup carries an "Example …" chip.
   assert.match(content, /disclaimer: "Oak & Ember is an example business\."/)
   assert.match(footer, /site\.example\.disclaimer/)
   assert.ok((content.match(/\{ label: "Example (?:client|business)" \}/g) ?? []).length >= 3)
-  // No stats, ratings, reviews, or client logos; the only numbers are prices still to be filled in.
+  // No stats, ratings, reviews, or client logos.
   assert.doesNotMatch(content, /\d\s?%|★|\brated\b|\breviews?\b|testimonial|trusted by|clients served/i)
   // Prices are plain dollar figures or placeholders (the production build refuses to ship placeholders).
   for (const [, price] of content.matchAll(/^        price: "([^"]+)",$/gm)) assert.match(price, /^(\$[\d,]+|\[[A-Z]+ \$___\])$/)
-  // Hero text is never hidden by the intro (it's painted under the overlay and only rises), so the
-  // largest paint can't wait for it, whichever element that is after a copy change.
-  assert.match(hero, /<h1 className="ia"/)
-  assert.match(css, /html\[data-intro~=run\] \.mk-home \.hero \.ia\{transform:translateY\(10px\)\}/)
-  assert.doesNotMatch(css, /data-intro~=run\][^{]*\.ia[^{]*\{[^}]*opacity:0/)
+  assert.match(hero, /<h1>/)
+  assert.doesNotMatch(hero, /"use client"|className="hero-copy rv"/)
+  assert.doesNotMatch(css, /\.hero-copy[^{}]*\{[^}]*opacity:0/)
+  assert.match(css, /prefers-reduced-motion:reduce/)
 })
 
 test("the example business is labeled, made up, and makes no claims", async () => {
-  const [content, hero, howItWorks, footer] = await Promise.all([
+  const [content, windows, howItWorks, footer] = await Promise.all([
     read("content/site.ts"),
-    read("components/site/home/hero.tsx"),
+    read("components/site/home/what-i-do.tsx"),
     read("components/site/home/how-it-works.tsx"),
     read("components/site/footer.tsx"),
   ])
   assert.match(footer, /site\.example\.disclaimer/)
   // Pictures of the example's website and listing are hidden from assistive tech and can't be clicked.
-  assert.match(hero, /className="win w-site" aria-hidden="true"/)
-  assert.match(hero, /className="win w-gbp" aria-hidden="true"/)
-  for (const source of [hero, howItWorks]) assert.doesNotMatch(source, /<form|<input|href=\{bakery/)
-  // Only reserved fictional numbers, and nothing a real review, badge, or history would say.
-  for (const phone of content.match(/\(\d{3}\) \d{3}-\d{4}/g) ?? []) assert.match(phone, /555-01\d\d/)
+  assert.match(windows, /className="win w-site" aria-hidden="true"/)
+  assert.match(windows, /className="win w-gbp" aria-hidden="true"/)
+  for (const source of [windows, howItWorks]) assert.doesNotMatch(source, /<form|<input|href=\{bakery/)
+  // Only the public demo number, and nothing a real review, badge, or history would say.
+  for (const phone of content.match(/\(\d{3}\) \d{3}-\d{4}/g) ?? []) assert.equal(phone, "(817) 482-0677")
   assert.doesNotMatch(content, /award|since \d{4}|\d+\+? (?:happy )?(?:clients|customers)|years of/i)
 })
 
@@ -55,11 +67,11 @@ test("the private notification address stays out of shared content and public co
   const files = [
     "content/site.ts",
     "app/(marketing)/page.tsx",
-    "components/site/booking.tsx",
+    "components/site/sam-form.tsx",
     "components/site/nav.tsx",
     "components/site/footer.tsx",
     "components/site/rebrand-notice.tsx",
-    "components/site/home/service-tabs.tsx",
+    "components/site/home/what-i-do.tsx",
     "components/receptionist-portal/portal.tsx",
     "components/receptionist-portal/tune.tsx",
     "lib/case-study/evidence.json",

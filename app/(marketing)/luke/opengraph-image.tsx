@@ -8,7 +8,7 @@ export const size = OG_SIZE
 export const contentType = "image/png"
 
 export default async function LukeOpenGraphImage() {
-  const photo = await readFile(join(process.cwd(), "public/luke-nordin.jpg"))
+  const photo = await readFile(join(process.cwd(), "public/luke.jpg"))
   const src = `data:image/jpeg;base64,${photo.toString("base64")}`
   return new ImageResponse(
     (

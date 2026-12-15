@@ -1,95 +1,155 @@
-import type { CSSProperties } from "react"
-import { BookButton } from "@/components/site/booking"
-import { BagIcon, CheckIcon, ServiceDots, ToastCheckIcon } from "@/components/site/icons"
+import { MountlineMark } from "@/components/brand/wordmark"
 import { RebrandNotice } from "@/components/site/rebrand-notice"
-import { rebrandNoticeActive, site } from "@/content/site"
+import { Waveform } from "@/components/site/drawings"
+import { site } from "@/content/site"
 
-const i = (n: number) => ({ "--i": n }) as CSSProperties
+const { sam, story, websites } = site
 
-export function Hero() {
-  const { hero } = site
-  const { site: bakery, google, toast } = hero
+export function EarlyAccess() {
+  return <span className="pill-soon">{sam.early}</span>
+}
+
+export function HearSam() {
+  return <a className="btn btn-sam btn-lg hit" href={sam.tel}>{sam.hear}</a>
+}
+
+export function TrySam({ href = "#contact" }: { href?: string }) {
+  return <a className="btn btn-dark btn-lg hit" href={href}>{sam.try}</a>
+}
+
+export function DemoNumber({ text }: { text: string }) {
+  const [before, after] = text.split(sam.number)
+  return <>{before}<a className="text-link hit" href={sam.tel}>{sam.number}</a>{after}</>
+}
+
+/** The existing AI and recording disclosure, verbatim, under a Hear Sam button. */
+export function SamNote({ id }: { id?: string }) {
+  return <p className="hear-note" id={id}><DemoNumber text={sam.note} /></p>
+}
+
+function DemoLine() {
   return (
-    <section className="hero" id="top">
-      <div className={rebrandNoticeActive() ? "hero-top has-rebrand" : "hero-top"}>
-        <div className="dots bob" id="heroDots" aria-hidden="true">
-          <ServiceDots full />
-        </div>
-        <RebrandNotice afterIntro delay={700} />
+    <div className="demo-card">
+      <div className="call-top">
+        <span>
+          <strong>North Texas Air</strong>
+          <small>{sam.label}</small>
+        </span>
       </div>
-      <h1 className="ia" style={i(0)}>{hero.title}</h1>
-      <p className="lead ia" style={i(1)}>{hero.lead}</p>
-      <div className="btns ia" style={i(2)}>
-        <BookButton className="btn btn-dark btn-lg hit">{hero.book}</BookButton>
-        <a className="btn btn-light btn-lg hit" href={hero.secondary.href}>{hero.secondary.label}</a>
-      </div>
-      <div className="trust ia" style={i(3)}>
-        {hero.trust.map((item) => (
-          <span key={item}><CheckIcon />{item}</span>
-        ))}
-      </div>
+      <Waveform />
+      <p className="bubble"><span>Sam</span>{sam.lines[0][1]}</p>
+      <p className="dial-note"><DemoNumber text={sam.pageNote} /></p>
+    </div>
+  )
+}
 
-      <div className="stage" role="img" aria-label={hero.stageLabel}>
-        <div className="win w-site" aria-hidden="true">
-          <div className="win-bar"><i /><i /><i /><span className="url">{bakery.url}</span></div>
-          <div className="bk">
-            <div className="bk-nav">
-              <span className="bk-logo">{bakery.logo}</span>
-              <span className="bk-links">
-                {bakery.links.map((link) => <span key={link}>{link}</span>)}
-                <b className="bk-order">{bakery.order}</b>
-              </span>
-            </div>
-            <div className="bk-body">
-              <div>
-                <div className="bk-eye">{bakery.eyebrow}</div>
-                <h4>{bakery.headlineStart}<em>{bakery.headlineEm}</em>{bakery.headlineEnd}</h4>
-                <p>{bakery.body}</p>
-                <div className="bk-row"><b>{bakery.pickup}</b><span className="bk-open">{bakery.open}</span></div>
-              </div>
-              <div className="bk-menu">
-                <h5>{bakery.menuTitle}</h5>
-                {bakery.menu.map((row) => (
-                  <div key={row.item}>
-                    {"soldOut" in row ? (
-                      <span><s>{row.item}</s><span className="sold">{bakery.soldOut}</span></span>
-                    ) : (
-                      <span>{row.item}</span>
-                    )}
-                    <span>{row.price}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+export function ExampleCall() {
+  const [intro, end] = sam.listen.split(sam.hear)
+  return (
+    <section className="example-call" aria-label={sam.label}>
+      <div className="call-stage">
+        <div className="transcript">
+          <div className="call-header">
+            <h2>{sam.example}</h2>
+            <Waveform />
+          </div>
+          <p className="call-label">{sam.label}</p>
+          <ol>
+            {sam.lines.map(([speaker, words], i) => (
+              <li key={words} className={i === 1 ? "caller" : undefined}>
+                <span>{speaker}</span>
+                <p>{words}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+        <div className="request-note">
+          <strong>{sam.summary[0]}</strong>
+          <p>{sam.summary[1]} <span>{sam.summary[2]}</span></p>
+        </div>
+      </div>
+      <p className="caption">{intro}<a className="text-link hit" href={sam.tel}>{sam.hear}</a>{end}</p>
+    </section>
+  )
+}
+
+/** Forest-on-forest glass: the demo call, then the request it sends. */
+function HeroScene() {
+  return (
+    <div className="hero-scene">
+      <div className="glass">
+        <p className="scene-label">{sam.label}</p>
+        <div className="glass-call">
+          <div className="call-top">
+            <span className="avatar" aria-hidden="true">NT</span>
+            <span>
+              <strong>North Texas Air</strong>
+            </span>
+            <EarlyAccess />
+          </div>
+          <Waveform className="waveform live" />
+          <div className="scene-bubbles">
+            {sam.lines.slice(0, 2).map(([speaker, words], i) => (
+              <p className={i === 1 ? "bubble caller" : "bubble"} key={words}><span>{speaker}</span>{words}</p>
+            ))}
           </div>
         </div>
+        <div className="request-card scene-request">
+          <div className="request-top">
+            <span className="mini-mark" aria-hidden="true"><MountlineMark strokeWidth={2.4} /></span>
+            <span>Mountline</span>
+            <span className="now">{story.now}</span>
+          </div>
+          <p className="request-title">{sam.summary[0]}</p>
+          <p className="scene-line">{sam.summary[1]}</p>
+          <p className="scene-line">{sam.summary[2]}</p>
+        </div>
+      </div>
+    </div>
+  )
+}
 
-        <div className="win w-gbp" aria-hidden="true">
-          <div className="win-bar"><i /><i /><i /><span>{google.bar}</span></div>
-          <div className="gbp-map" />
-          <div className="gbp">
-            <b>{google.name}</b>
-            <div className="meta">{google.meta}</div>
-            <div className="open"><em>{google.open}</em>{google.closes}</div>
-            <div className="gbp-acts">{google.actions.map((action) => <span key={action}>{action}</span>)}</div>
-            <div className="pt">
-              <div className="pt-h"><b>{google.popular}</b><span>{google.day}</span></div>
-              <div className="pt-bars">
-                {google.bars.map((bar, n) => (
-                  <i key={n} className={"now" in bar ? "now" : undefined} style={{ "--h": `${bar.h}%` } as CSSProperties} />
-                ))}
-              </div>
-              <div className="pt-x">{google.hours.map((hour) => <span key={hour}>{hour}</span>)}</div>
+function HomeHero() {
+  return (
+    <section className="band forest hero">
+      <div className="wrap hero-grid">
+        <div className="hero-copy">
+          <p className="eyebrow">{story.heroEyebrow}</p>
+          <h1>{story.heroTitle}<br />{story.heroLine}<em>{story.heroEm}</em></h1>
+          <p className="lead">{story.heroLead}</p>
+          <div className="cta-stack">
+            <div className="btns">
+              <a className="btn btn-sam btn-lg hit" id="hear" href={sam.tel}>{sam.hear}</a>
+              <a className="btn btn-ghost btn-lg hit" href="/websites">{websites.see}</a>
             </div>
+            <SamNote id="sam-note" />
           </div>
         </div>
+        <HeroScene />
+      </div>
+      <div className="notice-slot"><RebrandNotice afterIntro delay={700} /></div>
+    </section>
+  )
+}
 
-        <div className="toast" aria-hidden="true">
-          <span className="ti"><BagIcon /></span>
-          <b>{toast.title}</b><span>{toast.detail}</span>
-          <span className="ok"><ToastCheckIcon /></span>
+function SamHero() {
+  return (
+    <section className="band paper sam-hero">
+      <div className="wrap sam-hero-grid">
+        <div>
+          <EarlyAccess />
+          <h1>{sam.pageTitle}</h1>
+          <p className="lead">{sam.pageLead}</p>
+          <div className="btns"><HearSam /><TrySam /></div>
+          <p className="demo-note"><DemoNumber text={sam.note} /></p>
+          <p className="voice-only">{story.voiceOnly}</p>
         </div>
+        <DemoLine />
       </div>
     </section>
   )
+}
+
+export function Hero({ home = false }: { home?: boolean }) {
+  return home ? <HomeHero /> : <SamHero />
 }

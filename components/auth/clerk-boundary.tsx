@@ -1,8 +1,8 @@
 import { ClerkProvider } from "@clerk/nextjs"
 
 /**
- * Clerk's client provider, only around the routes that use Clerk in the browser: /id, /dashboard,
- * /portal, /no-account, and the team-only /receptionist. The public pages (/, /luke) don't load
+ * Clerk's client provider, only around the routes that use Clerk in the browser: /id, /demo,
+ * /no-account, and the team-only /team/receptionist. The public pages (/, /luke) don't load
  * Clerk's scripts.
  * Server-side auth (proxy.ts, auth(), currentUser()) doesn't depend on this provider.
  */

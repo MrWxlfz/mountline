@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation"
-import { getSafePortalRedirect } from "@/lib/auth/mountline-id"
+import { getSafeTeamRedirect } from "@/lib/auth/identity-rules"
 
 type ClientLoginPageProps = {
   searchParams?: Promise<Record<string, string | string[] | undefined>>
@@ -7,11 +7,6 @@ type ClientLoginPageProps = {
 
 export default async function ClientLoginPage({ searchParams }: ClientLoginPageProps) {
   const params = searchParams ? await searchParams : {}
-  const portalRedirect = getSafePortalRedirect(params.redirect_url)
-
-  if (portalRedirect) {
-    redirect(`/id?redirect_url=${encodeURIComponent(portalRedirect)}`)
-  }
-
-  redirect("/id")
+  const requested = getSafeTeamRedirect(params.redirect_url)
+  redirect(requested ? `/id?redirect_url=${encodeURIComponent(requested)}` : "/id")
 }

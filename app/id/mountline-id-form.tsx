@@ -40,7 +40,7 @@ const oauthLabels: Record<string, string> = {
   oauth_x: "X",
 }
 
-const bookingHref = process.env.NEXT_PUBLIC_BOOKING_URL || "/#contact"
+const signInSub = "For the Mountline team."
 
 export function MountlineIdForm({ redirectUrl, useCustomFlow }: MountlineIdFormProps) {
   return (
@@ -331,12 +331,10 @@ function CustomMountlineSignIn({ redirectUrl }: { redirectUrl: string }) {
     setStep("identifier")
   }
 
-  const destination = redirectUrl.includes("redirect_url=") ? "your project" : "Mountline"
-
   if (!isLoaded) {
     return (
       <>
-        <AuthHead title="Sign in to Mountline" sub="One account for your project portal and dashboard." />
+        <AuthHead title="Sign in to Mountline" sub={signInSub} />
         <div className="card" aria-busy="true">
           <div className="loading"><span className="spin dark" aria-hidden="true" />Loading Mountline ID</div>
         </div>
@@ -356,7 +354,7 @@ function CustomMountlineSignIn({ redirectUrl }: { redirectUrl: string }) {
               </svg>
             </span>
             <b>You&apos;re in</b>
-            <span>Taking you to {destination}…</span>
+            <span>Taking you in…</span>
           </div>
         </div>
       </>
@@ -365,7 +363,7 @@ function CustomMountlineSignIn({ redirectUrl }: { redirectUrl: string }) {
 
   const sentTo = safeIdentifier || email
   const heads: Record<AuthStep, { title: string; sub: ReactNode }> = {
-    identifier: { title: "Sign in to Mountline", sub: "One account for your project portal and dashboard." },
+    identifier: { title: "Sign in to Mountline", sub: signInSub },
     password: { title: "Enter your password", sub: "Use the password for your Mountline account." },
     code: {
       title: codeStrategy === "phone_code" ? "Check your phone" : "Check your email",
@@ -410,7 +408,7 @@ function CustomMountlineSignIn({ redirectUrl }: { redirectUrl: string }) {
           <p className="hint">Next, you&apos;ll use your password or a one-time code.</p>
           <OauthButtons factors={oauthFactors} disabled={isSubmitting} onSelect={handleOauth} />
           <p className="alt">
-            New here? Accounts are made when we start a project. <a className="linkish" href={bookingHref}>Book a call</a>
+            Not on the team? Head back to <Link href="/" className="linkish">mountline.dev</Link>
           </p>
         </form>
       )}
@@ -491,7 +489,7 @@ function CustomMountlineSignIn({ redirectUrl }: { redirectUrl: string }) {
 function StableClerkSignIn({ redirectUrl }: { redirectUrl: string }) {
   return (
     <>
-      <AuthHead title="Sign in to Mountline" sub="One account for your project portal and dashboard." />
+      <AuthHead title="Sign in to Mountline" sub={signInSub} />
       <div className="card clerk-card">
         <SignIn
           path="/id"

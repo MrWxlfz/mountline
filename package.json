@@ -15,6 +15,7 @@
     "typecheck": "tsc --noEmit",
     "test:receptionist": "node --experimental-strip-types --test lib/receptionist/__tests__/*.test.ts lib/leads/__tests__/*.test.ts",
     "test:inquiries": "node --experimental-strip-types --test lib/leads/__tests__/*.test.ts",
+    "test:demo": "node --experimental-strip-types --test lib/demo/__tests__/*.test.ts",
     "receptionist:config": "node --experimental-strip-types scripts/receptionist-config.ts"
   },
   "dependencies": {

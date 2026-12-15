@@ -1,32 +1,42 @@
-import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server'
-import { NextResponse } from 'next/server'
+import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server"
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server"
+import { demoFixtureEnabled } from "@/lib/demo/fixture-mode"
 
-const isDashboardRoute = createRouteMatcher(['/dashboard(.*)'])
-const isPortalRoute = createRouteMatcher(['/portal(.*)'])
+const isDemoRoute = createRouteMatcher(["/demo(.*)"])
+const isReceptionistRedirect = createRouteMatcher(["/dashboard/receptionist(.*)"])
 
-export default clerkMiddleware(async (auth, req) => {
-  if (isDashboardRoute(req)) {
-    const { userId } = await auth()
-    if (!userId) {
-      const loginUrl = new URL('/id', req.url)
-      loginUrl.searchParams.set('redirect_url', `${req.nextUrl.pathname}${req.nextUrl.search}`)
-      return NextResponse.redirect(loginUrl)
-    }
+const clerk = clerkMiddleware(async (auth, req) => {
+  if (isReceptionistRedirect(req)) {
+    return NextResponse.redirect(new URL("/demo", req.url))
   }
 
-  if (isPortalRoute(req)) {
+  if (isDemoRoute(req)) {
     const { userId } = await auth()
     if (!userId) {
-      const loginUrl = new URL('/id', req.url)
-      loginUrl.searchParams.set('redirect_url', `${req.nextUrl.pathname}${req.nextUrl.search}`)
+      const loginUrl = new URL("/id", req.url)
+      loginUrl.searchParams.set("redirect_url", `${req.nextUrl.pathname}${req.nextUrl.search}`)
       return NextResponse.redirect(loginUrl)
     }
+    return demoHeaders(NextResponse.next())
   }
 })
 
+export default function proxy(request: NextRequest, event: NextFetchEvent) {
+  if (demoFixtureEnabled() && request.nextUrl.pathname.startsWith("/demo")) {
+    return demoHeaders(NextResponse.next())
+  }
+  return clerk(request, event)
+}
+
+function demoHeaders(response: NextResponse) {
+  response.headers.set("Cache-Control", "private, no-store")
+  response.headers.set("X-Robots-Tag", "noindex, nofollow")
+  return response
+}
+
 export const config = {
   matcher: [
-    '/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)',
-    '/(api|trpc)(.*)',
+    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
+    "/(api|trpc)(.*)",
   ],
 }

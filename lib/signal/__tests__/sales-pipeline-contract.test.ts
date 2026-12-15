@@ -1,12 +1,11 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
 const root = process.cwd()
 const ai = readFileSync(join(root, "lib/signal/ai.ts"), "utf8")
 const leadRuns = readFileSync(join(root, "lib/signal/lead-runs.ts"), "utf8")
-const deepDive = readFileSync(join(root, "app/api/signal/prospects/[prospectId]/deep-dive/route.ts"), "utf8")
 
 function assertThreePassOrder(source: string, label: string) {
   const diagnosis = source.indexOf("runSignalLeadDealDiagnosisAi(salesContext)")
@@ -17,9 +16,9 @@ function assertThreePassOrder(source: string, label: string) {
   assert.ok(scripts > strategy, `${label}: scripts must follow strategy`)
 }
 
-test("both Signal generation paths enforce diagnosis then strategy then scripts", () => {
+test("lead runs enforce diagnosis then strategy then scripts", () => {
   assertThreePassOrder(leadRuns, "lead run")
-  assertThreePassOrder(deepDive, "prospect deep dive")
+  assert.equal(existsSync(join(root, "app/api/signal")), false)
 })
 
 test("script generation receives approved layers and a bounded quality retry", () => {
@@ -27,33 +26,15 @@ test("script generation receives approved layers and a bounded quality retry", (
   assert.match(ai, /strategy:\s*SignalLeadSalesStrategyOutput/)
   assert.match(ai, /qualityCritique\?:\s*string/)
   assert.match(leadRuns, /qualityCritique:\s*selectedPack\.issues\.slice\(0, 8\)/)
-  assert.match(deepDive, /qualityCritique:\s*grounding\.issues\.slice\(0, 8\)/)
   assert.match(leadRuns, /qualityRetryCount\s*=\s*1/)
-  assert.match(deepDive, /retryCount\s*=\s*1/)
 })
 
-test("sales persistence records version, score, retry, and fallback metadata", () => {
-  for (const field of [
-    "prompt_version",
-    "strategy_version",
-    "quality_score",
-    "retry_count",
-    "fallback_status",
-    "generation_metadata",
-  ]) {
-    assert.match(deepDive, new RegExp(`${field}:`), field)
-  }
+test("sales persistence records version metadata on lead runs", () => {
   assert.match(leadRuns, /SIGNAL_SALES_PROMPT_VERSION/)
   assert.match(leadRuns, /SIGNAL_SALES_STRATEGY_VERSION/)
 })
 
 test("private observations stay outside the verified public fact ledger", () => {
-  const publicFactsStart = deepDive.indexOf("const publicFacts =")
-  const salesContextStart = deepDive.indexOf("const salesContext =", publicFactsStart)
-  const publicFactsBlock = deepDive.slice(publicFactsStart, salesContextStart)
-  assert.doesNotMatch(publicFactsBlock, /verifiedObservations/)
-  assert.match(deepDive.slice(salesContextStart), /observations:\s*verifiedObservations\.map/)
-
   assert.match(leadRuns, /Private observations inform diagnosis and discovery, but never enter the/)
   assert.match(leadRuns, /observations:\s*\(storedObservations \|\| \[\]\)\.map/)
 })

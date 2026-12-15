@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import test from "node:test"
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import {
   getVerifiedEmails,
@@ -67,22 +67,12 @@ test("Clerk ID binding takes precedence and email fallback is unbound-only", () 
   )
 })
 
-test("portal client sources never expose internal project notes", () => {
-  const files = [
-    "lib/portal/access.ts",
-    "app/api/portal/[portalId]/route.ts",
-    "app/portal/[portalId]/page.tsx",
-  ]
-  for (const file of files) {
-    const source = readFileSync(join(root, file), "utf8")
-    assert.doesNotMatch(source, /project\.notes|\bnotes,/, file)
-  }
-
-  const route = readFileSync(join(root, "app/api/portal/[portalId]/route.ts"), "utf8")
-  assert.doesNotMatch(route, /\.\.\.access\.project/)
-  assert.doesNotMatch(route, /\b(thread_id|project_id|read_at|sender_email):/)
+test("portal access rules stay in the library, and the client portal pages are gone", () => {
+  assert.equal(existsSync(join(root, "app/api/portal")), false)
+  assert.equal(existsSync(join(root, "app/portal")), false)
 
   const access = readFileSync(join(root, "lib/portal/access.ts"), "utf8")
+  assert.doesNotMatch(access, /project\.notes|\bnotes,/)
   assert.match(access, /status: "unauthenticated"/)
   assert.match(access, /\.in\("access_status", \["active", "invited"\]\)/)
   assert.match(access, /\.is\("clerk_user_id", null\)/)

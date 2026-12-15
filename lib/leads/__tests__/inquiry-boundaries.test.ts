@@ -9,21 +9,15 @@ function handler(source: string, method: string) {
   return source.split(`export async function ${method}`)[1].split("export async function")[0]
 }
 
-test("team email controls authorize before touching inquiry data", async () => {
-  const routes = [
-    ["app/api/leads/[leadId]/followup/route.ts", "PATCH", "updateFollowup("],
-    ["app/api/leads/[leadId]/emails/[jobId]/route.ts", "POST", "actOnEmailJob("],
-    ["app/api/leads/email-queue/route.ts", "POST", "runInquiryEmails("],
-  ] as const
-  for (const [file, method, access] of routes) {
-    const body = handler(await read(file), method)
-    const guard = body.indexOf("requireNorthlineTeamMemberApi()")
-    const deny = body.indexOf("return authCheck.response")
-    const use = body.indexOf(access)
-    assert.ok(guard >= 0 && deny > guard && use > deny, `${file} must reject unauthorized requests first`)
+test("the retired lead inbox stays gone", async () => {
+  for (const file of [
+    "app/api/leads/[leadId]/followup/route.ts",
+    "app/api/leads/[leadId]/emails/[jobId]/route.ts",
+    "app/api/leads/email-queue/route.ts",
+    "app/dashboard/leads/page.tsx",
+  ]) {
+    await assert.rejects(read(file))
   }
-  const page = await read("app/dashboard/leads/page.tsx")
-  assert.ok(page.indexOf("requireNorthlineTeamMember()") < page.indexOf("createAdminClient()"))
 })
 
 test("the scheduled worker requires CRON_SECRET, and the webhook requires a valid signature, before any work", async () => {

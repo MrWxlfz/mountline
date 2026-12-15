@@ -85,10 +85,6 @@ function field(label: string, value: string) {
   return `<tr><td style="padding:8px 16px 8px 0;vertical-align:top;white-space:nowrap;font-size:13px;color:${muted};">${escapeHtml(label)}</td><td style="padding:8px 0;vertical-align:top;">${value}</td></tr>`
 }
 
-function adminUrl(settings: InquiryEmailSettings, lead: LeadForEmail) {
-  return `${settings.siteUrl}/dashboard/leads?inquiry=${encodeURIComponent(lead.id)}`
-}
-
 export function optOutPageUrl(settings: InquiryEmailSettings, token: string) {
   return `${settings.siteUrl}/inquiry/stop/${encodeURIComponent(token)}`
 }
@@ -117,7 +113,6 @@ export function buildEmail(kind: EmailKind, lead: LeadForEmail, jobId: string, s
   const person = oneLine(lead.name, 80) || "Someone"
   const interests = describeInterests(lead.interests || [])
   const received = formatLocal(lead.created_at, settings.timeZone)
-  const dashboard = adminUrl(settings, lead)
 
   if (kind === "owner_notification") {
     if (!customer) throw new EmailTemplateError("The inquiry has no valid email address.")
@@ -143,7 +138,7 @@ export function buildEmail(kind: EmailKind, lead: LeadForEmail, jobId: string, s
           `<table role="presentation" style="border-collapse:collapse;margin:0 0 20px;font-size:15px;">${rows}</table>`,
           `<p style="margin:0 0 6px;font-size:13px;color:${muted};">Message</p>`,
           `<div style="margin:0 0 24px;padding:14px 16px;border:1px solid #e6e2da;border-radius:6px;white-space:pre-wrap;word-break:break-word;">${escapeHtml(message)}</div>`,
-          p(`Reply to this email to answer ${escapeHtml(greetingName(lead.name) || "them")} directly, or ${link(dashboard, "open the inquiry in the dashboard")}.`),
+          p(`Reply to this email to answer ${escapeHtml(greetingName(lead.name) || "them")} directly.`),
           p(`<span style="font-size:13px;color:${muted};">They were sent a short confirmation from ${escapeHtml(replyTo)}. It doesn’t repeat their message.</span>`),
         ].join(""),
       ),
@@ -161,7 +156,7 @@ export function buildEmail(kind: EmailKind, lead: LeadForEmail, jobId: string, s
         "Message:",
         message,
         "",
-        `Reply to this email to answer them directly, or open the inquiry: ${dashboard}`,
+        "Reply to this email to answer them directly.",
       ].join("\n"),
     }
   }
@@ -205,16 +200,13 @@ export function buildEmail(kind: EmailKind, lead: LeadForEmail, jobId: string, s
       html: layout(
         [
           p(`${escapeHtml(person)} at ${escapeHtml(business)} asked about ${escapeHtml(interests.toLowerCase())} on ${escapeHtml(received)}. The inquiry hasn’t been marked Contacted yet.`),
-          p(link(dashboard, "Open the inquiry")),
-          p(`<span style="font-size:13px;color:${muted};">If you’ve already replied from your inbox, set it to Contacted. This is the only reminder for this inquiry.</span>`),
+          p(`<span style="font-size:13px;color:${muted};">If you’ve already replied from your inbox, you can ignore this reminder. This is the only reminder for this inquiry.</span>`),
         ].join(""),
       ),
       text: [
         `${person} at ${business} asked about ${interests.toLowerCase()} on ${received}. The inquiry hasn’t been marked Contacted yet.`,
         "",
-        `Open the inquiry: ${dashboard}`,
-        "",
-        "If you’ve already replied from your inbox, set it to Contacted. This is the only reminder for this inquiry.",
+        "If you’ve already replied from your inbox, you can ignore this reminder. This is the only reminder for this inquiry.",
       ].join("\n"),
     }
   }
@@ -223,7 +215,7 @@ export function buildEmail(kind: EmailKind, lead: LeadForEmail, jobId: string, s
     const days = settings.checkinBusinessDays
     const visibility = settings.replyDetection
       ? "Replies forwarded to Mountline are checked before anything is sent."
-      : `Replies to ${replyTo} aren’t visible to the dashboard yet. If they already answered you, mark the inquiry “Customer replied” or close it.`
+      : `Replies to ${replyTo} aren’t recorded here yet. If they already answered you, you can ignore this note.`
     return {
       to: owner,
       replyTo,
@@ -233,7 +225,6 @@ export function buildEmail(kind: EmailKind, lead: LeadForEmail, jobId: string, s
         [
           p(`It’s been ${days} business day${days === 1 ? "" : "s"} since ${escapeHtml(business)} was marked Contacted, and no reply has been recorded.`),
           p(`A short check-in is ready to send to ${escapeHtml(greetingName(lead.name) || "them")} from ${escapeHtml(replyTo)}. It won’t go out unless you approve it.`),
-          p(link(dashboard, "Review the check-in")),
           p(`<span style="font-size:13px;color:${muted};">${escapeHtml(visibility)}</span>`),
         ].join(""),
       ),
@@ -241,8 +232,6 @@ export function buildEmail(kind: EmailKind, lead: LeadForEmail, jobId: string, s
         `It’s been ${days} business day${days === 1 ? "" : "s"} since ${business} was marked Contacted, and no reply has been recorded.`,
         "",
         `A short check-in is ready to send from ${replyTo}. It won’t go out unless you approve it.`,
-        "",
-        `Review the check-in: ${dashboard}`,
         "",
         visibility,
       ].join("\n"),

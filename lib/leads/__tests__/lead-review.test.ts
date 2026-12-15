@@ -37,15 +37,8 @@ test("review distinguishes missing records, failed writes, and unconfirmed updat
   assert.equal((await updateLeadReview(leadId, { status: "reviewed" }, async (id) => ({ id, status: "new" }))).status, 500)
 })
 
-test("lead handlers authorize team membership before reading or updating data", async () => {
-  const route = await readFile(new URL("../../../app/api/leads/[leadId]/route.ts", import.meta.url), "utf8")
-  for (const method of ["GET", "PATCH"]) {
-    const body = route.split(`export async function ${method}`)[1].split("export async function")[0]
-    const guard = body.indexOf("requireNorthlineTeamMemberApi()")
-    const deny = body.indexOf("return authCheck.response")
-    const access = body.indexOf(method === "GET" ? "createAdminClient()" : "updateLeadReview(")
-    assert.ok(guard >= 0 && deny > guard && access > deny, `${method} must reject unauthorized requests before data access`)
-  }
+test("the lead review route is gone with the dashboard", async () => {
+  await assert.rejects(readFile(new URL("../../../app/api/leads/[leadId]/route.ts", import.meta.url), "utf8"))
 })
 
 test("business links allow ordinary HTTP websites without executable or credential URLs", () => {

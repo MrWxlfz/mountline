@@ -73,9 +73,10 @@ export async function handleSamRequest(data: FormData, options: Options): Promis
   }
 
   try {
-    if (await reserve(recipient, 1)) {
-      await send({ to: email, replyTo: contact.email, ...acknowledgment(name) })
-    }
+    if (!await reserve(recipient, 1)) return "success"
+    const globalKey = hashSubmitter("sam-ack-global", secret)
+    if (!globalKey || !await reserve(globalKey, 10)) return "success"
+    await send({ to: email, replyTo: contact.email, ...acknowledgment(name) })
   } catch {
     console.error("[sam] Acknowledgment delivery failed")
   }

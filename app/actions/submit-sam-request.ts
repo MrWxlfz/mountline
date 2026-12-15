@@ -1,35 +1,18 @@
 "use server"
 
-import { createHash } from "node:crypto"
 import { headers } from "next/headers"
 import nodemailer from "nodemailer"
 import { site } from "@/content/site"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { handleSamRequest } from "@/lib/leads/sam-request"
 
-const marker = "sam_form_limit"
-
-// A unique primary key per slot makes concurrent inserts compete in Postgres.
-// Completed, non-billable markers stay outside both demo call quotas. Only
-// these markers can expire here. Real calls and their Retell IDs are untouched.
 async function reserve(key: string, limit: number) {
-  const db = createAdminClient()
-  const table = "receptionist_demo_calls"
-  const cutoff = new Date(Date.now() - 3600_000).toISOString()
-  const { error } = await db.from(table).delete().eq("disconnection_reason", marker)
-    .is("retell_call_id", null).lte("created_at", cutoff)
+  const { data, error } = await createAdminClient().rpc("reserve_sam_request", {
+    p_key_hash: key,
+    p_limit: limit,
+  })
   if (error) throw error
-
-  for (let slot = 0; slot < limit; slot++) {
-    const id = createHash("sha256").update(`${key}:${slot}`).digest("hex").slice(0, 32)
-    const { error } = await db.from(table).insert({
-      id, visitor_hash: key, ended_at: new Date().toISOString(),
-      outcome: "provider_error", disconnection_reason: marker,
-    })
-    if (!error) return true
-    if (error.code !== "23505") throw error
-  }
-  return false
+  return data === true
 }
 
 export async function submitSamRequest(data: FormData) {

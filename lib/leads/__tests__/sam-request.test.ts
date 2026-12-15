@@ -86,6 +86,17 @@ test("the fourth IP request falls back and the same address only gets one ack ac
   assert.equal(sent.filter(m => m.to !== "hello@mountline.dev").length, 1)
 })
 
+test("the global cap stops the eleventh acknowledgment without dropping the request", async () => {
+  const { options, sent } = fixture()
+  for (let i = 1; i <= 11; i++) {
+    const data = request({ email: `owner${i}@example.test` })
+    assert.equal(await handleSamRequest(data, { ...options, ip: `192.0.2.${i}` }), "success")
+  }
+  assert.equal(sent.filter(m => m.to === "hello@mountline.dev").length, 11)
+  assert.equal(sent.filter(m => m.to !== "hello@mountline.dev").length, 10)
+  assert.equal(sent.at(-1)?.replyTo, "owner11@example.test")
+})
+
 test("an owner delivery failure stops the ack, but an ack failure preserves success", async () => {
   for (const failAt of [1, 2]) {
     const { options } = fixture()

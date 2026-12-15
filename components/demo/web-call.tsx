@@ -101,7 +101,7 @@ export function WebCall({ profileId, configured }: { profileId: string; configur
         {live ? (
           <button type="button" className="dp-btn" onClick={() => { void hangUp().then(() => setPhase("ended")) }}>Hang up</button>
         ) : (
-          <button type="button" className="dp-btn" onClick={() => { void begin() }}>{phase === "ended" ? "Call again" : "Start call"}</button>
+          <button type="button" className="dp-btn dp-btn-go" onClick={() => { void begin() }}>{phase === "ended" ? "Call again" : "Start call"}</button>
         )}
         <button type="button" className="dp-btn-line" disabled>Call their phone (coming soon)</button>
       </div>

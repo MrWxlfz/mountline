@@ -207,10 +207,10 @@ function BusinessFields({
           {dayIds.map((day) => {
             const hours = draft.hours.find((item) => item.day === day) ?? { day, closed: true, open: "08:00", close: "17:00" }
             return (
-              <div key={day} className="dp-hours-row">
+              <div key={day} className="dp-hours-row" data-closed={hours.closed ? "true" : "false"}>
                 <span>{dayLabels[day]}</span>
-                <input type="time" value={hours.open} disabled={hours.closed} onChange={(event) => updateHours(draft.hours, day, { open: event.target.value }, patch)} />
-                <input type="time" value={hours.close} disabled={hours.closed} onChange={(event) => updateHours(draft.hours, day, { close: event.target.value }, patch)} />
+                <input type="time" value={hours.open} disabled={hours.closed} aria-disabled={hours.closed} onChange={(event) => updateHours(draft.hours, day, { open: event.target.value }, patch)} />
+                <input type="time" value={hours.close} disabled={hours.closed} aria-disabled={hours.closed} onChange={(event) => updateHours(draft.hours, day, { close: event.target.value }, patch)} />
                 <label className="dp-help">
                   <input type="checkbox" checked={hours.closed} onChange={(event) => updateHours(draft.hours, day, { closed: event.target.checked }, patch)} /> Closed
                 </label>

@@ -17,39 +17,65 @@ export type OwnerCall = {
   extracted: { label: string; value: string }[]
 }
 
-const fallbackCallers: DemoProfile["sampleCallers"] = [
-  { name: "Elena Vasquez", issue: "A question about services", urgency: "routine", outcome: "Request sent to the owner" },
-  { name: "Marcus Hale", issue: "Needed someone to call them back", urgency: "soon", outcome: "Request sent to the owner" },
+/** Oldest first. The feed reverses this so the newest sample sits under any live call. */
+const sampleSlots = [
+  { daysAgo: 6, hour: 11, minute: 40, deskBusy: false },
+  { daysAgo: 4, hour: 19, minute: 5, deskBusy: false },
+  { daysAgo: 3, hour: 14, minute: 26, deskBusy: false },
+  { daysAgo: 1, hour: 10, minute: 24, deskBusy: true },
+  { daysAgo: 1, hour: 18, minute: 48, deskBusy: false },
+  { daysAgo: 0, hour: 9, minute: 12, deskBusy: false },
+] as const
+
+const tradeCallers: Record<string, DemoProfile["sampleCallers"]> = {
+  dental: [
+    { name: "James Whitaker", issue: "New patient cleaning", urgency: "routine", outcome: "Request sent to the office" },
+    { name: "Priya Shah", issue: "Swollen gum since yesterday", urgency: "urgent", outcome: "Request sent to the office" },
+    { name: "Owen Blake", issue: "Asked which insurance carriers to mention", urgency: "routine", outcome: "Details sent to the office" },
+    { name: "Nora Ellison", issue: "A crown came loose at dinner", urgency: "soon", outcome: "Request sent to the office" },
+    { name: "Chris Dalton", issue: "Cold sensitivity on a back tooth", urgency: "routine", outcome: "Request sent to the office" },
+    { name: "Maya Chen", issue: "A first visit for her son", urgency: "soon", outcome: "Request sent to the office" },
+  ],
+  auto_repair: [
+    { name: "Marcus Hale", issue: "Brakes grinding on the highway", urgency: "urgent", outcome: "Request sent to the shop" },
+    { name: "Dana Okonkwo", issue: "Oil change before a trip", urgency: "routine", outcome: "Request sent to the shop" },
+    { name: "Luis Romero", issue: "Check engine light came on", urgency: "soon", outcome: "Request sent to the shop" },
+    { name: "Helen Cho", issue: "A/C is blowing warm", urgency: "soon", outcome: "Details sent to the shop" },
+    { name: "Ruth Alvarez", issue: "Needs a state inspection before the tags expire", urgency: "routine", outcome: "Request sent to the shop" },
+    { name: "Ben Carter", issue: "The car pulls to the right", urgency: "soon", outcome: "Request sent to the shop" },
+  ],
+}
+
+const generalCallers: DemoProfile["sampleCallers"] = [
+  { name: "Marcus Hale", issue: "Needed a call back about a quote", urgency: "soon", outcome: "Request sent to the owner" },
   { name: "Priya Shah", issue: "Asked what to do next", urgency: "routine", outcome: "Details sent to the owner" },
+  { name: "Owen Blake", issue: "Wanted to know if they could come by tomorrow", urgency: "routine", outcome: "Request sent to the owner" },
+  { name: "Nora Ellison", issue: "Something broke over the weekend", urgency: "urgent", outcome: "Request sent to the owner" },
+  { name: "Chris Dalton", issue: "Asked about a service they saw online", urgency: "routine", outcome: "Request sent to the owner" },
+  { name: "Maya Chen", issue: "Needed someone this week", urgency: "soon", outcome: "Request sent to the owner" },
 ]
 
-/** About two weeks of invented calls. The same profile and day always produce the same list. */
+/** One call per person. Five or six names, never the same caller twice. */
 export function sampleCalls(profile: DemoProfile, profileId: string, now = new Date()): OwnerCall[] {
-  const callers = profile.sampleCallers.length ? profile.sampleCallers : fallbackCallers
-  const rand = mulberry32(hashString(profileId))
-  const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
-  const calls: OwnerCall[] = []
-  for (let ago = 13; ago >= 0; ago -= 1) {
-    const caller = callers[Math.floor(rand() * callers.length)]
-    const minute = 5 + Math.floor(rand() * 50)
-    const afterHours = rand() < 0.22
-    const hourUtc = afterHours ? 1 : 15 + Math.floor(rand() * 6)
-    const at = new Date(start - ago * 86_400_000 + hourUtc * 3_600_000 + minute * 60_000)
-    const zoneHour = hourInZone(at, profile.timezone)
-    const closed = zoneHour < 8 || zoneHour >= 17
-    const missedSaved = closed || rand() < 0.35
+  const callers = distinctCallers(profile)
+  const today = zoneParts(now, profile.timezone)
+  return callers.map((caller, index) => {
+    const slot = sampleSlots[Math.min(index, sampleSlots.length - 1)]!
+    const date = addCalendarDays(today.year, today.month, today.day, -slot.daysAgo)
+    const at = zonedInstant(profile.timezone, date.year, date.month, date.day, slot.hour, slot.minute)
+    const afterHours = closedAt(at, profile)
     const outcome = honestOutcome(caller.outcome)
-    const last = String(1000 + Math.floor(rand() * 9000))
-    calls.push({
-      id: `sample-${profileId}-${ago}`,
-      source: "sample",
+    const last = String(2400 + index * 173).slice(-4)
+    return {
+      id: `sample-${profileId}-${index}`,
+      source: "sample" as const,
       at: at.toISOString(),
       caller: caller.name,
       issue: caller.issue,
       urgency: caller.urgency,
       outcome,
-      afterHours: closed,
-      missedSaved,
+      afterHours,
+      missedSaved: afterHours || slot.deskBusy,
       callbackLast4: last,
       summary: `${caller.name} called about ${caller.issue.charAt(0).toLowerCase()}${caller.issue.slice(1)}. Sam took the request. ${outcome}.`,
       transcript: transcriptFor(profile, caller.name, caller.issue, outcome),
@@ -58,9 +84,20 @@ export function sampleCalls(profile: DemoProfile, profileId: string, now = new D
         { label: "Request", value: caller.issue },
         { label: "Urgency", value: caller.urgency },
       ],
-    })
-  }
-  return calls
+    }
+  })
+}
+
+export function formatCallTime(at: string, now: Date, timeZone: string) {
+  const date = new Date(at)
+  const when = zoneParts(date, timeZone)
+  const today = zoneParts(now, timeZone)
+  const yesterday = addCalendarDays(today.year, today.month, today.day, -1)
+  const time = new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit" }).format(date)
+  if (when.key === today.key) return `Today ${time}`
+  if (when.key === calendarKey(yesterday)) return `Yesterday ${time}`
+  const day = new Intl.DateTimeFormat("en-US", { timeZone, month: "short", day: "numeric" }).format(date)
+  return `${day}, ${time}`
 }
 
 export function ownerMetrics(calls: readonly OwnerCall[]) {
@@ -71,9 +108,9 @@ export function ownerMetrics(calls: readonly OwnerCall[]) {
   }
 }
 
-export function callsOnDay(calls: readonly OwnerCall[], now: Date) {
-  const day = now.toISOString().slice(0, 10)
-  return calls.filter((call) => call.at.slice(0, 10) === day)
+export function callsOnDay(calls: readonly OwnerCall[], now: Date, timeZone = "UTC") {
+  const day = zoneParts(now, timeZone).key
+  return calls.filter((call) => zoneParts(new Date(call.at), timeZone).key === day)
 }
 
 export function liveCallFromRecord(call: {
@@ -131,32 +168,88 @@ function honestOutcome(outcome: string) {
   return outcome
 }
 
-function hourInZone(date: Date, timeZone: string) {
+function distinctCallers(profile: DemoProfile) {
+  const pool = [...profile.sampleCallers, ...(tradeCallers[profile.industry] ?? generalCallers)]
+  const seen = new Set<string>()
+  const callers: DemoProfile["sampleCallers"] = []
+  for (const caller of pool) {
+    const key = caller.name.trim().toLowerCase()
+    if (!key || seen.has(key)) continue
+    seen.add(key)
+    callers.push(caller)
+    if (callers.length === 6) break
+  }
+  return callers.length >= 5 ? callers : callers.concat(generalCallers.filter((caller) => !seen.has(caller.name.trim().toLowerCase()))).slice(0, 6)
+}
+
+const weekdays: Record<string, DemoProfile["hours"][number]["day"]> = {
+  Mon: "mon",
+  Tue: "tue",
+  Wed: "wed",
+  Thu: "thu",
+  Fri: "fri",
+  Sat: "sat",
+  Sun: "sun",
+}
+
+function closedAt(date: Date, profile: DemoProfile) {
+  const when = zoneParts(date, profile.timezone)
+  const day = weekdays[when.weekday]
+  const hours = profile.hours.find((item) => item.day === day)
+  if (!hours || hours.closed) return true
+  const clock = `${String(when.hour).padStart(2, "0")}:${String(when.minute).padStart(2, "0")}`
+  return clock < hours.open || clock >= hours.close
+}
+
+function zoneParts(date: Date, timeZone: string) {
   try {
-    const hour = new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", hourCycle: "h23" }).formatToParts(date).find((part) => part.type === "hour")?.value
-    return Number(hour ?? "12")
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      weekday: "short",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    }).formatToParts(date)
+    const get = (type: string) => parts.find((part) => part.type === type)?.value ?? ""
+    const year = Number(get("year"))
+    const month = Number(get("month"))
+    const day = Number(get("day"))
+    return { year, month, day, hour: Number(get("hour")), minute: Number(get("minute")), weekday: get("weekday"), key: calendarKey({ year, month, day }) }
   } catch {
-    return date.getUTCHours()
+    return {
+      year: date.getUTCFullYear(),
+      month: date.getUTCMonth() + 1,
+      day: date.getUTCDate(),
+      hour: date.getUTCHours(),
+      minute: date.getUTCMinutes(),
+      weekday: "Mon",
+      key: date.toISOString().slice(0, 10),
+    }
   }
 }
 
-function hashString(value: string) {
-  let hash = 2166136261
-  for (let index = 0; index < value.length; index += 1) {
-    hash ^= value.charCodeAt(index)
-    hash = Math.imul(hash, 16777619)
-  }
-  return hash >>> 0
+function calendarKey(date: { year: number; month: number; day: number }) {
+  return `${date.year}-${String(date.month).padStart(2, "0")}-${String(date.day).padStart(2, "0")}`
 }
 
-function mulberry32(seed: number) {
-  let state = seed
-  return () => {
-    state = (state + 0x6d2b79f5) | 0
-    let next = Math.imul(state ^ (state >>> 15), 1 | state)
-    next = (next + Math.imul(next ^ (next >>> 7), 61 | next)) ^ next
-    return ((next ^ (next >>> 14)) >>> 0) / 4294967296
+function addCalendarDays(year: number, month: number, day: number, delta: number) {
+  const utc = new Date(Date.UTC(year, month - 1, day + delta))
+  return { year: utc.getUTCFullYear(), month: utc.getUTCMonth() + 1, day: utc.getUTCDate() }
+}
+
+function zonedInstant(timeZone: string, year: number, month: number, day: number, hour: number, minute: number) {
+  let utc = Date.UTC(year, month - 1, day, hour, minute)
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    const seen = zoneParts(new Date(utc), timeZone)
+    const seenAsUtc = Date.UTC(seen.year, seen.month - 1, seen.day, seen.hour, seen.minute)
+    const next = Date.UTC(year, month - 1, day, hour, minute) - (seenAsUtc - utc)
+    if (next === utc) break
+    utc = next
   }
+  return new Date(utc)
 }
 
 export const disclosureLine = AI_RECORDING_DISCLOSURE

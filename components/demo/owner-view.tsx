@@ -1,13 +1,13 @@
 "use client"
 
 import Link from "next/link"
-import { useMemo, useState } from "react"
+import { useMemo, useState, type CSSProperties } from "react"
 import { formatDollars, monthlyMissedRevenueCents } from "@/lib/demo/calculator"
 import { formatHours } from "@/lib/demo/hours"
 import { maskLast4 } from "@/lib/demo/phones"
-import { callsOnDay, ownerFeed, ownerMetrics, type OwnerCall } from "@/lib/demo/sample-data"
+import { callsOnDay, formatCallTime, ownerFeed, ownerMetrics, type OwnerCall } from "@/lib/demo/sample-data"
 import type { DemoProfile } from "@/lib/demo/schema"
-import { Initials } from "./initials"
+import { Initials, inkOn } from "./initials"
 
 type LiveRecord = Parameters<typeof ownerFeed>[0]["live"][number]
 
@@ -27,11 +27,11 @@ export function OwnerView({
   const now = useMemo(() => new Date(nowIso), [nowIso])
   const feed = useMemo(() => ownerFeed({ profile, profileId, live, now, liveOnly }), [profile, profileId, live, now, liveOnly])
   const selected = feed.find((call) => call.id === selectedId) ?? feed[0] ?? null
-  const today = ownerMetrics(callsOnDay(feed, now))
+  const today = ownerMetrics(callsOnDay(feed, now, profile.timezone))
   const estimate = formatDollars(monthlyMissedRevenueCents(profile))
 
   return (
-    <div className="dp-owner">
+    <div className="dp-owner" style={{ "--brand": profile.brandColor, "--brand-ink": inkOn(profile.brandColor) } as CSSProperties}>
       <div className="dp-owner-rule" style={{ background: profile.brandColor }} />
       <div className="dp-owner-in">
         <header className="dp-owner-head">
@@ -42,7 +42,7 @@ export function OwnerView({
               <p className="dp-badge">Demo · sample data</p>
             </div>
           </div>
-          <Link href={`/demo/${profileId}`} className="dp-btn-line">Exit</Link>
+          <Link href={`/demo/${profileId}`} className="dp-exit">Exit</Link>
         </header>
 
         <section className="dp-metrics" aria-label="Today">
@@ -60,10 +60,17 @@ export function OwnerView({
         <div className="dp-log">
           <div>
             {feed.length === 0 ? <p className="dp-note">No calls in this view yet.</p> : feed.map((call) => (
-              <button key={call.id} type="button" className="dp-call" data-on={selected?.id === call.id} onClick={() => setSelectedId(call.id)}>
-                <strong>{call.caller}</strong>
+              <button key={call.id} type="button" className="dp-call" data-on={selected?.id === call.id} data-live={call.source === "live"} onClick={() => setSelectedId(call.id)}>
+                <span className="dp-call-top">
+                  <strong>{call.caller}</strong>
+                  <time dateTime={call.at}>{formatCallTime(call.at, now, profile.timezone)}</time>
+                </span>
                 <span className="dp-help">{call.issue}</span>
-                <span className="dp-help">{call.source === "live" ? "Live demo call" : "Sample"} · {urgencyLabel(call.urgency)}</span>
+                <span className="dp-call-meta">
+                  {call.source === "live" ? <LiveMark /> : <span>Sample</span>}
+                  <span>{urgencyLabel(call.urgency)}</span>
+                  {call.afterHours ? <span>After hours</span> : null}
+                </span>
               </button>
             ))}
           </div>
@@ -93,34 +100,45 @@ function Metric({ label, value, note }: { label: string; value: string; note: st
   )
 }
 
+function LiveMark() {
+  return <span className="dp-live"><i aria-hidden="true" />Live</span>
+}
+
 function CallDetail({ call }: { call: OwnerCall }) {
   return (
     <article className="dp-detail">
-      <p className="dp-badge">{call.source === "live" ? "Live demo call" : "Sample"}</p>
-      <h2 style={{ margin: "8px 0" }}>{call.caller}</h2>
-      <p>{call.summary}</p>
-      <p className="dp-help" style={{ marginTop: 8 }}>{urgencyLabel(call.urgency)} · {call.outcome}</p>
-      <p style={{ marginTop: 8 }}>Callback {maskLast4(call.callbackLast4)}</p>
+      <p className="dp-detail-kicker">{call.source === "live" ? <LiveMark /> : "Sample"}</p>
+      <h2>{call.caller}</h2>
+      <p className="dp-summary">{call.summary}</p>
+      <p className="dp-detail-status">
+        <span>{urgencyLabel(call.urgency)}</span>
+        {sentOutcome(call.outcome) ? <span className="dp-sent">{call.outcome}</span> : <span>{call.outcome}</span>}
+      </p>
+      <p className="dp-callback">Callback {maskLast4(call.callbackLast4)}</p>
       {call.extracted.length ? (
-        <dl className="dp-fields" style={{ marginTop: 16 }}>
+        <dl className="dp-extract">
           {call.extracted.map((item) => (
             <div key={item.label}>
-              <dt className="dp-help">{item.label}</dt>
-              <dd style={{ margin: 0 }}>{item.value}</dd>
+              <dt>{item.label}</dt>
+              <dd>{item.value}</dd>
             </div>
           ))}
         </dl>
       ) : null}
-      <div className="dp-transcript" style={{ marginTop: 16 }}>
+      <div className="dp-script">
         {call.transcript.map((turn, index) => (
-          <div key={`${call.id}-${index}`} className={turn.role === "agent" ? "dp-turn agent" : "dp-turn"}>
+          <div key={`${call.id}-${index}`} className={turn.role === "agent" ? "is-sam" : undefined}>
             <b>{turn.role === "agent" ? "Sam" : call.caller}</b>
-            {turn.text}
+            <p>{turn.text}</p>
           </div>
         ))}
       </div>
     </article>
   )
+}
+
+function sentOutcome(outcome: string) {
+  return /sent/i.test(outcome)
 }
 
 function urgencyLabel(urgency: OwnerCall["urgency"]) {

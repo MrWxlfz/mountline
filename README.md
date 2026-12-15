@@ -1,6 +1,6 @@
 # Mountline
 
-Mountline's public site (websites, Mountline Capture, and the AI receptionist), project inquiry pipeline, team dashboard, client project portal, and support workflow. Next.js / React / TypeScript, Clerk identity, and server-side Supabase data access.
+Mountline's public site (websites, Mountline Capture, and the AI receptionist), project inquiry pipeline, admin demo portal, and team receptionist tools. Next.js / React / TypeScript, Clerk identity, and server-side Supabase data access.
 
 ## Local development
 
@@ -23,17 +23,15 @@ pnpm build
 pnpm lint
 ```
 
-The full lint command includes legacy dashboard/Signal errors; do not suppress them to make a new feature appear clean. Tests use Node's TypeScript stripping support.
+The full lint command still covers older Signal code; do not suppress errors to make a new feature appear clean. Tests use Node's TypeScript stripping support.
 
 ## Product paths
 
 - `/`: the public homepage (Luke, in first person): websites, Google listings, and Facebook & Instagram ads for businesses around Keller, with Oak & Ember Bakery as a labeled example business. `/luke` is the page behind the printed business card, and `/receptionist` is a password-gated early-access page for the AI receptionist. All public copy lives in `content/site.ts` (and the server-only `content/receptionist.ts`). Design references and motion specs: [docs/design](docs/design/README.md). Internal QA runs live in [docs/case-study](docs/case-study/README.md).
 - `/receptionist`: the full receptionist explanation, demo line, testing, pilot, and questions. Old homepage anchors (`/#pilot`, `/#trades`, …) forward here.
-- `/dashboard/leads`: Mountline buying inquiries, full messages, contact links, explicit review states, and each inquiry's email history and follow-up controls. These are separate from customers calling a client business.
-- `/dashboard/receptionist`: team-only business-profile and prompt editor. Exports local drafts; it does not configure Retell or save profiles to the database.
-- `/dashboard/projects`: client project, commercial evidence, manual inquiry ledger, and portal access.
-- `/id`: unified Mountline ID login. No public signup; the dashboard is team-only and portals require an active assignment.
-- `/portal/[portalId]`: assigned client's project and support view.
+- `/id`: Mountline ID login for the team. No public signup.
+- `/demo`: admin-only demo portal. A business profile, an on-screen call with Sam, and an owner view. After sign-in, an admin lands here. A team member who is not an admin lands on `/team/receptionist`.
+- `/team/receptionist`: the team receptionist workspace.
 
 The phone demo runs outside this repository. The only Retell integration here is the optional browser demo call (`/api/receptionist/demo-call`, off until configured; see [docs/receptionist-web-demo.md](docs/receptionist-web-demo.md)). No calendar, SMS, transfer, or call-ingestion integration is present. Follow [the receptionist setup guide](docs/receptionist-pilot.md) for reusable profiles and acceptance calls.
 

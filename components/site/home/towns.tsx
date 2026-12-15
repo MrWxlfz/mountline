@@ -2,7 +2,7 @@ import { site } from "@/content/site"
 
 export function Towns() {
   return (
-    <section className="rv" aria-labelledby="towns-h">
+    <section className="block-space rv" aria-labelledby="towns-h">
       <div className="towns">
         <h2 id="towns-h">{site.towns.title}</h2>
       </div>

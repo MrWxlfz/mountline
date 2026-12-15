@@ -8,7 +8,6 @@ export function PlaceholderWarning({ content }: { content: unknown }) {
   // .env.local pulled from Vercel says VERCEL_ENV=production too, so `next dev` checks NODE_ENV as well.
   if (process.env.VERCEL_ENV === "production" && process.env.NODE_ENV === "production") return null
   const missing = findPlaceholders(content).filter((item) => !OPTIONAL_PLACEHOLDERS.includes(item))
-  if (!process.env.NEXT_PUBLIC_BOOKING_URL) missing.push("NEXT_PUBLIC_BOOKING_URL (env)")
   if (!missing.length) return null
   return (
     <details className="mk-placeholders" role="note">

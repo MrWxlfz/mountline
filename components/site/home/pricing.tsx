@@ -1,4 +1,3 @@
-import { BookButton } from "@/components/site/booking"
 import { CheckIcon, ServiceIcon } from "@/components/site/icons"
 import { site } from "@/content/site"
 import { isPlaceholder } from "@/lib/placeholders"
@@ -27,7 +26,6 @@ export function Pricing() {
                 <li key={item}><CheckIcon width={1.6} />{item}</li>
               ))}
             </ul>
-            <BookButton className="btn btn-light plan-cta hit">{site.cta.book}</BookButton>
           </div>
         ))}
       </div>

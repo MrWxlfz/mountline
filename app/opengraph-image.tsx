@@ -1,7 +1,9 @@
 import { ImageResponse } from "next/og"
-import { OG_SIZE, OgDots, OgLogo, ogColors, ogFonts } from "@/lib/og"
+import { OG_SIZE, OgLogo, ogColors, ogFonts } from "@/lib/og"
 
-export const alt = "Mountline: websites, Google listings, and ads for businesses around Keller, by Luke Nordin"
+import { site } from "@/content/site"
+
+export const alt = site.metadata.title
 export const size = OG_SIZE
 export const contentType = "image/png"
 
@@ -23,10 +25,9 @@ export default async function OpenGraphImage() {
       >
         <OgLogo size={38} />
         <div style={{ display: "flex", flexDirection: "column" }}>
-          <OgDots size={46} />
-          <div style={{ display: "flex", marginTop: 34, fontSize: 30, fontWeight: 500, color: ogColors.ink2 }}>Luke Nordin</div>
+          <div style={{ display: "flex", marginTop: 34, fontSize: 30, fontWeight: 500, color: ogColors.ink2 }}>{site.sam.early}</div>
           <div style={{ display: "flex", marginTop: 10, maxWidth: 940, fontSize: 70, fontWeight: 500, lineHeight: 1.06, letterSpacing: "-0.028em" }}>
-            Websites, Google listings &amp; ads for businesses around Keller
+            {site.sam.pageTitle}
           </div>
         </div>
         <div
@@ -40,8 +41,8 @@ export default async function OpenGraphImage() {
             color: ogColors.ink3,
           }}
         >
-          <span style={{ display: "flex" }}>mountline.dev</span>
-          <span style={{ display: "flex" }}>Keller, Texas</span>
+          <span style={{ display: "flex" }}>{site.card.homeLink}</span>
+          <span style={{ display: "flex" }}>{site.person.town}</span>
         </div>
       </div>
     ),

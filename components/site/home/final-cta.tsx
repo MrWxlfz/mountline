@@ -1,20 +1,11 @@
-import { BookButton } from "@/components/site/booking"
-import { ServiceDots } from "@/components/site/icons"
-import { mailtoHref, site } from "@/content/site"
+import { site } from "@/content/site"
+import { EarlyAccess, HearSam, TrySam } from "./hero"
 
 export function FinalCta() {
-  const { final } = site
   return (
-    <section className="cta rv" id="contact">
-      <div className="dots bob" aria-hidden="true">
-        <ServiceDots />
-      </div>
-      <h2>{final.title}</h2>
-      <p className="lead">{final.lead}</p>
-      <div className="btns">
-        <BookButton className="btn btn-dark btn-lg hit">{final.book}</BookButton>
-        <a className="btn btn-light btn-lg hit" href={mailtoHref}>{site.contact.email}</a>
-      </div>
+    <section className="closing rv">
+      <div><EarlyAccess /><h2>{site.sam.closing}</h2></div>
+      <div className="btns"><HearSam /><TrySam /></div>
     </section>
   )
 }

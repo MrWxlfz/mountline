@@ -24,7 +24,6 @@ for (const file of files) {
     if (!optional.has(match)) problems.push(`${file}: ${match}`)
   }
 }
-if (!process.env.NEXT_PUBLIC_BOOKING_URL) problems.push("NEXT_PUBLIC_BOOKING_URL is not set")
 
 const production = process.env.VERCEL_ENV === "production"
 if (problems.length) {

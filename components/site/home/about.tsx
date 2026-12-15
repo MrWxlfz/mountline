@@ -1,11 +1,10 @@
 import Image from "next/image"
-import { BookButton } from "@/components/site/booking"
 import { mailtoHref, site } from "@/content/site"
 
 export function About() {
   const { about, person } = site
   return (
-    <section className="about" id="about">
+    <section className="about block-space grid-12" id="about">
       <div className="portrait rv">
         <Image
           src={person.photo}
@@ -24,8 +23,7 @@ export function About() {
         <h2 style={{ marginTop: 14 }}>{about.title}</h2>
         {about.body.map((paragraph) => <p className="lead" key={paragraph}>{paragraph}</p>)}
         <div className="btns">
-          <BookButton className="btn btn-dark hit">{site.cta.book}</BookButton>
-          <a className="btn btn-light hit" href={mailtoHref}>{site.contact.email}</a>
+          <a className="text-link hit" href={mailtoHref}>{site.contact.email}</a>
         </div>
       </div>
     </section>

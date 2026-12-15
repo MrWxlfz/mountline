@@ -1,9 +1,8 @@
 "use client"
 
-import { useRef, useState, useTransition } from "react"
+import { useEffect, useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { Wordmark } from "@/components/brand/wordmark"
-import { LiquidBackdrop } from "@/components/sign-in/liquid"
+import { MountlineMark } from "@/components/brand/wordmark"
 import { submitOwnerPasscode } from "@/app/o/actions"
 
 const DIGITS = 6
@@ -14,6 +13,15 @@ export function OwnerPasscode({ slug, shopName }: { slug: string; shopName: stri
   const [code, setCode] = useState("")
   const [error, setError] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
+
+  useEffect(() => {
+    const nodes = document.querySelectorAll('meta[name="theme-color"]')
+    const previous = [...nodes].map((node) => node.getAttribute("content"))
+    nodes.forEach((node) => node.setAttribute("content", "#000000"))
+    return () => {
+      nodes.forEach((node, index) => node.setAttribute("content", previous[index] ?? "#000000"))
+    }
+  }, [])
 
   function focusAt(index: number) {
     boxes.current[Math.max(0, Math.min(DIGITS - 1, index))]?.focus()
@@ -68,18 +76,23 @@ export function OwnerPasscode({ slug, shopName }: { slug: string; shopName: stri
   }
 
   return (
-    <div className="liquid-page own-pass">
-      <LiquidBackdrop />
-      <section className="liquid-card">
-        <Wordmark size={18} />
+    <div className="own-pass">
+      <div className="own-aurora" aria-hidden="true">
+        <span className="a" />
+        <span className="b" />
+        <span className="c" />
+      </div>
+      <section className="own-pass-in">
+        <MountlineMark className="own-mark" />
         <h1>{shopName || "Sam"}</h1>
-        <p className="liquid-lead">Enter the 6-digit code from Mountline.</p>
-        <form className="liquid-form" onSubmit={submit}>
+        <p className="own-lead">Enter the 6-digit code from Mountline.</p>
+        <form onSubmit={submit}>
           <div className="own-digits" role="group" aria-label="Passcode">
             {Array.from({ length: DIGITS }, (_, index) => (
               <input
                 key={index}
                 ref={(node) => { boxes.current[index] = node }}
+                className="own-mono"
                 inputMode="numeric"
                 autoComplete={index === 0 ? "one-time-code" : "off"}
                 aria-label={`Digit ${index + 1}`}
@@ -91,8 +104,8 @@ export function OwnerPasscode({ slug, shopName }: { slug: string; shopName: stri
               />
             ))}
           </div>
-          {error ? <p className="liquid-error">{error}</p> : null}
-          <button className="own-go" type="submit" disabled={pending || code.length !== DIGITS}>{pending ? "Checking…" : "Continue"}</button>
+          {error ? <p className="own-error">{error}</p> : null}
+          <button type="submit" disabled={pending || code.length !== DIGITS}>{pending ? "Checking…" : "Continue"}</button>
         </form>
       </section>
     </div>

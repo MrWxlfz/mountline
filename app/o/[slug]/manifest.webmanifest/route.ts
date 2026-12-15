@@ -15,8 +15,8 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
     display: "standalone",
     start_url: `/o/${slug}`,
     scope: `/o/${slug}`,
-    theme_color: "#f2f2f7",
-    background_color: "#f2f2f7",
+    theme_color: "#000000",
+    background_color: "#000000",
     icons: [{ src: `/o/${slug}/icon`, sizes: "180x180", type: "image/png", purpose: "any" }],
   }
   return Response.json(body, {

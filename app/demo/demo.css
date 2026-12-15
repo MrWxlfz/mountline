@@ -1,4 +1,6 @@
 .dp {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
   --bg: #000000;
   --raised: #0a0a0a;
   --hover: #111111;
@@ -50,7 +52,8 @@
   width: 100%;
   max-width: 1120px;
   margin-inline: auto;
-  padding-inline: 24px;
+  padding-left: 24px;
+  padding-right: 24px;
   box-sizing: border-box;
 }
 .dp-top {
@@ -90,7 +93,7 @@
   letter-spacing: -0.02em;
   flex: none;
 }
-.dp-main { padding: 32px 0 72px; }
+.dp-main { padding-top: 32px; padding-bottom: 72px; }
 
 .dp-pagehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .dp-pagehead p, .dp-quiet { color: var(--muted); font-size: 13px; }
@@ -258,10 +261,9 @@
 
 .dp-work { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 28px; align-items: start; }
 .dp-run {
-  position: sticky;
-  top: 72px;
-  max-height: calc(100vh - 88px);
-  overflow: auto;
+  position: static;
+  max-height: none;
+  overflow: visible;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -394,7 +396,7 @@
 .dp-checks { display: grid; gap: 8px; }
 .dp-check-row { min-height: 32px; font-size: 14px; color: var(--ink); }
 .dp-count { color: var(--subtle); font-size: 12px; }
-.dp-brief { white-space: pre-wrap; color: var(--muted) !important; font-size: 11px !important; line-height: 1.45; max-height: 220px; overflow: auto; }
+.dp-brief { white-space: pre-wrap; color: var(--muted) !important; font-size: 11px !important; line-height: 1.45; }
 .dp-preview { display: grid; gap: 8px; }
 .dp-preview h2 { margin-top: 8px; }
 .dp-preview h2:first-child { margin-top: 0; }
@@ -424,7 +426,7 @@
 
 @media (max-width: 1023px) {
   .dp-work { grid-template-columns: 1fr; }
-  .dp-run { position: static; max-height: none; }
+  .dp-run { position: static; max-height: none; overflow: visible; }
   .dp-split { grid-template-columns: 1fr; }
   .dp-detail { position: static; }
   .dp-thead { display: none; }
@@ -434,8 +436,11 @@
 }
 
 @media (max-width: 720px) {
-  .dp-frame { padding-inline: 16px; }
-  .dp-main { padding: 16px 0 48px; }
+  .dp-frame {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .dp-main { padding-top: 16px; padding-bottom: 48px; }
   .dp-ownerbar { flex-direction: column; align-items: stretch; gap: 8px; padding-block: 12px; }
   .dp-ownerbar .dp-pagehead-actions { justify-content: flex-end; }
   .dp-pagehead { flex-direction: column; align-items: stretch; }

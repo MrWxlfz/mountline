@@ -1,8 +1,9 @@
 "use client"
 
+import { useState } from "react"
 import { composeBusinessBrief, shopGreeting } from "@/lib/demo/brief"
 import { dayIds, dayLabels, type DayHours } from "@/lib/demo/hours"
-import { collectIds, collectLabels, demoTimezones, type CollectId, type DemoProfile } from "@/lib/demo/schema"
+import { collectIds, collectLabels, type CollectId, type DemoProfile } from "@/lib/demo/schema"
 
 export function ShopFields({
   draft,
@@ -34,11 +35,6 @@ export function ShopFields({
       </Field>
       <Field title="City">
         <input type="text" aria-label="City" value={draft.city} onChange={(event) => patch("city", event.target.value)} />
-      </Field>
-      <Field title="Time zone">
-        <select aria-label="Time zone" value={draft.timezone} onChange={(event) => patch("timezone", event.target.value as DemoProfile["timezone"])}>
-          {demoTimezones.map((zone) => <option key={zone} value={zone}>{zone}</option>)}
-        </select>
       </Field>
       <Field title="Hours" hint="Closed days stay closed. Sam can still take a request.">
         <div className="dp-hours">
@@ -93,6 +89,7 @@ export function ShopFields({
 }
 
 export function LinePreview({ draft }: { draft: DemoProfile }) {
+  const [open, setOpen] = useState(false)
   const greeting = shopGreeting(draft.spokenName || draft.businessName)
   const brief = composeBusinessBrief(draft)
   return (
@@ -100,7 +97,10 @@ export function LinePreview({ draft }: { draft: DemoProfile }) {
       <h2>Greeting</h2>
       <p>{greeting}</p>
       <h2>Brief</h2>
-      <p className="dp-mono dp-brief">{brief}</p>
+      {open ? <p className="dp-mono dp-brief">{brief}</p> : null}
+      <button type="button" className="dp-btn-line" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+        {open ? "Hide brief" : "Show full brief"}
+      </button>
     </section>
   )
 }

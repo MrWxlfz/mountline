@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation"
 import { OwnerHome } from "@/components/owner/home"
 import { OwnerPasscode } from "@/components/owner/passcode"
-import { formatHours } from "@/lib/demo/hours"
+import { hoursRows } from "@/lib/demo/hours"
 import { isOwnerSlug } from "@/lib/demo/owner-access"
 import { activeCall, chicagoGreeting, daysRemaining, minutesUsed } from "@/lib/demo/owner-copy"
 import { openOwner } from "@/lib/demo/owner-gate"
@@ -23,7 +23,7 @@ export default async function OwnerPage({ params }: { params: Promise<{ slug: st
   const live = activeCall(all, now)
   const recent = all
     .filter((call) => call.id !== live?.id && call.status !== "in_progress" && call.status !== "starting")
-    .slice(0, 8)
+    .slice(0, 5)
   const collects = [...shop.collects.map((id) => collectLabels[id]), ...(shop.collectCustom ? [shop.collectCustom] : [])]
   return (
     <OwnerHome
@@ -39,7 +39,7 @@ export default async function OwnerPage({ params }: { params: Promise<{ slug: st
         summary: call.summary || "Sam took the request.",
         sample: call.id.startsWith("sample-"),
       }))}
-      hours={formatHours(shop.hours, shop.timezone)}
+      hours={hoursRows(shop.hours)}
       services={[...shop.services]}
       area={[...shop.serviceArea]}
       collects={collects}

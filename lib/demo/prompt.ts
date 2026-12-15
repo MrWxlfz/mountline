@@ -32,7 +32,7 @@ export function buildDemoBrief(profile: DemoProfile): DemoBrief {
     }
   } catch {
     return {
-      brief: clip(`${honesty}\n\nBusiness: ${profile.spokenName || profile.businessName}. ${profile.city}. ${formatHours(profile.hours, profile.timezone)}`),
+      brief: clip(`${honesty}\n\nBusiness: ${profile.spokenName || profile.businessName}. ${profile.city}. ${formatHours(profile.hours)} Time zone: ${profile.timezone}.`),
       greeting,
       keywords: [profile.businessName, "Sam"].slice(0, 20),
       fields: [],
@@ -53,7 +53,7 @@ function toStudioConfig(profile: DemoProfile, greeting: string): StudioConfig {
     industry: profile.industry,
     location: profile.city,
     description: clipText(`${services} ${area}`.trim(), 600),
-    hours: clipText(formatHours(profile.hours, profile.timezone), 300),
+    hours: clipText(`${formatHours(profile.hours)} Time zone: ${profile.timezone}.`, 300),
     context: clipText([`Pricing policy: ${profile.pricingPolicy}`, faqs ? `Answers you can give:\n${faqs}` : ""].filter(Boolean).join("\n\n"), 5000),
     instructions: clipText(honesty, 2000),
     capabilities: [...CAPABILITIES],

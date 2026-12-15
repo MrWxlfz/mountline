@@ -89,7 +89,7 @@ export function OwnerView({
 
       <section className="dp-card dp-card-pad">
         <h2>Hours and greeting</h2>
-        <p>{formatHours(profile.hours, profile.timezone)}</p>
+        <p>{formatHours(profile.hours)}</p>
         <p className="dp-lock">{profile.greeting}</p>
       </section>
       </div>

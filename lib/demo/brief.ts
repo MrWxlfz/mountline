@@ -56,7 +56,9 @@ export function composeBusinessBrief(source: BriefSource) {
   const city = clean(source.city ?? "")
   const services = (source.services ?? []).map(clean).filter(Boolean)
   const area = (source.serviceArea ?? []).map(clean).filter(Boolean)
-  const hours = source.hours?.length && source.timezone ? formatHours(source.hours, source.timezone) : ""
+  const hours = source.hours?.length
+    ? `${formatHours(source.hours)}${source.timezone ? ` Time zone: ${source.timezone}.` : ""}`
+    : ""
   const collects = collectOrder.filter((item) => (source.collects ?? []).includes(item)).map((item) => collectWords[item])
   const custom = clean(source.collectCustom ?? "")
   if (custom) collects.push(custom)

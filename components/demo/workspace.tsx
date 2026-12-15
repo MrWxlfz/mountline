@@ -303,8 +303,8 @@ function Overview({
           {statusLabel(draft.status)}
         </span>
       </Setting>
-      <Setting title="Hours" hint={draft.timezone}>
-        <p>{formatHours(draft.hours, draft.timezone)}</p>
+      <Setting title="Hours">
+        <p>{formatHours(draft.hours)}</p>
       </Setting>
       <Setting title="Greeting">
         <p className="dp-lock">{shopGreeting(draft.spokenName || draft.businessName)}</p>

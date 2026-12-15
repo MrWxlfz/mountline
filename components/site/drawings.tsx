@@ -83,7 +83,7 @@ export function ExampleSamStack() {
               <strong>Northgate Builders</strong>
               <small>{story.answered}</small>
             </span>
-            <span className="pill-soon"><i />{sam.early}</span>
+            <span className="pill-soon">{sam.early}</span>
           </div>
           <Waveform />
           <p className="bubble"><span>Sam</span>{story.bubble}</p>
@@ -106,7 +106,6 @@ export function ExampleSamStack() {
               </div>
             ))}
           </dl>
-          <p className="pill-soon"><i />{sam.early}</p>
         </div>
       </figure>
     </div>

@@ -33,7 +33,7 @@ export function Problem() {
                 <strong>{business.name}</strong>
                 <small>{business.trade}</small>
               </span>
-              <span className="status"><i />{business.status}</span>
+              <span className="status">{business.status}</span>
             </li>
           ))}
         </ul>

@@ -16,7 +16,7 @@ export function Keller() {
           </p>
           <ul className="town-list">
             {towns.items.map((town) => (
-              <li key={town.name}>{town.name}<small>{town.zip}</small></li>
+              <li key={town.name}>{town.name}</li>
             ))}
           </ul>
         </div>

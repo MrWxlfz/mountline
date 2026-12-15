@@ -24,15 +24,15 @@ export const site = {
     name: "Luke Nordin",
     firstName: "Luke",
     initial: "L",
-    photo: "/luke-nordin.jpg",
-    photoAlt: "Luke Nordin, outdoors in a blue checked jacket",
+    photo: "/luke.jpg",
+    photoAlt: "Luke Nordin, founder of Mountline",
     town: "Keller, Texas",
   },
 
   contact: {
     email: "hello@mountline.dev",
     title: "Say hello.",
-    lead: "Want to try Sam, or have a question about a website or Google listing? Send me a note and I'll get back to you by email.",
+    lead: "Trying Sam, or need a website or a Google listing? Send a note. I'll write back.",
     note: "For websites or Google listings, you can email me directly. No form needed."
   },
 
@@ -71,12 +71,12 @@ export const site = {
   sam: {
     early: "Early access",
     hear: "Hear Sam",
-    try: "Try Sam free during early access",
+    try: "Try Sam free",
     number: "(817) 482-0677",
     tel: "tel:+18174820677",
     title: "For the calls you can't get to.",
-    lead: "Meet Sam, an AI receptionist. Sam answers in your business's name, finds out what the caller needs, and sends you the details so you can call back.",
-    note: "Call (817) 482-0677 and talk to Sam like a customer would. Sam works for North Texas Air, a pretend heating and air company. You'll be talking to an AI, and calls to this line are recorded.",
+    lead: "Missed calls are missed jobs. Sam picks up in your business's name, takes down what the caller needs, and sends you the details so you can call back.",
+    note: "Call Sam at (817) 482-0677 and talk like a customer would. Sam works for North Texas Air, a pretend heating and air company. You'll be talking to an AI, and calls to this line are recorded.",
     trust: "Early access · Hear it before you decide · Switch back anytime",
     fallback: ["If Sam doesn't pick up, ", "send the form", " and I'll get back to you."],
     example: "Here's the idea",
@@ -104,9 +104,9 @@ export const site = {
     ],
     terms: "Free to try during early access. After the trial, we'll talk through options together, and nothing is charged without your written OK.",
     closing: "Hear it for yourself.",
-    pageTitle: "Meet Sam, the AI receptionist.",
-    pageLead: "Sam answers your business's calls when you can't, finds out what the caller needs, and sends you the details. It's in early access, so I'll be upfront about what works today and what I'm still testing.",
-    pageNote: "Call (817) 482-0677. You'll reach Sam at North Texas Air, a pretend heating and air company. Try it like a real customer would: ask about a broken AC, ask for a callback. Sam will tell you it's a demo line and that calls are recorded.",
+    pageTitle: "For the calls you can't get to.",
+    pageLead: "Sam answers calls when you can't, finds out what the caller needs, and sends you the details. It's early access, so I'll tell you what works today and what I'm still testing.",
+    pageNote: "Call Sam at (817) 482-0677. You'll reach Sam at North Texas Air, a pretend heating and air company. Try it like a real customer would: ask about a broken AC, ask for a callback. Sam will tell you it's a demo line and that calls are recorded.",
     today: ["What Sam does today.", "Takes down the request and sends it to you. What Sam doesn't do yet: book jobs, quote prices, or take payments."],
     faq: [
       ["Will callers know it's an AI?", "Yes. Sam tells callers it's an AI and that calls are recorded. On the demo line, Sam says: \"...this is Sam. This is a demo line, and calls are recorded.\""],
@@ -123,8 +123,8 @@ export const site = {
   },
 
   form: {
-    title: "Want to try Sam?",
-    lead: "Tell me a little about your business. I'll reach out soon to set up a quick walkthrough call.",
+    title: "Try Sam on your line.",
+    lead: "Tell me about the business. I'll write back to set up a short walkthrough call.",
     name: "Name",
     business: "Business name",
     trade: "Trade",
@@ -152,14 +152,14 @@ export const site = {
     ],
     sending: "Sending…",
     privacy: "I'll only use this to follow up about Sam. You'll get an email right away, then I'll reach out to set up a quick walkthrough call. Nothing starts automatically. Privacy note: /privacy.",
-    success: "Thanks, I got it! Check your email for a quick note from us. I'll reach out soon to set up a walkthrough call. Want to hear Sam in the meantime? Call (817) 482-0677.",
+    success: "Thanks, I got it. Check your email for a note from us. I'll reach out soon to set up a walkthrough call. Want to hear Sam first? Call Sam at (817) 482-0677.",
     error: "Something went wrong. Email me at hello@mountline.dev instead."
   },
 
   websites: {
     title: "A website that does your business justice.",
-    lead: "I build websites, set up Google listings, and run local ads for businesses around Keller. Your business is great in person. Let's make it look that way online.",
-    ask: "Ask about a website",
+    lead: "I build websites, set up Google listings, and run local ads for businesses around Keller. The work is great in person. It should look that way when someone searches.",
+    ask: "Ask about yours",
     eyebrow: "Also from Mountline",
     shortTitle: "Websites and Google listings that do your business justice",
     intro: "I build websites, set up Google listings, and run local Facebook and Instagram ads for businesses around Keller. I'll give you a flat price in writing before I start.",
@@ -228,7 +228,7 @@ export const site = {
 
   what: {
     eyebrow: "What I do",
-    lead: "Your website, your Google listing, and your ads all have the same job: helping the right people find you and decide to come in. I take care of all three so they work together, and I keep the process simple.",
+    lead: "A website, a Google listing, and local ads should do one job: help people find a business and decide to come in. I set them up so they work together.",
     feats: [
       { icon: "phone", label: "Built for phones first" },
       { icon: "chat", label: "Written in your voice" },
@@ -363,7 +363,7 @@ export const site = {
     sign: "Founder of Mountline",
     body: [
       "I'm 15, I live in Keller, and I've been building things for as long as I can remember: websites, apps, whatever I can get my hands on. I care a lot about good design, and I love it when something I make actually helps someone.",
-      "I started Mountline because I kept noticing the same thing. Some of the best businesses around here have websites that don't do them justice. Wrong hours, confusing pages, buttons that don't go anywhere. Those businesses deserve better, and so do the people trying to find them.",
+      "I started Mountline because the best businesses around Keller often have the worst websites. Wrong hours, confusing pages, buttons that don't go anywhere. Those businesses deserve better, and so do the people trying to find them.",
       "I personally oversee every project, from the first conversation to the final details. I also use AI assistants to help with some of the behind-the-scenes work, and I check everything before it goes out. If an assistant ever writes to you, it will say so.",
     ],
   },
@@ -411,7 +411,7 @@ export const site = {
     },
     services: {
       eyebrow: "What I do",
-      title: "Everything that gets you found",
+      title: "Built by a local, for locals.",
       items: [
         { key: "web", title: "Websites", body: "Fast on a phone, written with you, and easy to book from." },
         { key: "map", title: "Google listing", body: "Hours, photos, and services set up right so people nearby find you." },
@@ -442,11 +442,11 @@ export const site = {
     heroTitle: "Get found.",
     heroLine: "Get ",
     heroEm: "chosen.",
-    heroLead: "I build the website and the Google listing for businesses here in Keller, and Sam answers the phone when you can't.",
+    heroLead: "Websites that feel like you. Google listings people actually find. And Sam, who picks up when you can't. All built right here in Keller.",
     problemBefore: "You're ",
     problemEm: "great",
     problemAfter: " at what you do.",
-    problemLead: "Getting found is the harder part.",
+    problemLead: "Customers look a business up before they walk in. Getting found is the harder part.",
     search: "open now near me",
     listingSearch: "dentist near me",
     answered: "Sam answered",
@@ -465,7 +465,7 @@ export const site = {
     websitesBefore: "Websites that feel like ",
     websitesEm: "you.",
     listingsEyebrow: "02  /  Google listings",
-    listingsBefore: "Google listings people can ",
+    listingsBefore: "Google listings people actually ",
     listingsEm: "find.",
     dental: { name: "Maple Street Dental", meta: "Dentist · Keller, TX", open: "Open", closes: " · Closes 5 PM", status: "Details up to date" },
     samEyebrow: "03  /  Sam  ·  AI receptionist",
@@ -492,7 +492,7 @@ export const site = {
 
   metadata: {
     title: "A Keller business, easy to find. | Mountline",
-    description: "I build the website and the Google listing for businesses here in Keller, and Sam answers the phone when you can't.",
+    description: "Websites that feel like you. Google listings people actually find. And Sam, who picks up when you can't. All built right here in Keller.",
   },
 } as const
 

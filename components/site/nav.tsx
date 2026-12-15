@@ -26,7 +26,7 @@ export function Nav({ home = false }: { home?: boolean }) {
         <nav id="site-menu" className={open ? "nav-links open" : "nav-links"} aria-label={site.menu} onKeyDown={(event) => { if (event.key === "Escape") close() }}>
           {site.nav.map((link) => <a key={link.href} href={link.href} onClick={close}>{link.label}</a>)}
         </nav>
-        <a className="btn btn-sam nav-call hit" href={site.sam.tel} aria-describedby={home ? "sam-note" : undefined}><i className="pulse" aria-hidden="true" />{site.sam.hear}</a>
+        <a className="btn btn-sam nav-call hit" href={site.sam.tel} aria-describedby={home ? "sam-note" : undefined}>{site.sam.hear}</a>
       </div>
     </header>
   )

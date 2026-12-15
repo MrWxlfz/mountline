@@ -38,7 +38,7 @@ export function RequestSection({ compact = false }: { compact?: boolean }) {
     <section className={compact ? "request compact" : "request grid-12 split block-space rv"} id="contact">
       {!compact && (
         <div>
-          <span className="pill-soon"><i aria-hidden="true" />{sam.early}</span>
+          <span className="pill-soon">{sam.early}</span>
           <h2>{form.title}</h2>
           <p className="lead">{form.lead}</p>
         </div>

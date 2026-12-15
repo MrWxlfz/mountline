@@ -20,7 +20,7 @@ export function About() {
       </div>
       <div className="rv">
         <span className="eyebrow">{about.eyebrow}</span>
-        <h2 style={{ marginTop: 14 }}>{about.title}</h2>
+        <h2>{about.title}</h2>
         {about.body.map((paragraph) => <p className="lead" key={paragraph}>{paragraph}</p>)}
         <div className="btns">
           <a className="text-link hit" href={mailtoHref}>{site.contact.email}</a>

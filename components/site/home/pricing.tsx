@@ -8,7 +8,7 @@ export function Pricing() {
     <section className="pricing" id="pricing">
       <div className="rv">
         <span className="eyebrow">{pricing.eyebrow}</span>
-        <h2 style={{ marginTop: 14 }}>{pricing.title}</h2>
+        <h2>{pricing.title}</h2>
       </div>
       <div className="price-grid rv">
         {pricing.plans.map((plan) => (

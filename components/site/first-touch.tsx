@@ -13,7 +13,7 @@ export function FirstTouch() {
     const first = new URLSearchParams()
     first.set("landing", location.pathname)
     for (const name of fields) {
-      if (name.startsWith("utm_")) first.set(name, query.get(name)?.trim().slice(0, 150) ?? "")
+      if (name.startsWith("utm_")) first.set(name, query.get(name)?.trim().toLowerCase().slice(0, 150) ?? "")
     }
     let source = first
     try {

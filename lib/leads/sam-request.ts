@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { site } from "../../content/site.ts"
+import { samAcknowledgment, site } from "../../content/site.ts"
 import { hashSubmitter } from "./inquiry-record.ts"
 
 const singleLine = /^[^\r\n]*$/
@@ -26,18 +26,10 @@ export function acknowledgment(name: string) {
   const word = name.trim().split(/\s+/u)[0]
   const clean = /[.:/@\\]|www|https?/iu.test(word) ? "" : word.replace(/[^\p{L}'’ -]/gu, "")
   const first = Array.from(clean).slice(0, 40).join("")
+  const greeting = /\p{L}/u.test(first) ? first : "there"
   return {
-    subject: "Got your request to try Sam",
-    text: `Hi ${/\p{L}/u.test(first) ? first : "there"},
-
-Thanks for asking to try Sam, the AI receptionist from Mountline. Your request came through, and we're on it. Luke will reach out soon to set up a quick walkthrough call.
-
-Want to hear Sam in the meantime? Call (817) 482-0677. It's a demo line for a pretend heating and air company, and calls are recorded.
-
-If this wasn't you, or you'd rather not hear from us, just reply and let us know.
-
-Ellis, Mountline's AI assistant, working with Luke Nordin
-Mountline · mountline.dev · hello@mountline.dev`,
+    subject: samAcknowledgment.subject,
+    text: samAcknowledgment.text.replace("{first name}", greeting),
   }
 }
 

@@ -38,7 +38,7 @@ export function RequestSection({ compact = false }: { compact?: boolean }) {
       </div>
       <div className="form-panel">
         <div role="status">
-          {status === "success" && <div className="thanks">
+          {status === "success" && <div className="thanks" tabIndex={-1} ref={node => node?.focus()}>
             <CheckIcon />
             <p>{beforeCall}<a className="text-link" href={sam.tel}>{sam.number}</a>{afterCall}</p>
           </div>}

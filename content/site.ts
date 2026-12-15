@@ -438,10 +438,11 @@ export const site = {
   // Lines from Mountline's brand film, plus the few sentences the new pages needed.
   // Example businesses here are illustrations, never clients.
   story: {
-    heroEyebrow: "A Keller business, easy to find.",
-    heroTitle: "Meet ",
-    heroEm: "Sam.",
-    heroLead: "Sam answers when you can't. I also build the website and the Google listing for businesses here in Keller.",
+    heroEyebrow: "Keller, Texas",
+    heroTitle: "Get found.",
+    heroLine: "Get ",
+    heroEm: "chosen.",
+    heroLead: "I build the website and the Google listing for businesses here in Keller, and Sam answers the phone when you can't.",
     problemBefore: "You're ",
     problemEm: "great",
     problemAfter: " at what you do.",
@@ -468,8 +469,8 @@ export const site = {
     listingsEm: "find.",
     dental: { name: "Maple Street Dental", meta: "Dentist · Keller, TX", open: "Open", closes: " · Closes 5 PM", status: "Details up to date" },
     samEyebrow: "03  /  Sam  ·  AI receptionist",
-    samBefore: "Meet ",
-    samEm: "Sam.",
+    samBefore: "Sam answers when you ",
+    samEm: "can't.",
     requestTitle: "New request for Northgate Builders",
     requestRows: [
       ["Request", "Kitchen remodel quote"],
@@ -481,9 +482,9 @@ export const site = {
     kellerCoord: "32.9346° N  ·  97.2517° W",
     typesBefore: "For salons, cafés, auto shops, dentists, contractors, boutiques…",
     typesEm: "and you.",
-    closeBefore: "Get found.",
-    closeAfter: "Get ",
-    closeEm: "chosen.",
+    closeBefore: "A Keller business,",
+    closeAfter: "easy to ",
+    closeEm: "find.",
     voiceOnly: "The demo is voice only.",
     menuOpen: "Open menu",
     menuClose: "Close menu",
@@ -491,7 +492,7 @@ export const site = {
 
   metadata: {
     title: "A Keller business, easy to find. | Mountline",
-    description: "Sam answers when you can't. I also build the website and the Google listing for businesses here in Keller.",
+    description: "I build the website and the Google listing for businesses here in Keller, and Sam answers the phone when you can't.",
   },
 } as const
 

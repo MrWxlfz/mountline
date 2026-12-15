@@ -123,7 +123,7 @@ function HomeHero() {
             <MountlineMark strokeWidth={2.2} />
           </div>
           <p className="eyebrow">{story.heroEyebrow}</p>
-          <h1>{story.heroTitle}<em>{story.heroEm}</em></h1>
+          <h1>{story.heroTitle}<br />{story.heroLine}<em>{story.heroEm}</em></h1>
           <p className="lead">{story.heroLead}</p>
           <div className="cta-stack">
             <div className="btns">

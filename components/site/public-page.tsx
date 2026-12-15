@@ -1,6 +1,5 @@
 import type { Metadata } from "next"
 import { site } from "@/content/site"
-import { Announce } from "./home/announce"
 import { Nav } from "./nav"
 import { Footer } from "./footer"
 import { RevealObserver } from "./reveal-observer"
@@ -25,7 +24,6 @@ export function PublicPage({ children, home = false, example = false }: {
   return (
     <div className="mk-home">
       <a href="#main-content" className="mk-skip">{site.skip}</a>
-      {home && <Announce />}
       <Nav home={home} />
       <main id="main-content" tabIndex={-1}>{children}</main>
       <Footer example={example} />

@@ -376,15 +376,20 @@ export const site = {
     loginHref: "/id",
   },
 
-  // /luke, the page people reach by scanning the printed card (docs/design/card-reference.html).
+  // /luke, the page people open from a QR code or a link. First person, like the homepage.
   card: {
     homeLink: "mountline.dev",
-    photoTag: "Keller, Texas",
-    eyebrow: "Founder of Mountline · Keller, Texas",
-    introStart: "I'm 15, I live in Keller, and I've been building things for as long as I can remember: websites, apps, whatever I can get my hands on. ",
-    introBold: "I personally oversee every project, from the first conversation to the final details.",
+    role: "Founder, Mountline",
+    place: "Keller, Texas",
+    line: "I'm 15, and I live in Keller. I build websites, Google listings, and Sam for businesses here.",
     scanTitle: "Scanned my card? Nice to meet you.",
-    actions: { email: "Email", save: "Save my contact" },
+    actions: {
+      call: "Call Sam",
+      email: "Email",
+      site: "Visit site",
+      save: "Save contact",
+      saveDetail: "vCard",
+    },
     demos: {
       eyebrow: "See what I've built",
       title: "Concept sites for local businesses",
@@ -393,7 +398,7 @@ export const site = {
       unpublished: "Not published yet",
       note: "These are concept previews I made, not official websites, unless the business approves them.",
       // Same seven demo sites and addresses as before. The HVAC build isn't published yet, so its row
-      // still links to the address (to check on it) but shows the "Not published yet" pill.
+      // still links to the address, and the row says "Not published yet" instead of Open.
       items: [
         { title: "Barber shop", initials: "Ba", tint: "#E8EFFD", href: "https://barber.mountline.dev" },
         { title: "Dog grooming", initials: "Dg", tint: "#E6F3EC", href: "https://ruffscrubdemo.mountline.dev" },
@@ -420,17 +425,8 @@ export const site = {
       ] as readonly { key: "web" | "map" | "ads" | "call"; title: string; soon?: string; body: string }[],
     },
     fit: {
-      eyebrow: "Best fit for",
-      title: "Local businesses that want to be easy to find",
-      chips: [
-        "Keller & nearby towns",
-        "Trades",
-        "Personal services",
-        "Restaurants",
-        "Churches",
-        "Independent shops",
-        "Owners who like straight answers",
-      ],
+      title: "A good fit",
+      line: "For salons, cafés, auto shops, dentists, contractors, boutiques… and you.",
     },
     footer: { place: "Mountline · Keller, Texas", home: "Home", email: "Email" },
   },

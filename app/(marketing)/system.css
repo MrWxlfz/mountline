@@ -992,7 +992,7 @@ html[data-ann="off"] .announce { display: none; }
   .glass, .scene-bubbles .bubble, .scene-request { animation: none; }
 }
 
-/* /luke shares the same palette and radius scale, including the rebrand notice on a phone. */
+/* /luke and the small notice pages share the palette. The card itself is .wallet. */
 .mk-card {
   --bg: #F3F4F1;
   --white: #FFFFFF;
@@ -1005,33 +1005,159 @@ html[data-ann="off"] .announce { display: none; }
   --green-soft: #E5F6EC;
   --panel: #E7EAE4;
   --forest: #0E3D26;
+  --on-forest: #F4F7F2;
   background: #F3F4F1;
   color: #142019;
 }
-.mk-card .rebrand { display: flex; border-radius: 16px; margin-bottom: 28px; }
-.mk-card .photo, .mk-card .close { border-radius: 24px; }
-.mk-card .scan, .mk-card .list, .mk-card .svc, .mk-card .act { border-radius: 16px; }
-.mk-card .ri, .mk-card .scan-i, .mk-card .dt, .mk-card .dt.web, .mk-card .dt.map, .mk-card .dt.ads, .mk-card .dt.call { border-radius: 12px; }
-.mk-card .dt { background: #0E3D26; }
-.mk-card .scan p, .mk-card .svc p, .mk-card .why, .mk-card .note, .mk-card .intro { font-size: 16px; }
+.mk-card .rebrand { display: flex; border-radius: 16px; margin-bottom: 20px; }
 .mk-card .rebrand,
 .mk-card .rb-new,
 .mk-card .rb-arrow,
 .mk-card .act { transition-timing-function: cubic-bezier(.16, 1, .3, 1); }
 .mk-card .rebrand.rb-pre .rb-new { transform: translateY(4px); }
 .mk-card h1, .mk-card h2 { font-weight: 600; letter-spacing: -0.04em; }
-.mk-card h2 { font-size: 32px; line-height: 1.15; }
-.mk-card section { margin-top: 56px; }
-.mk-card .intro { margin-top: 24px; }
-.mk-card .acts { margin-top: 28px; }
-.mk-card .note { margin-top: 24px; }
-.mk-card .pill,
-.mk-card .svc b small { font-size: 12px; }
 .mk-card .top-link,
 .mk-card footer a,
 .mk-card .logo { display: inline-flex; align-items: center; min-height: 44px; }
 .mk-card footer nav a { min-width: 44px; justify-content: center; padding-inline: 8px; }
 .mk-card a.row { min-height: 56px; }
+.mk-card.wallet {
+  --head: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 400 17px/1.5 var(--sans);
+  min-height: 100dvh;
+  padding-bottom: 8px;
+}
+.mk-card.wallet .col { max-width: 440px; }
+.mk-card.wallet .pass {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  padding: 28px 18px 20px;
+  text-align: center;
+  box-shadow: 0 1px 2px rgba(14, 61, 38, .04), 0 24px 48px -32px rgba(14, 61, 38, .28);
+}
+.mk-card.wallet .portrait {
+  width: 128px;
+  height: 128px;
+  margin: 0 auto;
+  border-radius: 50%;
+  overflow: hidden;
+}
+.mk-card.wallet .portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.mk-card.wallet h1 {
+  margin-top: 16px;
+  font-size: 40px;
+  line-height: 1.05;
+}
+.mk-card.wallet .role,
+.mk-card.wallet .place,
+.mk-card.wallet .line,
+.mk-card.wallet .hello,
+.mk-card.wallet .fine,
+.mk-card.wallet .disc { margin: 0; }
+.mk-card.wallet .role { margin-top: 8px; font-size: 16px; color: var(--ink); }
+.mk-card.wallet .place { margin-top: 2px; font-size: 15px; color: var(--ink-3); }
+.mk-card.wallet .line {
+  margin-top: 16px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.mk-card.wallet .hello { margin-top: 10px; font-size: 15px; color: var(--ink); }
+.mk-card.wallet .acts {
+  margin-top: 20px;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  text-align: left;
+}
+.mk-card.wallet .act {
+  height: auto;
+  min-height: 56px;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  box-shadow: none;
+  color: var(--ink);
+}
+.mk-card.wallet .act svg { width: 18px; height: 18px; flex: none; }
+.mk-card.wallet .act span { display: grid; min-width: 0; }
+.mk-card.wallet .act b { font: 600 16px/1.2 var(--sans); }
+.mk-card.wallet .act small { font: 500 14px/1.3 var(--sans); color: var(--ink-3); }
+.mk-card.wallet .act.pri {
+  grid-column: auto;
+  background: #27C265;
+  color: var(--forest);
+  border-color: transparent;
+  box-shadow: none;
+}
+.mk-card.wallet .act.pri small { color: var(--forest); }
+.mk-card.wallet .act.pri:hover { background: #27C265; opacity: .92; }
+.mk-card.wallet .act:hover { background: var(--white); }
+.mk-card.wallet .disc {
+  padding: 2px 4px 4px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  text-align: left;
+}
+.mk-card.wallet .fine {
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink-3);
+  text-align: left;
+}
+.mk-card.wallet section { margin-top: 36px; }
+.mk-card.wallet h2 { font-size: 22px; line-height: 1.2; }
+.mk-card.wallet .svcs,
+.mk-card.wallet .list {
+  margin-top: 14px;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: none;
+  overflow: hidden;
+}
+.mk-card.wallet .svc {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  padding: 14px 16px;
+}
+.mk-card.wallet .svc:first-child { border-top: 0; }
+.mk-card.wallet .ic {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--ink);
+  flex: none;
+}
+.mk-card.wallet .ic svg { width: 18px; height: 18px; }
+.mk-card.wallet .svc b { font: 600 16px/1.3 var(--sans); }
+.mk-card.wallet .svc b small {
+  font: 500 13px/1.2 var(--sans);
+  letter-spacing: 0;
+  color: var(--ink-3);
+  background: none;
+  padding: 0;
+}
+.mk-card.wallet .svc p,
+.mk-card.wallet .why,
+.mk-card.wallet .note { font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.mk-card.wallet .why { margin-top: 10px; }
+.mk-card.wallet .note { margin-top: 12px; color: var(--ink-3); }
+.mk-card.wallet :focus-visible { outline: 2px solid #0C6E36; outline-offset: 3px; }
 .mk-home .text-link.hit,
 .mk-home .feats a.hit { display: inline-flex; align-items: center; min-height: 44px; }
 .mk-home p .text-link.hit {
@@ -1050,14 +1176,12 @@ html[data-ann="off"] .announce { display: none; }
   transform: translateY(-50%);
 }
 .mk-card :focus-visible { outline-color: #0C6E36; }
-.mk-card .act.pri { background: #0E3D26; }
-.mk-card .act.pri:hover { background: #0B2E1C; }
+.mk-card .notice .act.pri { background: #0E3D26; color: #F4F7F2; }
+.mk-card .notice .act.pri:hover { background: #0B2E1C; opacity: 1; }
 @media (min-width: 1024px) {
-  .mk-card .col { max-width: 1040px; }
-  .mk-card main { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); column-gap: 48px; align-items: start; }
-  .mk-card main > .photo { grid-column: 1; grid-row: 1 / span 3; margin-top: 0; }
-  .mk-card main > .who { grid-column: 2; grid-row: 1; margin-top: 0; }
-  .mk-card main > .scan { grid-column: 2; grid-row: 2; }
-  .mk-card main > .acts { grid-column: 2; grid-row: 3; }
-  .mk-card main > section, .mk-card main > .close { grid-column: 1 / -1; }
+  .mk-card.wallet { padding-top: 28px; }
+  .mk-card.wallet .col { max-width: 480px; }
+  .mk-card.wallet .portrait { width: 160px; height: 160px; }
+  .mk-card.wallet .pass { padding: 36px 28px 24px; }
+  .mk-card.wallet h1 { font-size: 48px; }
 }

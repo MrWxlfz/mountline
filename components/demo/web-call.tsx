@@ -139,7 +139,6 @@ export function WebCall({
         ) : (
           <button type="button" className="dp-btn dp-btn-go" onClick={() => { void begin() }}>{phase === "ended" ? "Call again" : "Start call"}</button>
         )}
-        <button type="button" className="dp-btn-line" disabled>Call their phone (coming soon)</button>
       </div>
       {error ? <p className="dp-error">{error}</p> : null}
       {transcript.length ? (

@@ -1,3 +1,4 @@
+import { FIXTURE_AUTO_SLUG, FIXTURE_DENTAL_SLUG } from "./fixture-owner.ts"
 import { validateDemoProfile, type DemoProfile } from "./schema.ts"
 import type { OwnerCall } from "./sample-data.ts"
 
@@ -12,6 +13,8 @@ export type DemoProfileRecord = {
   updatedAt: string
   lastUsedAt: string | null
   createdBy: string
+  slug: string | null
+  paused: boolean
   profile: DemoProfile
 }
 
@@ -39,9 +42,13 @@ export const fixtureProfiles: DemoProfileRecord[] = [
     updatedAt: "2026-12-15T16:10:00.000Z",
     lastUsedAt: "2026-12-15T16:40:00.000Z",
     createdBy: "fixture-admin",
+    slug: FIXTURE_DENTAL_SLUG,
+    paused: false,
     profile: mustProfile({
       businessName: "Keller Family Dental",
       spokenName: "Keller Family Dental",
+      ownerFirstName: "Jordan",
+      trade: "Dental office",
       industry: "dental",
       city: "Keller, Texas",
       websiteUrl: "https://kellerfamilydental.example",
@@ -49,6 +56,9 @@ export const fixtureProfiles: DemoProfileRecord[] = [
       hours: hours("08:00", "17:00", { open: "08:00", close: "13:00" }),
       services: ["Cleaning and exam", "New patient visit", "Fillings", "Crowns", "Tooth pain visit"],
       serviceArea: ["Keller", "Southlake", "North Fort Worth"],
+      collects: ["name", "callback", "need", "urgency"],
+      collectCustom: "Insurance carrier",
+      notes: "The office is in Keller. If someone is in pain, take the details and say the office will call them back. If it is an emergency, tell them to call 911.",
       pricingPolicy: "Never quote prices. The office confirms coverage and cost after they have the details.",
       brandColor: "#1F4B99",
       greetingTail: "Thanks for calling Keller Family Dental. What can I help with?",
@@ -79,9 +89,13 @@ export const fixtureProfiles: DemoProfileRecord[] = [
     updatedAt: "2026-12-14T20:00:00.000Z",
     lastUsedAt: "2026-12-14T20:30:00.000Z",
     createdBy: "fixture-admin",
+    slug: FIXTURE_AUTO_SLUG,
+    paused: true,
     profile: mustProfile({
       businessName: "Ridge Line Auto",
       spokenName: "Ridge Line Auto",
+      ownerFirstName: "Chris",
+      trade: "Auto repair",
       industry: "auto_repair",
       city: "Keller, Texas",
       websiteUrl: "",
@@ -89,6 +103,9 @@ export const fixtureProfiles: DemoProfileRecord[] = [
       hours: hours("07:30", "18:00", { open: "08:00", close: "14:00" }),
       services: ["Oil change", "Brakes", "Check engine light", "A/C repair", "State inspection"],
       serviceArea: ["Keller", "Watauga", "Haslet"],
+      collects: ["name", "callback", "address", "need", "urgency"],
+      collectCustom: "",
+      notes: "Ask what the car is doing, and whether they can get it to the shop. Sunday the shop is closed. Sam can still take a request.",
       pricingPolicy: "Never quote a price on the phone. The shop looks at the car and the owner follows up.",
       brandColor: "#8A3E24",
       greetingTail: "Thanks for calling Ridge Line Auto. What's going on with the car?",
@@ -152,8 +169,8 @@ export function fixtureSession(profileId: string) {
     profileId,
     startedAt: dental ? "2026-12-15T16:00:00.000Z" : "2026-12-14T20:00:00.000Z",
     endedAt: null,
-    dialInActive: false,
-    dialInExpiresAt: null,
+    dialInActive: dental,
+    dialInExpiresAt: dental ? "2026-12-22T18:00:00.000Z" : null,
     createdBy: "fixture-admin",
   }
 }

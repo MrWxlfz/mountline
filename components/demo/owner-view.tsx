@@ -3,7 +3,6 @@
 import Link from "next/link"
 import { useMemo, useState } from "react"
 import { MountlineMark } from "@/components/brand/wordmark"
-import { formatDollars, monthlyMissedRevenueCents } from "@/lib/demo/calculator"
 import { formatHours } from "@/lib/demo/hours"
 import { maskLast4 } from "@/lib/demo/phones"
 import { callsOnDay, formatCallTime, ownerFeed, ownerMetrics, type OwnerCall } from "@/lib/demo/sample-data"
@@ -29,7 +28,6 @@ export function OwnerView({
   const feed = useMemo(() => ownerFeed({ profile, profileId, live, now, liveOnly }), [profile, profileId, live, now, liveOnly])
   const selected = feed.find((call) => call.id === selectedId) ?? feed[0] ?? null
   const today = ownerMetrics(callsOnDay(feed, now, profile.timezone))
-  const estimate = formatDollars(monthlyMissedRevenueCents(profile))
 
   return (
     <div className="dp-app">
@@ -58,7 +56,6 @@ export function OwnerView({
         <Metric label="Calls answered" value={String(today.answered)} note="Today" />
         <Metric label="Missed calls saved" value={String(today.missedSaved)} note="After hours or while the desk was busy" />
         <Metric label="Requests captured" value={String(today.requests)} note="Sent to the owner" />
-        <Metric label="Estimated missed revenue" value={estimate} note="Your numbers, not a promise" />
       </section>
 
       <div className="dp-switch" role="group" aria-label="Which calls to show">

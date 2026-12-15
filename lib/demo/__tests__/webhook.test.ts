@@ -90,8 +90,9 @@ test("dial-in that is off does not attach a business brief, and the public agent
     webhookUrl: null,
   })
   const variables = off.call_inbound.dynamic_variables
-  assert.equal(variables?.business_name, "Mountline")
+  assert.equal(variables?.business_name, "Mountline demo line")
   assert.equal(variables?.business_brief.includes("Keller Family Dental"), false)
+  assert.match(variables?.business_brief ?? "", /Mountline demo line/)
   assert.match(off.call_inbound.agent_override?.retell_llm?.begin_message ?? "", /AI receptionist/)
   const blocked = buildInboundResponse({
     dialInEnabled: true,
@@ -106,3 +107,41 @@ test("dial-in that is off does not attach a business brief, and the public agent
   })
   assert.deepEqual(blocked, { call_inbound: {} })
 })
+
+test("a paused, expired, or missing shop stays on the neutral demo line", () => {
+  const dental = fixtureProfiles[0]
+  for (const extra of [{ paused: true, expired: false }, { paused: false, expired: true }]) {
+    const response = buildInboundResponse({
+      dialInEnabled: true,
+      agentId: "agent_demo_portal",
+      profile: dental.profile,
+      profileId: dental.id,
+      sessionId: "d1111111-1111-4111-8111-111111111112",
+      brief: composeLeak,
+      keywords: ["Keller"],
+      fields: [],
+      webhookUrl: null,
+      ...extra,
+    })
+    const variables = response.call_inbound.dynamic_variables
+    assert.equal(variables?.business_name, "Mountline demo line")
+    assert.equal(variables?.business_brief.includes("Keller"), false)
+    assert.equal(variables?.greeting_tail.includes("Keller"), false)
+    assert.match(variables?.greeting_tail ?? "", /AI receptionist/)
+    assert.match(variables?.greeting_tail ?? "", /recorded/i)
+  }
+  const none = buildInboundResponse({
+    dialInEnabled: true,
+    agentId: "agent_demo_portal",
+    profile: null,
+    profileId: null,
+    sessionId: null,
+    brief: composeLeak,
+    keywords: [],
+    fields: [],
+    webhookUrl: null,
+  })
+  assert.equal(none.call_inbound.dynamic_variables?.business_name, "Mountline demo line")
+})
+
+const composeLeak = "Keller Family Dental private brief"

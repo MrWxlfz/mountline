@@ -37,7 +37,7 @@ export function adminPageGate(decision: DemoAdminDecision, returnTo = "/demo"):
   | { kind: "not_found" }
   | { kind: "allow"; userId: string; teamMemberId: string } {
   if (decision.status === "unauthenticated") {
-    return { kind: "redirect", to: `/id?redirect_url=${encodeURIComponent(returnTo)}` }
+    return { kind: "redirect", to: `/demo/sign-in?redirect_url=${encodeURIComponent(returnTo)}` }
   }
   if (decision.status === "denied") return { kind: "not_found" }
   return { kind: "allow", userId: decision.userId, teamMemberId: decision.teamMemberId }

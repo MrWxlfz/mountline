@@ -13,6 +13,7 @@ export default async function DemoSettingsPage() {
     ["Demo portal agent", retell.ready ? "Set" : retell.reason === "public_agent" ? "Blocked" : "Missing"],
     ["Demo storage", process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY ? "Set" : "Missing"],
     ["Dial-in routing", process.env.DEMO_DIAL_IN_ENABLED === "1" ? "On" : "Off"],
+    ["Owner session secret", process.env.DEMO_OWNER_SESSION_SECRET?.trim() ? "Set" : "Missing"],
     ["Demo number", number ? displayPhone(number) : "Missing"],
   ]
   return (

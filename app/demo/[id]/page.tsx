@@ -3,9 +3,10 @@ import { requireDemoAdmin } from "@/lib/auth/admin"
 import { DemoShell } from "@/components/demo/shell"
 import { Workspace } from "@/components/demo/workspace"
 import { demoFixtureEnabled } from "@/lib/demo/fixture-mode"
+import { lineState } from "@/lib/demo/line"
 import { demoPortalNumber } from "@/lib/demo/phones"
 import { demoRetellConfig } from "@/lib/demo/retell"
-import { getProfile, listCalls, openSession } from "@/lib/demo/store"
+import { currentOwnerAccess, getProfile, listCalls, listLineSessions, openSession } from "@/lib/demo/store"
 import { industries } from "@/lib/receptionist/studio/industries"
 
 export default async function DemoWorkspacePage({
@@ -29,7 +30,15 @@ export default async function DemoWorkspacePage({
   }
   const session = await openSession(id, admin.userId)
   const calls = session.ok ? await listCalls(session.data.id) : { ok: true as const, data: [] }
+  const lineSessions = await listLineSessions()
+  const access = await currentOwnerAccess(id)
   const nowIso = demoFixtureEnabled() ? "2026-12-15T18:00:00.000Z" : new Date().toISOString()
+  const line = lineState({
+    paused: record.data.paused,
+    status: record.data.profile.status,
+    session: lineSessions.ok ? lineSessions.data.find((item) => item.profileId === id) ?? null : null,
+    now: new Date(nowIso).getTime(),
+  })
   const options = industries.map((industry) => ({ id: industry.id, label: industry.label }))
   const tab = query.tab === "business" || query.tab === "sam" || query.tab === "callers" || query.tab === "overview" ? query.tab : "overview"
   return (
@@ -41,6 +50,9 @@ export default async function DemoWorkspacePage({
         sessionId={session.ok ? session.data.id : null}
         dialInEnabled={process.env.DEMO_DIAL_IN_ENABLED === "1"}
         dialInActive={session.ok ? session.data.dialInActive : false}
+        line={line}
+        slug={record.data.slug}
+        ownerAccess={access.ok && access.data ? { expiresAt: access.data.expiresAt, revokedAt: access.data.revokedAt } : null}
         number={demoPortalNumber()}
         callsConfigured={demoRetellConfig().ready}
         initialTab={tab}

@@ -26,4 +26,5 @@ test("dial-in skips an archived profile even when the session flag is still on",
   assert.deepEqual(liveDialIn(open, ready, now)?.profile, ready)
   assert.equal(liveDialIn(open, archived, now), null)
   assert.equal(liveDialIn({ ...open, endedAt: "2026-12-15T17:00:00.000Z" }, ready, now), null)
+  assert.equal(liveDialIn(open, { paused: true, profile: { status: "ready" } }, now), null)
 })

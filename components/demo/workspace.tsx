@@ -3,15 +3,17 @@
 import Link from "next/link"
 import { useState, useTransition } from "react"
 import { DemoQr } from "@/components/receptionist-portal/demo-qr"
-import { activateDialIn, archiveDemo, duplicateDemo, resetDemo, saveDemo } from "@/app/demo/actions"
-import { formatDollars, monthlyMissedRevenueCents } from "@/lib/demo/calculator"
+import { activateDialIn, archiveDemo, deleteDemo, duplicateDemo, putOnDemoLine, resetDemo, revokeOwnerLink, saveDemo, shareOwnerLink } from "@/app/demo/actions"
 import { AI_RECORDING_DISCLOSURE } from "@/lib/demo/disclosure"
+import { shopGreeting } from "@/lib/demo/brief"
 import { fixtureLiveCall } from "@/lib/demo/fixture"
-import { dayIds, dayLabels, formatHours, type DayHours } from "@/lib/demo/hours"
+import { formatHours } from "@/lib/demo/hours"
+import { lineStateLabel, type LineState } from "@/lib/demo/line"
 import { displayPhone } from "@/lib/demo/phones"
 import { formatCallTime, ownerFeed } from "@/lib/demo/sample-data"
-import { demoTimezones, demoVoices, type DemoProfile } from "@/lib/demo/schema"
+import { demoVoices, type DemoProfile } from "@/lib/demo/schema"
 import { Initials } from "./initials"
+import { LinePreview, ShopFields } from "./shop-fields"
 import { DemoTabs, type DemoTab } from "./tabs"
 import { WebCall } from "./web-call"
 
@@ -24,6 +26,9 @@ export function Workspace({
   sessionId,
   dialInEnabled,
   dialInActive,
+  line,
+  slug,
+  ownerAccess,
   number,
   callsConfigured,
   initialTab = "overview",
@@ -37,6 +42,9 @@ export function Workspace({
   sessionId: string | null
   dialInEnabled: boolean
   dialInActive: boolean
+  line: LineState
+  slug: string | null
+  ownerAccess: { expiresAt: string; revokedAt: string | null } | null
   number: string | null
   callsConfigured: boolean
   initialTab?: Tab
@@ -56,7 +64,11 @@ export function Workspace({
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
   const [pending, startTransition] = useTransition()
-  const [dial, setDial] = useState(dialInActive)
+  const [onLine, setOnLine] = useState(line === "live" || dialInActive)
+  const [confirmLine, setConfirmLine] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [shared, setShared] = useState<{ code: string; path: string; expiresAt: string } | null>(null)
+  const [accessOn, setAccessOn] = useState(Boolean(ownerAccess && !ownerAccess.revokedAt && Date.parse(ownerAccess.expiresAt) > Date.parse(nowIso)))
   const industry = industries.find((item) => item.id === draft.industry)?.label ?? draft.industry
 
   function patch<K extends keyof DemoProfile>(key: K, value: DemoProfile[K]) {
@@ -79,8 +91,6 @@ export function Workspace({
     })
   }
 
-  const estimate = formatDollars(monthlyMissedRevenueCents(draft))
-
   return (
     <>
       <div className="dp-pagehead">
@@ -89,8 +99,8 @@ export function Workspace({
           <div>
             <h1>{draft.businessName}</h1>
             <p className="dp-status">
-              <i className="dp-dot" data-tone={draft.status === "ready" ? "ok" : "idle"} aria-hidden="true" />
-              {statusLabel(draft.status)}
+              <i className="dp-dot" data-tone={line === "live" ? "ok" : line === "paused" ? "wait" : "idle"} aria-hidden="true" />
+              {lineStateLabel(line)}
               <span className="dp-quiet">· {draft.city}</span>
             </p>
           </div>
@@ -102,6 +112,7 @@ export function Workspace({
             <div className="dp-menu-pop" role="menu">
               <button type="button" role="menuitem" disabled={pending} onClick={() => startTransition(() => { void duplicateDemo(id) })}>Duplicate</button>
               <button type="button" role="menuitem" disabled={pending} onClick={() => startTransition(() => { void archiveDemo(id) })}>Archive</button>
+              <button type="button" role="menuitem" disabled={pending} onClick={() => setConfirmDelete(true)}>Delete</button>
             </div>
           </details>
         </div>
@@ -115,7 +126,7 @@ export function Workspace({
           ) : (
             <section className="dp-card">
               {tab === "business" ? (
-                <BusinessFields draft={draft} industries={industries} patch={patch} />
+                <ShopFields draft={draft} industries={industries} patch={patch} />
               ) : tab === "sam" ? (
                 <SamFields draft={draft} patch={patch} />
               ) : (
@@ -132,43 +143,111 @@ export function Workspace({
         </div>
 
         <aside className="dp-run">
-          <WebCall profileId={id} configured={callsConfigured} preview={previewLive ? fixtureLiveCall(initial).transcript : null} />
+          <LinePreview draft={draft} />
           <section>
-            <h2>Dial the demo line</h2>
-            {number ? (
-              <>
-                <p className="dp-mono dp-phone">{displayPhone(number)}</p>
-                {number === "+18176326909" ? <span className="dp-qr-tile"><DemoQr className="dp-qr" /></span> : null}
-                <p>
-                  {dialInEnabled
-                    ? dial
-                      ? "This demo is active for dial-in for the next hour."
-                      : "Dial-in routing is on. Activate it when you're about to hand someone the phone."
-                    : "Dial-in routing is off. The code still dials this number."}
-                </p>
-                {sessionId && dialInEnabled ? (
+            <h2>Demo line</h2>
+            {number ? <p className="dp-mono dp-phone">{displayPhone(number)}</p> : null}
+            <p>
+              {line === "live"
+                ? "This shop is on the demo line."
+                : line === "paused"
+                  ? "Sam is paused. Callers hear the Mountline demo line."
+                  : line === "expired"
+                    ? "This shop’s week on the line has ended."
+                    : "One shop can be on the line at a time."}
+              {dialInEnabled ? "" : " Phone routing stays on the default until dial-in is turned on."}
+            </p>
+            {onLine && sessionId ? (
+              <button
+                type="button"
+                className="dp-btn-line"
+                disabled={pending}
+                onClick={() => startTransition(async () => {
+                  const result = await activateDialIn(sessionId, false)
+                  if (!result.ok) setError(result.error)
+                  else {
+                    setOnLine(false)
+                    setConfirmLine(false)
+                  }
+                })}
+              >
+                Take off the line
+              </button>
+            ) : confirmLine ? (
+              <div className="dp-confirm" role="dialog" aria-labelledby="put-line-title">
+                <h2 id="put-line-title">Put this shop on the demo line?</h2>
+                <p>This replaces whoever is on it now. Callers hear {draft.spokenName || draft.businessName} until you pause Sam or the week ends.</p>
+                <div className="dp-actions">
                   <button
                     type="button"
-                    className="dp-btn-line"
+                    className="dp-btn"
+                    disabled={pending}
                     onClick={() => startTransition(async () => {
-                      const result = await activateDialIn(sessionId, !dial)
+                      const result = await putOnDemoLine(id)
                       if (!result.ok) setError(result.error)
-                      else setDial(result.active)
+                      else setOnLine(true)
+                      setConfirmLine(false)
                     })}
                   >
-                    {dial ? "Turn dial-in off" : "Activate for dial-in"}
+                    Put on demo line
                   </button>
-                ) : null}
-              </>
+                  <button type="button" className="dp-btn-line" onClick={() => setConfirmLine(false)}>Cancel</button>
+                </div>
+              </div>
             ) : (
-              <p>The demo number is not configured.</p>
+              <button type="button" className="dp-btn" disabled={pending} onClick={() => setConfirmLine(true)}>Put on demo line</button>
             )}
           </section>
           <section>
-            <h2>Missed calls</h2>
-            <p className="dp-money dp-mono">{estimate}</p>
-            <p>Estimated missed revenue in a month. Your numbers, not a promise.</p>
+            <h2>Owner link</h2>
+            {shared ? (
+              <>
+                <p>Shown once. It is not saved.</p>
+                <p className="dp-mono">{shared.path}</p>
+                <p className="dp-mono">{shared.code}</p>
+              </>
+            ) : accessOn && slug ? (
+              <p>The link is on until {formatAccess(ownerAccess?.expiresAt)}. The code was shown when it was created.</p>
+            ) : (
+              <p>A link and a 6-digit code, good for 7 days.</p>
+            )}
+            <div className="dp-actions">
+              <button
+                type="button"
+                className="dp-btn-line"
+                disabled={pending}
+                onClick={() => startTransition(async () => {
+                  const result = await shareOwnerLink(id)
+                  if (!result.ok) setError(result.error)
+                  else {
+                    setShared(result)
+                    setAccessOn(true)
+                  }
+                })}
+              >
+                {accessOn ? "New code" : "Create link"}
+              </button>
+              {accessOn ? (
+                <button
+                  type="button"
+                  className="dp-btn-line"
+                  disabled={pending}
+                  onClick={() => startTransition(async () => {
+                    const result = await revokeOwnerLink(id)
+                    if (!result.ok) setError(result.error)
+                    else {
+                      setAccessOn(false)
+                      setShared(null)
+                    }
+                  })}
+                >
+                  Turn off
+                </button>
+              ) : null}
+            </div>
           </section>
+          <WebCall profileId={id} configured={callsConfigured} preview={previewLive ? fixtureLiveCall(initial).transcript : null} />
+          {number === "+18176326909" ? <span className="dp-qr-tile"><DemoQr className="dp-qr" /></span> : null}
           <button
             type="button"
             className="dp-btn-line"
@@ -182,6 +261,16 @@ export function Workspace({
           </button>
         </aside>
       </div>
+      {confirmDelete ? (
+        <div className="dp-confirm dp-confirm-page" role="dialog" aria-labelledby="delete-title">
+          <h2 id="delete-title">Delete {draft.businessName}?</h2>
+          <p>This removes the shop, its calls, and the owner link.</p>
+          <div className="dp-actions">
+            <button type="button" className="dp-btn" disabled={pending} onClick={() => startTransition(() => { void deleteDemo(id) })}>Delete</button>
+            <button type="button" className="dp-btn-line" onClick={() => setConfirmDelete(false)}>Cancel</button>
+          </div>
+        </div>
+      ) : null}
     </>
   )
 }
@@ -218,7 +307,7 @@ function Overview({
         <p>{formatHours(draft.hours, draft.timezone)}</p>
       </Setting>
       <Setting title="Greeting">
-        <p className="dp-lock">{draft.greeting}</p>
+        <p className="dp-lock">{shopGreeting(draft.spokenName || draft.businessName)}</p>
       </Setting>
     </section>
     <section className="dp-recent" aria-label="Recent calls">
@@ -260,75 +349,6 @@ function Setting({ title, hint, children }: { title: string; hint?: string; chil
         {hint ? <p>{hint}</p> : null}
       </div>
       <div className="dp-set-control">{children}</div>
-    </div>
-  )
-}
-
-function BusinessFields({
-  draft,
-  industries,
-  patch,
-}: {
-  draft: DemoProfile
-  industries: { id: string; label: string }[]
-  patch: <K extends keyof DemoProfile>(key: K, value: DemoProfile[K]) => void
-}) {
-  return (
-    <div className="dp-sets">
-      <Setting title="Business name">
-        <input type="text" aria-label="Business name" value={draft.businessName} onChange={(event) => patch("businessName", event.target.value)} />
-      </Setting>
-      <Setting title="How Sam says it">
-        <input type="text" aria-label="How Sam says it" value={draft.spokenName} onChange={(event) => patch("spokenName", event.target.value)} />
-      </Setting>
-      <Setting title="City">
-        <input type="text" aria-label="City" value={draft.city} onChange={(event) => patch("city", event.target.value)} />
-      </Setting>
-      <Setting title="Business type">
-        <select aria-label="Business type" value={draft.industry} onChange={(event) => patch("industry", event.target.value as DemoProfile["industry"])}>
-          {industries.map((industry) => <option key={industry.id} value={industry.id}>{industry.label}</option>)}
-        </select>
-      </Setting>
-      <Setting title="Time zone">
-        <select aria-label="Time zone" value={draft.timezone} onChange={(event) => patch("timezone", event.target.value as DemoProfile["timezone"])}>
-          {demoTimezones.map((zone) => <option key={zone} value={zone}>{zone}</option>)}
-        </select>
-      </Setting>
-      <Setting title="Website">
-        <input type="url" aria-label="Website" value={draft.websiteUrl} onChange={(event) => patch("websiteUrl", event.target.value)} placeholder="https://" />
-      </Setting>
-      <Setting title="Hours">
-        <div className="dp-hours">
-          {dayIds.map((day) => {
-            const hours = draft.hours.find((item) => item.day === day) ?? { day, closed: true, open: "08:00", close: "17:00" }
-            return (
-              <div key={day} className="dp-hours-row" data-closed={hours.closed ? "true" : "false"}>
-                <span>{dayLabels[day]}</span>
-                <input type="time" value={hours.open} disabled={hours.closed} aria-disabled={hours.closed} aria-label={`${dayLabels[day]} open`} onChange={(event) => updateHours(draft.hours, day, { open: event.target.value }, patch)} />
-                <input type="time" value={hours.close} disabled={hours.closed} aria-disabled={hours.closed} aria-label={`${dayLabels[day]} close`} onChange={(event) => updateHours(draft.hours, day, { close: event.target.value }, patch)} />
-                <label className="dp-check">
-                  <input type="checkbox" checked={hours.closed} onChange={(event) => updateHours(draft.hours, day, { closed: event.target.checked }, patch)} /> Closed
-                </label>
-              </div>
-            )
-          })}
-        </div>
-      </Setting>
-      <Setting title="Services, one per line">
-        <textarea aria-label="Services, one per line" value={draft.services.join("\n")} onChange={(event) => patch("services", lines(event.target.value))} />
-      </Setting>
-      <Setting title="Service area, one place per line">
-        <textarea aria-label="Service area, one place per line" value={draft.serviceArea.join("\n")} onChange={(event) => patch("serviceArea", lines(event.target.value))} />
-      </Setting>
-      <Setting title="Pricing policy">
-        <textarea aria-label="Pricing policy" value={draft.pricingPolicy} onChange={(event) => patch("pricingPolicy", event.target.value)} />
-      </Setting>
-      <Setting title="Brand color">
-        <span className="dp-color">
-          <input type="color" value={draft.brandColor} onChange={(event) => patch("brandColor", event.target.value.toUpperCase())} aria-label="Brand color" />
-          <input type="text" value={draft.brandColor} aria-label="Brand color hex" onChange={(event) => patch("brandColor", event.target.value)} />
-        </span>
-      </Setting>
     </div>
   )
 }
@@ -391,15 +411,6 @@ function CallerFields({ draft, patch }: { draft: DemoProfile; patch: <K extends 
           <button type="button" className="dp-btn-line" disabled={draft.sampleCallers.length >= 6} onClick={() => patch("sampleCallers", [...draft.sampleCallers, { name: "", issue: "", urgency: "routine", outcome: "Request sent to the owner" }])}>Add a sample caller</button>
         </div>
       </Setting>
-      <Setting title="Typical job value, in dollars">
-        <input type="number" min={0} aria-label="Typical job value, in dollars" value={Math.round(draft.avgJobValueCents / 100)} onChange={(event) => patch("avgJobValueCents", Math.round(Number(event.target.value) * 100))} />
-      </Setting>
-      <Setting title="Missed calls each week">
-        <input type="number" min={0} aria-label="Missed calls each week" value={draft.missedCallsPerWeek} onChange={(event) => patch("missedCallsPerWeek", Number(event.target.value))} />
-      </Setting>
-      <Setting title="Close rate, percent">
-        <input type="number" min={0} max={100} aria-label="Close rate, percent" value={draft.closeRatePct} onChange={(event) => patch("closeRatePct", Number(event.target.value))} />
-      </Setting>
       <Setting title="Status">
         <select aria-label="Status" value={draft.status} onChange={(event) => patch("status", event.target.value as DemoProfile["status"])}>
           <option value="draft">Draft</option>
@@ -409,19 +420,6 @@ function CallerFields({ draft, patch }: { draft: DemoProfile; patch: <K extends 
       </Setting>
     </div>
   )
-}
-
-function lines(value: string) {
-  return value.split("\n").map((line) => line.trim()).filter(Boolean)
-}
-
-function updateHours(
-  hours: DayHours[],
-  day: DayHours["day"],
-  change: Partial<DayHours>,
-  patch: <K extends keyof DemoProfile>(key: K, value: DemoProfile[K]) => void,
-) {
-  patch("hours", hours.map((item) => (item.day === day ? { ...item, ...change } : item)))
 }
 
 function updateFaq(
@@ -446,4 +444,11 @@ function statusLabel(status: DemoProfile["status"]) {
   if (status === "ready") return "Ready"
   if (status === "archived") return "Archived"
   return "Draft"
+}
+
+function formatAccess(iso: string | undefined) {
+  if (!iso) return "the end of the week"
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return "the end of the week"
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(date)
 }

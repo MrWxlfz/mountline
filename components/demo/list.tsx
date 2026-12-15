@@ -4,13 +4,16 @@ import Link from "next/link"
 import { useMemo, useState } from "react"
 import { Initials } from "./initials"
 import type { DemoProfileRecord } from "@/lib/demo/fixture"
+import { lineStateLabel, type LineState } from "@/lib/demo/line"
 
 export function DemoList({
   demos,
   industries,
+  lines,
 }: {
   demos: DemoProfileRecord[]
   industries: Record<string, string>
+  lines: Record<string, LineState>
 }) {
   const [query, setQuery] = useState("")
   const visible = useMemo(() => {
@@ -27,7 +30,7 @@ export function DemoList({
       <div className="dp-pagehead">
         <div>
           <h1>Demos</h1>
-          <p>A business, Sam’s answers, and a call you can run in the room.</p>
+          <p>Shops you can put on the demo line.</p>
         </div>
         <div className="dp-pagehead-actions">
           <label className="dp-search">
@@ -38,10 +41,31 @@ export function DemoList({
       </div>
       {visible.length === 0 ? (
         <div className="dp-empty">
-          <p>{demos.length === 0 ? "No demos yet." : "No demos match that search."}</p>
+          <div>
+            <p>{demos.length === 0 ? "No demos yet." : "No demos match that search."}</p>
+            {demos.length === 0 ? <p className="dp-quiet">Create one, then put it on the line.</p> : null}
+          </div>
           {demos.length === 0 ? <Link href="/demo/new" className="dp-btn">New demo</Link> : null}
         </div>
       ) : (
+        <>
+        <div className="dp-home-cards">
+          {visible.map((demo) => {
+            const state = lines[demo.id] ?? "off"
+            return (
+              <Link key={demo.id} href={`/demo/${demo.id}`} className="dp-home-card">
+                <span className="dp-tname">
+                  <Initials name={demo.profile.businessName} color={demo.profile.brandColor} size={36} />
+                  <span>
+                    <strong>{demo.profile.businessName}</strong>
+                    <small>{demo.profile.city}</small>
+                  </span>
+                </span>
+                <Status state={state} fallback={demo.profile.status} />
+              </Link>
+            )
+          })}
+        </div>
         <div className="dp-table" role="table" aria-label="Demos">
           <div className="dp-thead" role="row">
             <span>Name</span>
@@ -59,23 +83,25 @@ export function DemoList({
               </span>
               <span>{industries[demo.profile.industry] ?? demo.profile.industry}</span>
               <span>{demo.profile.city}</span>
-              <span><Status status={demo.profile.status} /></span>
+              <span><Status state={lines[demo.id] ?? "off"} fallback={demo.profile.status} /></span>
               <span className="dp-mono">{formatWhen(demo.lastUsedAt)}</span>
               <span className="dp-mono">{formatWhen(demo.updatedAt)}</span>
             </Link>
           ))}
         </div>
+        </>
       )}
     </>
   )
 }
 
-function Status({ status }: { status: string }) {
-  const tone = status === "ready" ? "ok" : "idle"
+function Status({ state, fallback }: { state: LineState; fallback: string }) {
+  const tone = state === "live" ? "ok" : state === "paused" || state === "expired" ? "wait" : "idle"
+  const label = state === "off" ? labelStatus(fallback) : lineStateLabel(state)
   return (
     <span className="dp-status">
       <i className="dp-dot" data-tone={tone} aria-hidden="true" />
-      {labelStatus(status)}
+      {label}
     </span>
   )
 }

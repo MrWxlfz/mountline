@@ -15,7 +15,7 @@ export default function ContactPage() {
         <div className="grid-12 contact-grid">
           <RequestSection compact />
           <aside>
-            <h2><a className="text-link" href={mailtoHref}>{contact.email}</a></h2>
+            <h2><a className="text-link hit" href={mailtoHref}>{contact.email}</a></h2>
             <p>{contact.note}</p>
             <p className="eyebrow">{site.footer.area}</p>
             <HearSam />

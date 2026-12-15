@@ -15,7 +15,7 @@ export default function PrivacyPage() {
             return (
               <section key={heading}>
                 <h2>{heading}</h2>
-                <p>{before}{after !== undefined && <><a className="text-link" href={mailtoHref}>{site.contact.email}</a>{after}</>}</p>
+                <p>{before}{after !== undefined && <><a className="text-link hit" href={mailtoHref}>{site.contact.email}</a>{after}</>}</p>
               </section>
             )
           })}

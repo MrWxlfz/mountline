@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
 import { submitSamRequest } from "@/app/actions/submit-sam-request"
 import { mailtoHref, site } from "@/content/site"
 import { SourceFields } from "./first-touch"
@@ -16,6 +16,11 @@ export function RequestSection({ compact = false }: { compact?: boolean }) {
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle")
   const [custom, setCustom] = useState(false)
   const sending = status === "sending"
+  const successRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (status === "success") successRef.current?.focus()
+  }, [status])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -31,16 +36,18 @@ export function RequestSection({ compact = false }: { compact?: boolean }) {
 
   return (
     <section className={compact ? "request compact" : "request grid-12 split block-space rv"} id="contact">
-      <div>
-        <span className="pill-soon"><i aria-hidden="true" />{sam.early}</span>
-        <h2>{form.title}</h2>
-        {!compact && <p className="lead">{form.lead}</p>}
-      </div>
+      {!compact && (
+        <div>
+          <span className="pill-soon"><i aria-hidden="true" />{sam.early}</span>
+          <h2>{form.title}</h2>
+          <p className="lead">{form.lead}</p>
+        </div>
+      )}
       <div className="form-panel">
         <div role="status">
-          {status === "success" && <div className="thanks" tabIndex={-1} ref={node => node?.focus()}>
+          {status === "success" && <div className="thanks" tabIndex={-1} ref={successRef}>
             <CheckIcon />
-            <p>{beforeCall}<a className="text-link" href={sam.tel}>{sam.number}</a>{afterCall}</p>
+            <p>{beforeCall}<a className="text-link hit" href={sam.tel}>{sam.number}</a>{afterCall}</p>
           </div>}
           {sending && <span className="sr-only">{form.sending}</span>}
         </div>
@@ -79,12 +86,13 @@ export function RequestSection({ compact = false }: { compact?: boolean }) {
                 </select>
               </label>
             </div>
-            <input type="hidden" name="company_website" autoComplete="off" />
+            <input type="text" name="company_website" tabIndex={-1} aria-hidden="true" autoComplete="off"
+              style={{ position: "absolute", left: "-9999px" }} />
             <SourceFields />
             <button className="btn btn-dark btn-lg" disabled={sending}>{sending ? form.sending : sam.try}</button>
-            <p className="small">{beforePrivacy}<a className="text-link" href="/privacy">/privacy</a>{afterPrivacy}</p>
+            <p className="small">{beforePrivacy}<a className="text-link hit" href="/privacy">/privacy</a>{afterPrivacy}</p>
             <div role="alert">
-              {status === "error" && <p>{beforeEmail}<a className="text-link" href={mailtoHref}>{site.contact.email}</a>{afterEmail}</p>}
+              {status === "error" && <p>{beforeEmail}<a className="text-link hit" href={mailtoHref}>{site.contact.email}</a>{afterEmail}</p>}
             </div>
           </form>
         )}

@@ -21,7 +21,6 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
   const calls = session.ok ? await listCalls(session.data.id) : { ok: true as const, data: [] }
   const now = demoFixtureEnabled() ? "2026-12-15T18:00:00.000Z" : new Date().toISOString()
   return (
-    <DemoShell crumbs={[{ href: "/demo", label: "Demos" }, { label: record.data.profile.businessName }]}>
     <OwnerView
       profileId={record.data.id}
       profile={record.data.profile}
@@ -35,6 +34,5 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
         extracted: call.extracted,
       }))}
     />
-    </DemoShell>
   )
 }

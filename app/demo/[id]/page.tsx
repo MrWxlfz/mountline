@@ -2,9 +2,10 @@ import { notFound } from "next/navigation"
 import { requireDemoAdmin } from "@/lib/auth/admin"
 import { DemoShell } from "@/components/demo/shell"
 import { Workspace } from "@/components/demo/workspace"
+import { demoFixtureEnabled } from "@/lib/demo/fixture-mode"
 import { demoPortalNumber } from "@/lib/demo/phones"
 import { demoRetellConfig } from "@/lib/demo/retell"
-import { getProfile, openSession } from "@/lib/demo/store"
+import { getProfile, listCalls, openSession } from "@/lib/demo/store"
 import { industries } from "@/lib/receptionist/studio/industries"
 
 export default async function DemoWorkspacePage({
@@ -27,6 +28,8 @@ export default async function DemoWorkspacePage({
     )
   }
   const session = await openSession(id, admin.userId)
+  const calls = session.ok ? await listCalls(session.data.id) : { ok: true as const, data: [] }
+  const nowIso = demoFixtureEnabled() ? "2026-12-15T18:00:00.000Z" : new Date().toISOString()
   const options = industries.map((industry) => ({ id: industry.id, label: industry.label }))
   const tab = query.tab === "business" || query.tab === "sam" || query.tab === "callers" || query.tab === "overview" ? query.tab : "overview"
   return (
@@ -42,6 +45,15 @@ export default async function DemoWorkspacePage({
         callsConfigured={demoRetellConfig().ready}
         initialTab={tab}
         previewLive={query.preview === "live"}
+        nowIso={nowIso}
+        calls={(calls.ok ? calls.data : []).map((call) => ({
+          id: call.id,
+          startedAt: call.startedAt,
+          callerLast4: call.callerLast4,
+          summary: call.summary,
+          transcript: call.transcript,
+          extracted: call.extracted,
+        }))}
       />
     </DemoShell>
   )

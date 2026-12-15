@@ -2,13 +2,13 @@
 
 import Link from "next/link"
 import { useMemo, useState } from "react"
+import { MountlineMark } from "@/components/brand/wordmark"
 import { formatDollars, monthlyMissedRevenueCents } from "@/lib/demo/calculator"
 import { formatHours } from "@/lib/demo/hours"
 import { maskLast4 } from "@/lib/demo/phones"
 import { callsOnDay, formatCallTime, ownerFeed, ownerMetrics, type OwnerCall } from "@/lib/demo/sample-data"
 import type { DemoProfile } from "@/lib/demo/schema"
 import { Initials } from "./initials"
-import { DemoTabs } from "./tabs"
 
 type LiveRecord = Parameters<typeof ownerFeed>[0]["live"][number]
 
@@ -32,20 +32,27 @@ export function OwnerView({
   const estimate = formatDollars(monthlyMissedRevenueCents(profile))
 
   return (
-    <>
-      <div className="dp-pagehead">
-        <div className="dp-ident">
-          <Initials name={profile.businessName} color={profile.brandColor} size={28} />
-          <div>
-            <h1>{profile.businessName}</h1>
-            <p className="dp-quiet">Demo · sample data</p>
+    <div className="dp-app">
+      <header className="dp-top">
+        <div className="dp-frame dp-bar dp-ownerbar">
+          <div className="dp-ident">
+            <Initials name={profile.businessName} color={profile.brandColor} size={28} />
+            <div>
+              <h1>{profile.businessName}</h1>
+              <p className="dp-quiet">Demo · sample data</p>
+            </div>
+          </div>
+          <div className="dp-pagehead-actions">
+            <span className="dp-powered">
+              <span className="dp-powered-mark"><MountlineMark strokeWidth={1.75} /></span>
+              Powered by Mountline
+            </span>
+            <Link href={`/demo/${profileId}`} className="dp-btn-ghost">Try it</Link>
+            <Link href={`/demo/${profileId}`} className="dp-btn-ghost">Exit</Link>
           </div>
         </div>
-        <div className="dp-pagehead-actions">
-          <Link href={`/demo/${profileId}`} className="dp-btn">Try it</Link>
-        </div>
-      </div>
-      <DemoTabs id={profileId} active="owner" />
+      </header>
+      <div className="dp-frame dp-main">
 
       <section className="dp-strip" aria-label="Today">
         <Metric label="Calls answered" value={String(today.answered)} note="Today" />
@@ -88,7 +95,8 @@ export function OwnerView({
         <p>{formatHours(profile.hours, profile.timezone)}</p>
         <p className="dp-lock">{profile.greeting}</p>
       </section>
-    </>
+      </div>
+    </div>
   )
 }
 
@@ -111,11 +119,14 @@ function CallDetail({ call }: { call: OwnerCall }) {
       </p>
       <h2>{call.caller}</h2>
       <p className="dp-summary">{call.summary}</p>
-      <p className="dp-detail-status">
-        <span>{urgencyLabel(call.urgency)}</span>
-        <span className={sentOutcome(call.outcome) ? "dp-sent" : undefined}>{call.outcome}</span>
-      </p>
-      <p className="dp-callback">Callback <span className="dp-mono">{maskLast4(call.callbackLast4)}</span></p>
+      <dl className="dp-meta">
+        <dt>Urgency</dt>
+        <dd>{urgencyLabel(call.urgency)}</dd>
+        <dt>Outcome</dt>
+        <dd className={sentOutcome(call.outcome) ? "dp-sent" : undefined}>{call.outcome}</dd>
+        <dt>Callback</dt>
+        <dd className="dp-mono">{maskLast4(call.callbackLast4)}</dd>
+      </dl>
       {call.extracted.length ? (
         <dl className="dp-extract">
           {call.extracted.map((item) => (

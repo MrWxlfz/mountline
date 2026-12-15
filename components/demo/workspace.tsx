@@ -9,6 +9,7 @@ import { AI_RECORDING_DISCLOSURE } from "@/lib/demo/disclosure"
 import { fixtureLiveCall } from "@/lib/demo/fixture"
 import { dayIds, dayLabels, formatHours, type DayHours } from "@/lib/demo/hours"
 import { displayPhone } from "@/lib/demo/phones"
+import { formatCallTime, ownerFeed } from "@/lib/demo/sample-data"
 import { demoTimezones, demoVoices, type DemoProfile } from "@/lib/demo/schema"
 import { Initials } from "./initials"
 import { DemoTabs, type DemoTab } from "./tabs"
@@ -27,6 +28,8 @@ export function Workspace({
   callsConfigured,
   initialTab = "overview",
   previewLive = false,
+  calls = [],
+  nowIso,
 }: {
   id: string
   initial: DemoProfile
@@ -38,6 +41,15 @@ export function Workspace({
   callsConfigured: boolean
   initialTab?: Tab
   previewLive?: boolean
+  calls?: {
+    id: string
+    startedAt: string | null
+    callerLast4: string | null
+    summary: string | null
+    transcript: { role: string; text: string }[]
+    extracted: { label: string; value: string }[]
+  }[]
+  nowIso: string
 }) {
   const [draft, setDraft] = useState(initial)
   const [tab, setTab] = useState<Tab>(initialTab)
@@ -99,7 +111,7 @@ export function Workspace({
       <div className="dp-work">
         <div className="dp-stack">
           {tab === "overview" ? (
-            <Overview draft={draft} industry={industry} />
+            <Overview draft={draft} industry={industry} profileId={id} calls={calls} nowIso={nowIso} />
           ) : (
             <section className="dp-card">
               {tab === "business" ? (
@@ -154,7 +166,7 @@ export function Workspace({
           </section>
           <section>
             <h2>Missed calls</h2>
-            <p className="dp-money">{estimate}</p>
+            <p className="dp-money dp-mono">{estimate}</p>
             <p>Estimated missed revenue in a month. Your numbers, not a promise.</p>
           </section>
           <button
@@ -174,12 +186,27 @@ export function Workspace({
   )
 }
 
-function Overview({ draft, industry }: { draft: DemoProfile; industry: string }) {
+function Overview({
+  draft,
+  industry,
+  profileId,
+  calls,
+  nowIso,
+}: {
+  draft: DemoProfile
+  industry: string
+  profileId: string
+  calls: NonNullable<Parameters<typeof Workspace>[0]["calls"]>
+  nowIso: string
+}) {
+  const now = new Date(nowIso)
+  const recent = ownerFeed({ profile: draft, profileId, live: calls, now, liveOnly: false }).slice(0, 5)
   return (
+    <>
     <section className="dp-card">
       <Setting title="Business" hint={industry}>
         <p>{draft.businessName}</p>
-        <p className="dp-help">{draft.city}</p>
+        <p>{draft.city}</p>
       </Setting>
       <Setting title="Status">
         <span className="dp-status">
@@ -194,6 +221,34 @@ function Overview({ draft, industry }: { draft: DemoProfile; industry: string })
         <p className="dp-lock">{draft.greeting}</p>
       </Setting>
     </section>
+    <section className="dp-recent" aria-label="Recent calls">
+      <div className="dp-recent-head">
+        <h2>Recent calls</h2>
+        {recent.length ? <Link href={`/demo/${profileId}/owner`}>View all in owner view</Link> : null}
+      </div>
+      {recent.length === 0 ? <p className="dp-quiet dp-recent-empty">No calls yet.</p> : (
+        <div className="dp-calls" role="table">
+          <div className="dp-chead" role="row">
+            <span>Caller</span>
+            <span>Reason</span>
+            <span>Outcome</span>
+            <span>Time</span>
+          </div>
+          {recent.map((call) => (
+            <div key={call.id} className="dp-crow" role="row">
+              <span className="dp-caller">
+                <i className="dp-dot" data-tone={call.source === "live" ? "ok" : call.urgency === "routine" ? "idle" : "wait"} aria-hidden="true" />
+                <strong>{call.caller}</strong>
+              </span>
+              <span>{call.issue}</span>
+              <span>{call.outcome}</span>
+              <time className="dp-mono" dateTime={call.at}>{formatCallTime(call.at, now, draft.timezone)}</time>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+    </>
   )
 }
 

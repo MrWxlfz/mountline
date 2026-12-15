@@ -735,8 +735,221 @@ body:has(.own-root) {
   to { opacity: 0.9; transform: translate3d(5%, 3%, 0); }
 }
 
+.own-quiet {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.own-quiet > span:first-child {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.own-quiet .own-muted {
+  font-size: 13px;
+}
+
+.own-note-box {
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.own-note-box:focus {
+  border-color: rgba(255, 255, 255, 0.28);
+  outline: none;
+}
+
+@media (prefers-color-scheme: light) {
+  .own-note-box:focus { border-color: rgba(0, 0, 0, 0.28); }
+}
+
+.own-support-sent,
+.own-mail {
+  margin-top: 16px;
+  font-size: 15px;
+}
+
+.own-mail {
+  display: block;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.own-a2hs {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--surface);
+  animation: own-card-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.own-a2hs p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.own-share {
+  display: inline-block;
+  vertical-align: -3px;
+  margin: 0 2px;
+}
+
+.own-a2hs-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.own-a2hs-go,
+.own-a2hs-x {
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.own-a2hs-go {
+  background: var(--btn);
+  color: var(--btn-text);
+}
+
+.own-a2hs-x {
+  background: transparent;
+  color: var(--muted);
+}
+
+.own-tour {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  padding: calc(18px + env(safe-area-inset-top, 0px)) 24px calc(24px + env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
+  color: var(--text);
+}
+
+.own-tour[data-leave="true"] {
+  animation: own-boot-fade 220ms ease forwards;
+  pointer-events: none;
+}
+
+.own-tour-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 36px;
+}
+
+.own-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.own-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.own-dots i[data-on="true"] {
+  background: var(--text);
+}
+
+.own-tour-skip {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.own-tour-slide {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  animation: own-step 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.own-tour-slide h2 {
+  margin: 18px 0 0;
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.own-tour-slide p,
+.own-tour-slide li {
+  margin: 12px 0 0;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.own-tour-slide ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.own-tour-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.own-tour-actions .own-cta {
+  margin-top: 0;
+}
+
+@keyframes own-step {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 @media (display-mode: standalone) {
-  .own-install { display: none; }
+  .own-install,
+  .own-a2hs { display: none; }
 }
 
 @media (min-width: 820px) {
@@ -767,7 +980,10 @@ body:has(.own-root) {
   .own-sheet-back,
   .own-aurora span,
   .own-switch i,
-  .own-boot-mark {
+  .own-boot-mark,
+  .own-tour,
+  .own-tour-slide,
+  .own-a2hs {
     animation: none;
     transition: none;
   }

@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useState, useTransition } from "react"
 import { DemoQr } from "@/components/receptionist-portal/demo-qr"
-import { activateDialIn, archiveDemo, deleteDemo, duplicateDemo, putOnDemoLine, resetDemo, revokeOwnerLink, saveDemo, shareOwnerLink } from "@/app/demo/actions"
+import { activateDialIn, archiveDemo, deleteDemo, duplicateDemo, putOnDemoLine, resetDemo, saveDemo } from "@/app/demo/actions"
 import { AI_RECORDING_DISCLOSURE } from "@/lib/demo/disclosure"
 import { shopGreeting } from "@/lib/demo/brief"
 import { fixtureLiveCall } from "@/lib/demo/fixture"
@@ -15,6 +15,7 @@ import { demoVoices, type DemoProfile } from "@/lib/demo/schema"
 import { Initials } from "./initials"
 import { LinePreview, ShopFields } from "./shop-fields"
 import { DemoTabs, type DemoTab } from "./tabs"
+import { OwnerShare } from "./owner-share"
 import { WebCall } from "./web-call"
 
 type Tab = Exclude<DemoTab, "owner">
@@ -34,6 +35,7 @@ export function Workspace({
   initialTab = "overview",
   previewLive = false,
   calls = [],
+  notes = [],
   nowIso,
 }: {
   id: string
@@ -57,6 +59,7 @@ export function Workspace({
     transcript: { role: string; text: string }[]
     extracted: { label: string; value: string }[]
   }[]
+  notes?: { id: string; message: string; createdAt: string }[]
   nowIso: string
 }) {
   const [draft, setDraft] = useState(initial)
@@ -67,8 +70,6 @@ export function Workspace({
   const [onLine, setOnLine] = useState(line === "live" || dialInActive)
   const [confirmLine, setConfirmLine] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
-  const [shared, setShared] = useState<{ code: string; path: string; expiresAt: string } | null>(null)
-  const [accessOn, setAccessOn] = useState(Boolean(ownerAccess && !ownerAccess.revokedAt && Date.parse(ownerAccess.expiresAt) > Date.parse(nowIso)))
   const industry = industries.find((item) => item.id === draft.industry)?.label ?? draft.industry
 
   function patch<K extends keyof DemoProfile>(key: K, value: DemoProfile[K]) {
@@ -198,53 +199,12 @@ export function Workspace({
               <button type="button" className="dp-btn" disabled={pending} onClick={() => setConfirmLine(true)}>Put on demo line</button>
             )}
           </section>
+          <OwnerShare id={id} shop={draft.businessName} slug={slug} ownerAccess={ownerAccess} nowIso={nowIso} />
           <section>
-            <h2>Owner link</h2>
-            {shared ? (
-              <>
-                <p>Shown once. It is not saved.</p>
-                <p className="dp-mono">{shared.path}</p>
-                <p className="dp-mono">{shared.code}</p>
-              </>
-            ) : accessOn && slug ? (
-              <p>The link is on until {formatAccess(ownerAccess?.expiresAt)}. The code was shown when it was created.</p>
-            ) : (
-              <p>A link and a 6-digit code, good for 7 days.</p>
-            )}
-            <div className="dp-actions">
-              <button
-                type="button"
-                className="dp-btn-line"
-                disabled={pending}
-                onClick={() => startTransition(async () => {
-                  const result = await shareOwnerLink(id)
-                  if (!result.ok) setError(result.error)
-                  else {
-                    setShared(result)
-                    setAccessOn(true)
-                  }
-                })}
-              >
-                {accessOn ? "New code" : "Create link"}
-              </button>
-              {accessOn ? (
-                <button
-                  type="button"
-                  className="dp-btn-line"
-                  disabled={pending}
-                  onClick={() => startTransition(async () => {
-                    const result = await revokeOwnerLink(id)
-                    if (!result.ok) setError(result.error)
-                    else {
-                      setAccessOn(false)
-                      setShared(null)
-                    }
-                  })}
-                >
-                  Turn off
-                </button>
-              ) : null}
-            </div>
+            <h2>Owner notes</h2>
+            {notes.length === 0 ? <p>No notes yet.</p> : notes.map((note) => (
+              <p key={note.id} className="dp-note-line"><span>{formatNote(note.createdAt)}</span>{note.message}</p>
+            ))}
           </section>
           <WebCall profileId={id} configured={callsConfigured} preview={previewLive ? fixtureLiveCall(initial).transcript : null} />
           {number === "+18176326909" ? <span className="dp-qr-tile"><DemoQr className="dp-qr" /></span> : null}
@@ -446,9 +406,8 @@ function statusLabel(status: DemoProfile["status"]) {
   return "Draft"
 }
 
-function formatAccess(iso: string | undefined) {
-  if (!iso) return "the end of the week"
+function formatNote(iso: string) {
   const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return "the end of the week"
-  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(date)
+  if (Number.isNaN(date.getTime())) return ""
+  return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(date)
 }

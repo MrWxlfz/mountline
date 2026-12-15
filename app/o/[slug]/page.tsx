@@ -29,6 +29,7 @@ export default async function OwnerPage({ params }: { params: Promise<{ slug: st
     <OwnerHome
       slug={slug}
       greeting={chicagoGreeting(new Date(now), shop.ownerFirstName)}
+      owner={shop.ownerFirstName}
       shop={shop.businessName}
       paused={opened.profile.paused}
       live={live?.startedAt ? { startedAt: live.startedAt, status: live.status, callerLast4: live.callerLast4 } : null}

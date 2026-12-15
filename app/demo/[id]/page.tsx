@@ -6,7 +6,7 @@ import { demoFixtureEnabled } from "@/lib/demo/fixture-mode"
 import { lineState } from "@/lib/demo/line"
 import { demoPortalNumber } from "@/lib/demo/phones"
 import { demoRetellConfig } from "@/lib/demo/retell"
-import { currentOwnerAccess, getProfile, listCalls, listLineSessions, openSession } from "@/lib/demo/store"
+import { currentOwnerAccess, getProfile, listCalls, listLineSessions, listSupportMessages, openSession } from "@/lib/demo/store"
 import { industries } from "@/lib/receptionist/studio/industries"
 
 export default async function DemoWorkspacePage({
@@ -32,6 +32,7 @@ export default async function DemoWorkspacePage({
   const calls = session.ok ? await listCalls(session.data.id) : { ok: true as const, data: [] }
   const lineSessions = await listLineSessions()
   const access = await currentOwnerAccess(id)
+  const notes = await listSupportMessages(id)
   const nowIso = demoFixtureEnabled() ? "2026-12-15T18:00:00.000Z" : new Date().toISOString()
   const line = lineState({
     paused: record.data.paused,
@@ -58,6 +59,7 @@ export default async function DemoWorkspacePage({
         initialTab={tab}
         previewLive={query.preview === "live"}
         nowIso={nowIso}
+        notes={notes.ok ? notes.data.map((note) => ({ id: note.id, message: note.message, createdAt: note.createdAt })) : []}
         calls={(calls.ok ? calls.data : []).map((call) => ({
           id: call.id,
           startedAt: call.startedAt,

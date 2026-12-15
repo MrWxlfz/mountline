@@ -231,6 +231,42 @@
 }
 .dp-empty { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .dp-error { color: #ffb4ae; border-color: #3a1d1b; background: #140908; margin-top: 12px; }
+
+.dp-access {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.dp-invite {
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.dp-code {
+  margin: 10px 0 4px;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+
+.dp-note-line {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 10px 0 0;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.dp-note-line span {
+  color: var(--muted);
+  font-size: 12px;
+}
 .dp-help { color: var(--muted); font-size: 13px; }
 .dp-set > div:first-child > p { margin-top: 4px; color: var(--subtle); font-size: 12px; }
 .dp-set .dp-set-control > p,

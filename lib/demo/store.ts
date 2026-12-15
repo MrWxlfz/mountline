@@ -16,6 +16,7 @@ import {
 import { FIXTURE_OWNER_CODE } from "./fixture-owner.ts"
 import { demoFixtureEnabled } from "./fixture-mode.ts"
 import { createPasscode, hashPasscode, OWNER_ACCESS_MS, resolveOwnerSecret } from "./owner-access.ts"
+import { SUPPORT_HOURLY_LIMIT } from "./support.ts"
 import { validateDemoProfile, type DemoProfile } from "./schema.ts"
 import { shopSlug } from "./slug.ts"
 
@@ -45,6 +46,15 @@ export type OwnerAccessRecord = {
   revokedAt: string | null
   createdAt: string
   createdBy: string
+  firstSeenAt: string | null
+}
+
+export type SupportMessage = {
+  id: string
+  profileId: string
+  slug: string
+  message: string
+  createdAt: string
 }
 
 type Memory = {
@@ -53,6 +63,7 @@ type Memory = {
   calls: StoredCall[]
   access: OwnerAccessRecord[]
   attempts: { slug: string; ipHash: string; at: number }[]
+  support: SupportMessage[]
 }
 
 function memory(): Memory {
@@ -74,8 +85,10 @@ function memory(): Memory {
         revokedAt: null,
         createdAt: new Date().toISOString(),
         createdBy: "fixture-admin",
+        firstSeenAt: null,
       })),
       attempts: [],
+      support: [],
       calls: [
         {
           id: "d1111111-1111-4111-8111-111111111114",
@@ -612,6 +625,7 @@ export async function deleteProfile(id: string, actor: string): Promise<StoreRes
     store.sessions = store.sessions.filter((item) => item.profileId !== id)
     store.calls = store.calls.filter((item) => item.profileId !== id)
     store.access = store.access.filter((item) => item.profileId !== id)
+    store.support = (store.support ?? []).filter((item) => item.profileId !== id)
     return { ok: true, data: { deleted: true } }
   }
   if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
@@ -665,6 +679,7 @@ export async function issueOwnerAccess(profileId: string, actor: string): Promis
       revokedAt: null,
       createdAt: now,
       createdBy: actor,
+      firstSeenAt: null,
     }
     store.access.unshift(access)
     return { ok: true, data: { code, slug: found.slug, expiresAt, accessId: access.id } }
@@ -709,6 +724,93 @@ export async function revokeOwnerAccess(profileId: string, actor: string): Promi
   if (error) return failure(error, "Couldn't turn off that link.")
   void audit(actor, "owner.access.revoke", profileId, null)
   return { ok: true, data: { revoked: true } }
+}
+
+export async function markOwnerFirstSeen(accessId: string): Promise<StoreResult<{ first: boolean }>> {
+  if (demoFixtureEnabled()) {
+    const row = memory().access.find((item) => item.id === accessId)
+    if (!row) return { ok: false, reason: "not_found", error: "This link isn't active." }
+    if (row.firstSeenAt) return { ok: true, data: { first: false } }
+    row.firstSeenAt = new Date().toISOString()
+    return { ok: true, data: { first: true } }
+  }
+  if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
+  const now = new Date().toISOString()
+  const { data, error } = await client()
+    .from("demo_owner_access")
+    .update({ first_seen_at: now })
+    .eq("id", accessId)
+    .is("first_seen_at", null)
+    .select("id")
+    .maybeSingle()
+  if (error) return failure(error, "Couldn't save that.")
+  return { ok: true, data: { first: Boolean(data) } }
+}
+
+export async function countSupportMessages(profileId: string, now: number) {
+  const since = new Date(now - 60 * 60 * 1000).toISOString()
+  if (demoFixtureEnabled()) {
+    return (memory().support ?? []).filter((item) => item.profileId === profileId && item.createdAt >= since).length
+  }
+  if (!configured()) return 0
+  const { count, error } = await client()
+    .from("demo_support_messages")
+    .select("id", { count: "exact", head: true })
+    .eq("profile_id", profileId)
+    .gte("created_at", since)
+  if (error) return SUPPORT_HOURLY_LIMIT
+  return count ?? 0
+}
+
+export async function insertSupportMessage(input: { profileId: string; slug: string; message: string }): Promise<StoreResult<{ id: string }>> {
+  const message = input.message.trim()
+  if (!message || message.length > 1000) return { ok: false, reason: "error", error: "Keep the note under 1000 characters." }
+  if (demoFixtureEnabled()) {
+    const row: SupportMessage = {
+      id: randomUUID(),
+      profileId: input.profileId,
+      slug: input.slug,
+      message,
+      createdAt: new Date().toISOString(),
+    }
+    const store = memory()
+    store.support = store.support ?? []
+    store.support.unshift(row)
+    return { ok: true, data: { id: row.id } }
+  }
+  if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
+  const { data, error } = await client()
+    .from("demo_support_messages")
+    .insert({ profile_id: input.profileId, slug: input.slug, message })
+    .select("id")
+    .single()
+  if (error) return failure(error, "Couldn't send that note.")
+  return { ok: true, data: { id: String(data.id) } }
+}
+
+export async function listSupportMessages(profileId: string): Promise<StoreResult<SupportMessage[]>> {
+  if (demoFixtureEnabled()) {
+    const rows = (memory().support ?? []).filter((item) => item.profileId === profileId)
+    return { ok: true, data: rows }
+  }
+  if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
+  const { data, error } = await client()
+    .from("demo_support_messages")
+    .select("*")
+    .eq("profile_id", profileId)
+    .order("created_at", { ascending: false })
+    .limit(20)
+  if (error) return failure(error, "Couldn't load notes.")
+  return {
+    ok: true,
+    data: (data ?? []).map((row) => ({
+      id: String(row.id),
+      profileId: String(row.profile_id),
+      slug: String(row.slug),
+      message: String(row.message),
+      createdAt: String(row.created_at),
+    })),
+  }
 }
 
 export async function ownerFailureTimes(slug: string, ipHash: string, now: number): Promise<number[]> {
@@ -836,6 +938,7 @@ function rowToAccess(row: Record<string, unknown>): OwnerAccessRecord {
     revokedAt: row.revoked_at ? String(row.revoked_at) : null,
     createdAt: String(row.created_at),
     createdBy: String(row.created_by ?? ""),
+    firstSeenAt: row.first_seen_at ? String(row.first_seen_at) : null,
   }
 }
 

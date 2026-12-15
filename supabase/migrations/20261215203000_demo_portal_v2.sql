@@ -33,8 +33,30 @@ create table if not exists public.demo_owner_access (
   created_by text not null
 );
 
+alter table public.demo_owner_access
+  add column if not exists first_seen_at timestamptz;
+
 create index if not exists demo_owner_access_profile_idx
   on public.demo_owner_access (profile_id, created_at desc);
+
+create table if not exists public.demo_support_messages (
+  id uuid primary key default gen_random_uuid(),
+  profile_id uuid not null references public.demo_profiles (id) on delete cascade,
+  slug text not null,
+  message text not null,
+  created_at timestamptz not null default now()
+);
+
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'demo_support_messages_len') then
+    alter table public.demo_support_messages
+      add constraint demo_support_messages_len check (char_length(message) between 1 and 1000);
+  end if;
+end $$;
+
+create index if not exists demo_support_messages_profile_idx
+  on public.demo_support_messages (profile_id, created_at desc);
 
 create table if not exists public.demo_owner_attempts (
   id uuid primary key default gen_random_uuid(),
@@ -48,9 +70,12 @@ create index if not exists demo_owner_attempts_lookup_idx
 
 alter table public.demo_owner_access enable row level security;
 alter table public.demo_owner_attempts enable row level security;
+alter table public.demo_support_messages enable row level security;
 
 revoke all on public.demo_owner_access from public, anon, authenticated;
 revoke all on public.demo_owner_attempts from public, anon, authenticated;
+revoke all on public.demo_support_messages from public, anon, authenticated;
 
 grant select, insert, update, delete on public.demo_owner_access to service_role;
 grant select, insert, delete on public.demo_owner_attempts to service_role;
+grant select, insert, delete on public.demo_support_messages to service_role;

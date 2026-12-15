@@ -4,6 +4,10 @@ import { useEffect, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
 import { setOwnerPause } from "@/app/o/actions"
 import { OwnerBoot } from "@/components/owner/boot"
+import { InstallPrompt } from "@/components/owner/install"
+import { onboardingKey, OwnerOnboarding } from "@/components/owner/onboarding"
+import { OwnerSection } from "@/components/owner/section"
+import { OwnerSupport } from "@/components/owner/support"
 import { MountlineMark } from "@/components/brand/wordmark"
 import type { HoursRow } from "@/lib/demo/hours"
 import { formatDuration } from "@/lib/demo/owner-copy"
@@ -25,6 +29,7 @@ export type OwnerLive = {
 export function OwnerHome({
   slug,
   greeting,
+  owner,
   shop,
   paused,
   live,
@@ -38,6 +43,7 @@ export function OwnerHome({
 }: {
   slug: string
   greeting: string
+  owner: string
   shop: string
   paused: boolean
   live: OwnerLive
@@ -52,19 +58,19 @@ export function OwnerHome({
   const [currentLive, setCurrentLive] = useState(live)
   const [isPaused, setIsPaused] = useState(paused)
   const [error, setError] = useState<string | null>(null)
-  const [installed, setInstalled] = useState(false)
   const [confirm, setConfirm] = useState(false)
+  const [tour, setTour] = useState<boolean | null>(null)
+  if (tour === null && typeof window !== "undefined") {
+    let show = false
+    try {
+      show = localStorage.getItem(onboardingKey(slug)) !== "1"
+    } catch {
+      show = false
+    }
+    setTour(show)
+  }
   const [pending, startTransition] = useTransition()
   const router = useRouter()
-
-  useEffect(() => {
-    const media = window.matchMedia("(display-mode: standalone)")
-    const ios = "standalone" in navigator && Boolean((navigator as Navigator & { standalone?: boolean }).standalone)
-    const sync = () => setInstalled(media.matches || ios)
-    sync()
-    media.addEventListener("change", sync)
-    return () => media.removeEventListener("change", sync)
-  }, [])
 
   useEffect(() => {
     let stop = false
@@ -119,8 +125,7 @@ export function OwnerHome({
 
       <StatusSlot live={currentLive} paused={isPaused} />
 
-      <section className="own-block">
-        <h2>Recent calls</h2>
+      <OwnerSection title="Recent calls">
         {calls.length === 0 ? (
           <div className="own-empty">
             <p>No calls yet.</p>
@@ -131,10 +136,9 @@ export function OwnerHome({
             {calls.map((call) => <CallRow key={call.id} call={call} />)}
           </div>
         )}
-      </section>
+      </OwnerSection>
 
-      <section className="own-block">
-        <h2>Hours</h2>
+      <OwnerSection title="Hours">
         {hours.length === 0 ? (
           <p>The shop’s usual hours.</p>
         ) : (
@@ -147,31 +151,27 @@ export function OwnerHome({
             ))}
           </ul>
         )}
-      </section>
+      </OwnerSection>
 
-      <section className="own-block">
-        <h2>Services</h2>
+      <OwnerSection title="Services">
         {services.length ? <PlainList items={services} /> : <p>Whatever the caller needs help with.</p>}
-      </section>
+      </OwnerSection>
 
-      <section className="own-block">
-        <h2>Service area</h2>
+      <OwnerSection title="Service area">
         {area.length ? <PlainList items={area} /> : <p>The shop’s usual area.</p>}
-      </section>
+      </OwnerSection>
 
-      <section className="own-block">
-        <h2>Sam asks for</h2>
+      <OwnerSection title="Sam asks for">
         {collects.length ? <PlainList items={collects} /> : <p>Name, callback number, and what they need.</p>}
         <p className="own-note">Sam doesn’t book, quote prices, or text.</p>
-      </section>
+      </OwnerSection>
 
-      <section className="own-block">
-        <h2>This trial</h2>
+      <OwnerSection title="This trial">
         <p className="own-trial">{daysLeft} of 7 days · {minutes} of 60 min</p>
         <div className="own-bar" role="img" aria-label={`${minutes} of 60 minutes used`}>
           <i style={{ width: `${minuteShare}%` }} />
         </div>
-      </section>
+      </OwnerSection>
 
       <section className="own-pause">
         <div>
@@ -192,8 +192,10 @@ export function OwnerHome({
         </button>
       </section>
 
+      <OwnerSupport slug={slug} shop={shop} />
+
       <a className="own-cta" href="/receptionist#contact">Start your 7-day trial</a>
-      {installed ? null : <p className="own-install">Add to Home Screen from the share menu to keep this on your phone.</p>}
+      <InstallPrompt />
 
       {confirm ? (
         <div className="own-sheet-back" onClick={() => setConfirm(false)}>
@@ -215,6 +217,15 @@ export function OwnerHome({
         </div>
       ) : null}
     </main>
+    {tour ? (
+      <OwnerOnboarding
+        slug={slug}
+        owner={owner}
+        shop={shop}
+        asks={collects.slice(0, 4).join(", ")}
+        onDone={() => setTour(false)}
+      />
+    ) : null}
     </>
   )
 }

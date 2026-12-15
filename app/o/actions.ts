@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache"
 import { accessAllows, authorizePasscode, canReadProfile, resolveOwnerSecret, sessionExpiry, signOwnerSession } from "@/lib/demo/owner-access"
 import { readOwnerCookie, requestIpHash, writeOwnerCookie } from "@/lib/demo/owner-session"
-import { auditOwner, currentOwnerAccess, getProfileBySlug, ownerFailureTimes, recordOwnerFailure, setPaused } from "@/lib/demo/store"
+import { emailOwnerSupport } from "@/lib/demo/support-mail"
+import { supportWithinLimit } from "@/lib/demo/support"
+import { auditOwner, countSupportMessages, currentOwnerAccess, getProfileBySlug, insertSupportMessage, markOwnerFirstSeen, ownerFailureTimes, recordOwnerFailure, setPaused } from "@/lib/demo/store"
 
 export async function submitOwnerPasscode(slug: string, code: string) {
   const secret = resolveOwnerSecret()
@@ -58,6 +60,42 @@ export async function setOwnerPause(slug: string, paused: boolean) {
   void auditOwner(`owner:${profile.data.id}`, paused ? "owner.pause" : "owner.resume", profile.data.id, null)
   revalidatePath(`/o/${slug}`)
   return { ok: true as const, paused }
+}
+
+export async function completeOwnerIntro(slug: string) {
+  const opened = await ownerContext(slug)
+  if (!opened) return { ok: false as const }
+  await markOwnerFirstSeen(opened.accessId)
+  return { ok: true as const }
+}
+
+export async function sendOwnerSupport(slug: string, message: string) {
+  const text = message.trim()
+  if (!text || text.length > 1000) return { ok: false as const, error: "Keep the note under 1000 characters." }
+  const opened = await ownerContext(slug)
+  if (!opened) return { ok: false as const, error: "Sign in again." }
+  const recent = await countSupportMessages(opened.profileId, Date.now())
+  if (!supportWithinLimit(recent)) {
+    return { ok: false as const, error: "You've sent a few notes this hour. Email hello@mountline.dev and we'll see it." }
+  }
+  const saved = await insertSupportMessage({ profileId: opened.profileId, slug, message: text })
+  if (!saved.ok) return { ok: false as const, error: saved.error }
+  try {
+    await emailOwnerSupport({ shop: opened.shop, slug, message: text })
+  } catch {
+    // The note is stored. A missing mailbox should not look like a failure.
+  }
+  return { ok: true as const }
+}
+
+async function ownerContext(slug: string) {
+  const session = await readOwnerCookie(slug)
+  const profile = await getProfileBySlug(slug)
+  if (!session || !profile.ok || !profile.data.slug) return null
+  if (!canReadProfile(session, { id: profile.data.id, slug: profile.data.slug }, Date.now())) return null
+  const access = await currentOwnerAccess(profile.data.id)
+  if (!access.ok || !access.data || access.data.id !== session.accessId || accessAllows(access.data, Date.now()) !== "ok") return null
+  return { profileId: profile.data.id, accessId: access.data.id, shop: profile.data.profile.businessName }
 }
 
 function passcodeError(reason: "locked" | "missing" | "expired" | "revoked" | "wrong_profile" | "mismatch") {

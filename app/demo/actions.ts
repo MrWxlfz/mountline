@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { asDemoAdmin } from "@/lib/auth/admin"
+import { composeBusinessBrief, shopGreeting } from "@/lib/demo/brief"
 import { demoWebCallRequest, eventsWebhookUrl } from "@/lib/demo/call-request"
 import { buildDemoBrief } from "@/lib/demo/prompt"
 import { createDemoWebCall, demoRetellConfig, stopDemoWebCall } from "@/lib/demo/retell"
@@ -12,13 +13,17 @@ import {
   archiveProfile,
   attachRetellCall,
   createProfile,
+  deleteProfile,
   duplicateProfile,
   finishStoredCall,
   getProfile,
   insertWebCall,
+  issueOwnerAccess,
   openSession,
   resetProfile,
+  revokeOwnerAccess,
   setDialIn,
+  setPaused,
   updateProfile,
 } from "@/lib/demo/store"
 import { RetellError } from "@/lib/receptionist/retell"
@@ -84,6 +89,52 @@ export async function resetDemo(id: string) {
   redirect("/demo")
 }
 
+export async function putOnDemoLine(profileId: string) {
+  const admin = await actor()
+  if (!admin.ok) return admin
+  const opened = await openSession(profileId, admin.userId)
+  if (!opened.ok) return { ok: false as const, error: opened.error }
+  const unpaused = await setPaused(profileId, false, admin.userId)
+  if (!unpaused.ok) return { ok: false as const, error: unpaused.error }
+  const updated = await setDialIn(opened.data.id, true, admin.userId)
+  if (!updated.ok) return { ok: false as const, error: updated.error }
+  revalidatePath("/demo")
+  revalidatePath(`/demo/${profileId}`)
+  return { ok: true as const }
+}
+
+export async function deleteDemo(id: string) {
+  const admin = await actor()
+  if (!admin.ok) return admin
+  const removed = await deleteProfile(id, admin.userId)
+  if (!removed.ok) return { ok: false as const, error: removed.error }
+  revalidatePath("/demo")
+  redirect("/demo")
+}
+
+export async function shareOwnerLink(profileId: string) {
+  const admin = await actor()
+  if (!admin.ok) return admin
+  const issued = await issueOwnerAccess(profileId, admin.userId)
+  if (!issued.ok) return { ok: false as const, error: issued.error }
+  revalidatePath(`/demo/${profileId}`)
+  return {
+    ok: true as const,
+    code: issued.data.code,
+    path: `/o/${issued.data.slug}`,
+    expiresAt: issued.data.expiresAt,
+  }
+}
+
+export async function revokeOwnerLink(profileId: string) {
+  const admin = await actor()
+  if (!admin.ok) return admin
+  const revoked = await revokeOwnerAccess(profileId, admin.userId)
+  if (!revoked.ok) return { ok: false as const, error: revoked.error }
+  revalidatePath(`/demo/${profileId}`)
+  return { ok: true as const }
+}
+
 export async function activateDialIn(sessionId: string, active: boolean) {
   const admin = await actor()
   if (!admin.ok) return admin
@@ -110,13 +161,14 @@ export async function startDemoCall(profileId: string) {
   if (!record.ok) return { ok: false as const, error: record.error }
   const session = await openSession(profileId, admin.userId)
   if (!session.ok) return { ok: false as const, error: session.error }
-  const brief = buildDemoBrief(record.data.profile)
+  const studio = buildDemoBrief(record.data.profile)
+  const businessName = record.data.profile.spokenName || record.data.profile.businessName
   const inserted = await insertWebCall({ sessionId: session.data.id, profileId })
   if (!inserted.ok) return { ok: false as const, error: inserted.error }
   const request = demoWebCallRequest({
     agentId: config.agentId,
-    brief,
-    businessName: record.data.profile.spokenName || record.data.profile.businessName,
+    brief: { ...studio, brief: composeBusinessBrief(record.data.profile), greeting: shopGreeting(businessName) },
+    businessName,
     metadata: {
       demo_call_id: inserted.data.id,
       session_id: session.data.id,

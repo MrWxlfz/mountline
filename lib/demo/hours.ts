@@ -40,19 +40,31 @@ export function formatClock(value: string) {
   return minute === "00" ? `${twelve} ${suffix}` : `${twelve}:${minute} ${suffix}`
 }
 
-export function formatHours(hours: readonly DayHours[], timezone: string) {
+export type HoursRow = { label: string; value: string }
+
+/** Grouped weekday rows for people. The time zone stays out of this text. */
+export function hoursRows(hours: readonly DayHours[]): HoursRow[] {
   const ordered = dayIds.map((day) => hours.find((item) => item.day === day)).filter((item): item is DayHours => Boolean(item))
-  const parts: string[] = []
+  const rows: HoursRow[] = []
   let index = 0
   while (index < ordered.length) {
     const current = ordered[index]
     let end = index
     while (end + 1 < ordered.length && sameShift(ordered[end + 1], current)) end += 1
     const label = index === end ? shortDayLabels[current.day] : `${shortDayLabels[current.day]}–${shortDayLabels[ordered[end].day]}`
-    parts.push(current.closed ? `${label} closed` : `${label} ${formatClock(current.open)}–${formatClock(current.close)}`)
+    rows.push({
+      label,
+      value: current.closed ? "Closed" : `${formatClock(current.open)}–${formatClock(current.close)}`,
+    })
     index = end + 1
   }
-  return `${parts.join(", ")}. Time zone: ${timezone}.`
+  return rows
+}
+
+export function formatHours(hours: readonly DayHours[]) {
+  const rows = hoursRows(hours)
+  if (!rows.length) return ""
+  return `${rows.map((row) => (row.value === "Closed" ? `${row.label} closed` : `${row.label} ${row.value}`)).join(", ")}.`
 }
 
 function sameShift(left: DayHours, right: DayHours) {

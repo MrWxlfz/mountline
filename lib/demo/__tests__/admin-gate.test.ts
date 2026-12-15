@@ -42,10 +42,10 @@ test("the allowlist alone is not enough, and a null clerk id never counts", () =
   assert.deepEqual(emailOnly, { status: "denied", reason: "not_admin" })
 })
 
-test("a signed-out visitor is sent to Mountline ID, and an authorized admin is allowed", () => {
+test("a signed-out visitor is sent to the portal sign-in, and an authorized admin is allowed", () => {
   const signedOut = decideDemoAdmin({ allowlistUserId: "user_admin", identity: null, teamMember: null })
   assert.equal(signedOut.status, "unauthenticated")
-  assert.deepEqual(adminPageGate(signedOut, "/demo/abc"), { kind: "redirect", to: "/id?redirect_url=%2Fdemo%2Fabc" })
+  assert.deepEqual(adminPageGate(signedOut, "/demo/abc"), { kind: "redirect", to: "/demo/sign-in?redirect_url=%2Fdemo%2Fabc" })
   assert.equal(adminApiStatus(signedOut), 401)
   const allowed = decideDemoAdmin({ allowlistUserId: "user_admin", identity: { userId: "user_admin" }, teamMember: admin })
   assert.equal(adminPageGate(allowed).kind, "allow")

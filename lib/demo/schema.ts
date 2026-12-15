@@ -30,6 +30,19 @@ export const demoVoices = [
 export const urgencyLevels = ["routine", "soon", "urgent"] as const
 export type Urgency = (typeof urgencyLevels)[number]
 
+export const collectIds = ["name", "callback", "address", "need", "urgency"] as const
+export type CollectId = (typeof collectIds)[number]
+
+export const collectLabels: Record<CollectId, string> = {
+  name: "Name",
+  callback: "Callback number",
+  address: "Address",
+  need: "What they need",
+  urgency: "Urgency",
+}
+
+export const defaultCollects: CollectId[] = ["name", "callback", "need", "urgency"]
+
 export const demoTimezones = [
   "America/Chicago",
   "America/New_York",
@@ -102,8 +115,19 @@ export const demoProfileSchema = z
         }
       }
     }),
+    ownerFirstName: z.preprocess((value) => (typeof value === "string" ? value : ""), text(40, "Owner first name")),
+    trade: z.preprocess((value) => (typeof value === "string" ? value : ""), text(60, "Trade")),
     services: z.array(text(80, "Service", 1)).max(12, "Keep the service list to 12"),
     serviceArea: z.array(text(80, "Area", 1)).max(8, "Keep the service area to 8 places"),
+    collects: z.preprocess(
+      (value) => (Array.isArray(value) ? value : defaultCollects),
+      z
+        .array(z.enum(collectIds))
+        .max(5)
+        .transform((list) => collectIds.filter((item) => list.includes(item))),
+    ),
+    collectCustom: z.preprocess((value) => (typeof value === "string" ? value : ""), text(80, "Custom item")),
+    notes: z.preprocess((value) => (typeof value === "string" ? value : ""), text(600, "Notes")),
     pricingPolicy: text(200, "Pricing policy", 1),
     brandColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/, "Use a color like #1F4B99"),
     greetingTail: text(200, "Greeting"),
@@ -123,6 +147,9 @@ export const demoProfileSchema = z
     }
     if (!greetingKeepsDisclosure(lockedGreeting(value.greetingTail))) {
       ctx.addIssue({ code: "custom", path: ["greetingTail"], message: "The AI and recording disclosure can't be removed." })
+    }
+    if (/\$\s?\d/.test(value.notes) || /\$\s?\d/.test(value.collectCustom)) {
+      ctx.addIssue({ code: "custom", path: ["notes"], message: "Leave prices out of the notes." })
     }
   })
 
@@ -196,8 +223,13 @@ export function newDemoDraft(partial: { businessName?: string; industry?: DemoPr
     websiteUrl: "",
     timezone: "America/Chicago",
     hours: defaultHours(),
+    ownerFirstName: "",
+    trade: "",
     services: [],
     serviceArea: [],
+    collects: defaultCollects,
+    collectCustom: "",
+    notes: "",
     pricingPolicy: DEFAULT_PRICING_POLICY,
     brandColor: "#1F4B99",
     greetingTail: defaultGreetingTail(businessName),

@@ -3,6 +3,7 @@ import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server
 import { demoFixtureEnabled } from "@/lib/demo/fixture-mode"
 
 const isDemoRoute = createRouteMatcher(["/demo(.*)"])
+const isDemoSignIn = createRouteMatcher(["/demo/sign-in"])
 const isReceptionistRedirect = createRouteMatcher(["/dashboard/receptionist(.*)"])
 
 const clerk = clerkMiddleware(async (auth, req) => {
@@ -11,9 +12,10 @@ const clerk = clerkMiddleware(async (auth, req) => {
   }
 
   if (isDemoRoute(req)) {
+    if (isDemoSignIn(req)) return demoHeaders(NextResponse.next())
     const { userId } = await auth()
     if (!userId) {
-      const loginUrl = new URL("/id", req.url)
+      const loginUrl = new URL("/demo/sign-in", req.url)
       loginUrl.searchParams.set("redirect_url", `${req.nextUrl.pathname}${req.nextUrl.search}`)
       return NextResponse.redirect(loginUrl)
     }

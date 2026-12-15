@@ -1,0 +1,175 @@
+.liquid-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+  position: relative;
+  color: #161614;
+  color-scheme: light;
+}
+
+.liquid {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #121a16;
+  z-index: 0;
+}
+
+.liquid-blob {
+  position: absolute;
+  width: 68vw;
+  height: 68vw;
+  max-width: 720px;
+  max-height: 720px;
+  border-radius: 50%;
+  filter: blur(70px);
+  will-change: transform;
+  opacity: 0.55;
+}
+
+.liquid-blob.a {
+  background: #1d4a34;
+  top: -18%;
+  left: -12%;
+  animation: liquid-a 36s ease-in-out infinite;
+}
+
+.liquid-blob.b {
+  background: #27c265;
+  opacity: 0.22;
+  right: -16%;
+  top: 8%;
+  animation: liquid-b 42s ease-in-out infinite;
+}
+
+.liquid-blob.c {
+  background: #d5ddd6;
+  opacity: 0.28;
+  left: 18%;
+  bottom: -28%;
+  animation: liquid-c 48s ease-in-out infinite;
+}
+
+.liquid-blob.d {
+  background: #0e3d26;
+  width: 48vw;
+  height: 48vw;
+  right: 8%;
+  bottom: -10%;
+  opacity: 0.7;
+  animation: liquid-d 32s ease-in-out infinite;
+}
+
+@keyframes liquid-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(8%, 10%, 0) scale(1.06); }
+}
+
+@keyframes liquid-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-10%, 8%, 0) scale(1.1); }
+}
+
+@keyframes liquid-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6%, -8%, 0) scale(1.05); }
+}
+
+@keyframes liquid-d {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(-6%, -6%, 0) scale(1.08); }
+}
+
+.liquid-card {
+  position: relative;
+  z-index: 1;
+  width: min(400px, 100%);
+  background: rgba(247, 246, 243, 0.94);
+  color: #161614;
+  border-radius: 20px;
+  padding: 28px 24px 24px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+}
+
+.liquid-card h1 {
+  margin: 18px 0 0;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.liquid-card > p,
+.liquid-lead {
+  margin: 8px 0 0;
+  color: #3f3f3c;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.liquid-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.liquid-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.liquid-form input {
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid #d7d4cc;
+  background: #fff;
+  color: #161614;
+  font: inherit;
+  font-size: 20px;
+  letter-spacing: 0.2em;
+  text-align: center;
+  padding: 0 12px;
+}
+
+.liquid-form input.liquid-email {
+  letter-spacing: 0;
+  text-align: left;
+  font-size: 16px;
+}
+
+.liquid-form button,
+.liquid-submit {
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: #161614;
+  color: #f7f6f3;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.liquid-form button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.liquid-error {
+  margin: 0;
+  color: #8c2f2f;
+  font-size: 14px;
+}
+
+.liquid-clerk {
+  margin-top: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid-blob {
+    animation: none;
+  }
+}

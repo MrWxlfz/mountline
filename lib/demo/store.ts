@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 import { liveDialIn, sessionAfterArchive } from "./dial-in.ts"
 import { reduceDemoCall, type DemoCallEvent, type DemoCallSnapshot } from "./events.ts"
 import {
+  FIXTURE_AUTO_ID,
   FIXTURE_DENTAL_ID,
   FIXTURE_DENTAL_SESSION,
   fixtureLiveCall,
@@ -12,8 +13,12 @@ import {
   fixtureSession,
   type DemoProfileRecord,
 } from "./fixture.ts"
+import { FIXTURE_OWNER_CODE } from "./fixture-owner.ts"
 import { demoFixtureEnabled } from "./fixture-mode.ts"
+import { createPasscode, hashPasscode, OWNER_ACCESS_MS, resolveOwnerSecret } from "./owner-access.ts"
+import { SUPPORT_HOURLY_LIMIT } from "./support.ts"
 import { validateDemoProfile, type DemoProfile } from "./schema.ts"
+import { shopSlug } from "./slug.ts"
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
@@ -33,17 +38,76 @@ export type DemoSession = {
 
 export type StoredCall = DemoCallSnapshot & { id: string }
 
-type Memory = { profiles: DemoProfileRecord[]; sessions: DemoSession[]; calls: StoredCall[] }
+export type OwnerAccessRecord = {
+  id: string
+  profileId: string
+  codeHash: string
+  expiresAt: string
+  revokedAt: string | null
+  createdAt: string
+  createdBy: string
+  firstSeenAt: string | null
+}
+
+export type SupportMessage = {
+  id: string
+  profileId: string
+  slug: string
+  message: string
+  createdAt: string
+}
+
+type Memory = {
+  profiles: DemoProfileRecord[]
+  sessions: DemoSession[]
+  calls: StoredCall[]
+  access: OwnerAccessRecord[]
+  attempts: { slug: string; ipHash: string; at: number }[]
+  support: SupportMessage[]
+}
 
 function memory(): Memory {
   const holder = globalThis as typeof globalThis & { __mountlineDemoFixture?: Memory }
   if (!holder.__mountlineDemoFixture) {
     const dental = fixtureProfiles.find((item) => item.id === FIXTURE_DENTAL_ID)!
     const live = fixtureLiveCall(dental.profile)
+    const secret = resolveOwnerSecret() ?? "fixture-owner-secret"
+    const codeHash = hashPasscode(FIXTURE_OWNER_CODE, secret)
+    const accessExpiry = new Date(Date.now() + OWNER_ACCESS_MS).toISOString()
     holder.__mountlineDemoFixture = {
       profiles: structuredClone(fixtureProfiles),
       sessions: fixtureProfiles.map((item) => fixtureSession(item.id)),
+      access: [FIXTURE_DENTAL_ID, FIXTURE_AUTO_ID].map((profileId) => ({
+        id: randomUUID(),
+        profileId,
+        codeHash,
+        expiresAt: accessExpiry,
+        revokedAt: null,
+        createdAt: new Date().toISOString(),
+        createdBy: "fixture-admin",
+        firstSeenAt: null,
+      })),
+      attempts: [],
+      support: [],
       calls: [
+        {
+          id: "d1111111-1111-4111-8111-111111111114",
+          retellCallId: "call_fixture_live",
+          profileId: FIXTURE_DENTAL_ID,
+          sessionId: FIXTURE_DENTAL_SESSION,
+          demoCallId: "d1111111-1111-4111-8111-111111111114",
+          mode: "inbound",
+          status: "in_progress",
+          callerLast4: "0142",
+          summary: null,
+          transcript: [],
+          extracted: [],
+          durationMs: null,
+          costCents: null,
+          disconnectionReason: null,
+          startedAt: new Date(Date.now() - 42_000).toISOString(),
+          endedAt: null,
+        },
         {
           id: live.id,
           retellCallId: "call_fixture_elena",
@@ -109,12 +173,27 @@ export async function getProfile(id: string): Promise<StoreResult<DemoProfileRec
 export async function createProfile(profile: DemoProfile, actor: string): Promise<StoreResult<DemoProfileRecord>> {
   const now = new Date().toISOString()
   if (demoFixtureEnabled()) {
-    const record: DemoProfileRecord = { id: randomUUID(), createdAt: now, updatedAt: now, lastUsedAt: null, createdBy: actor, profile }
-    memory().profiles.unshift(record)
+    const store = memory()
+    const record: DemoProfileRecord = {
+      id: randomUUID(),
+      createdAt: now,
+      updatedAt: now,
+      lastUsedAt: null,
+      createdBy: actor,
+      slug: shopSlug(profile.businessName, store.profiles.map((item) => item.slug).filter((item): item is string => Boolean(item))),
+      paused: false,
+      profile,
+    }
+    store.profiles.unshift(record)
     return { ok: true, data: record }
   }
   if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
-  const { data, error } = await client().from("demo_profiles").insert(profileToRow(profile, actor, true)).select("*").single()
+  const slug = shopSlug(profile.businessName)
+  let inserted = await client().from("demo_profiles").insert(profileToRow(profile, actor, true, slug)).select("*").single()
+  if (inserted.error?.code === "23505") {
+    inserted = await client().from("demo_profiles").insert(profileToRow(profile, actor, true, shopSlug(profile.businessName, [slug]))).select("*").single()
+  }
+  const { data, error } = inserted
   if (error) return failure(error, "Couldn't create that demo.")
   const record = rowToProfile(data)
   if (!record) return { ok: false, reason: "error", error: "Couldn't read the demo back." }
@@ -257,7 +336,7 @@ export async function resetProfile(profileId: string, actor: string): Promise<St
 
 export async function setDialIn(sessionId: string, active: boolean, actor: string): Promise<StoreResult<DemoSession>> {
   if (!UUID.test(sessionId)) return { ok: false, reason: "not_found", error: "That session doesn't exist." }
-  const expires = active ? new Date(Date.now() + 60 * 60 * 1000).toISOString() : null
+  const expires = active ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() : null
   if (demoFixtureEnabled()) {
     const store = memory()
     if (active) {
@@ -477,6 +556,294 @@ export async function activeDialIn(): Promise<StoreResult<{ session: DemoSession
   return { ok: true, data: live }
 }
 
+export async function listLineSessions(): Promise<StoreResult<DemoSession[]>> {
+  if (demoFixtureEnabled()) return { ok: true, data: memory().sessions.filter((session) => session.dialInActive) }
+  if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
+  const { data, error } = await client().from("demo_sessions").select("*").eq("dial_in_active", true)
+  if (error) return failure(error, "Couldn't load the demo line.")
+  return { ok: true, data: (data ?? []).map(rowToSession) }
+}
+
+export async function getProfileBySlug(slug: string): Promise<StoreResult<DemoProfileRecord>> {
+  if (demoFixtureEnabled()) {
+    const found = memory().profiles.find((item) => item.slug === slug)
+    return found ? { ok: true, data: found } : { ok: false, reason: "not_found", error: "That link isn't active." }
+  }
+  if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
+  const { data, error } = await client().from("demo_profiles").select("*").eq("slug", slug).maybeSingle()
+  if (error) return failure(error, "Couldn't load that shop.")
+  const profile = data ? rowToProfile(data) : null
+  return profile ? { ok: true, data: profile } : { ok: false, reason: "not_found", error: "That link isn't active." }
+}
+
+export async function listProfileCalls(profileId: string): Promise<StoreResult<StoredCall[]>> {
+  if (!UUID.test(profileId)) return { ok: true, data: [] }
+  if (demoFixtureEnabled()) {
+    return { ok: true, data: memory().calls.filter((call) => call.profileId === profileId) }
+  }
+  if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
+  const { data, error } = await client()
+    .from("demo_calls")
+    .select("*")
+    .eq("profile_id", profileId)
+    .order("created_at", { ascending: false })
+    .limit(30)
+  if (error) return failure(error, "Couldn't load calls.")
+  return { ok: true, data: (data ?? []).map(rowToCall) }
+}
+
+export async function setPaused(profileId: string, paused: boolean, actor: string): Promise<StoreResult<DemoProfileRecord>> {
+  if (!UUID.test(profileId)) return { ok: false, reason: "not_found", error: "That demo doesn't exist." }
+  if (demoFixtureEnabled()) {
+    const found = memory().profiles.find((item) => item.id === profileId)
+    if (!found) return { ok: false, reason: "not_found", error: "That demo doesn't exist." }
+    found.paused = paused
+    found.updatedAt = new Date().toISOString()
+    return { ok: true, data: found }
+  }
+  if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
+  const { data, error } = await client()
+    .from("demo_profiles")
+    .update({ paused, updated_at: new Date().toISOString() })
+    .eq("id", profileId)
+    .select("*")
+    .maybeSingle()
+  if (error) return failure(error, "Couldn't update Sam.")
+  const record = data ? rowToProfile(data) : null
+  if (!record) return { ok: false, reason: "not_found", error: "That demo doesn't exist." }
+  void audit(actor, paused ? "profile.pause" : "profile.resume", profileId, null)
+  return { ok: true, data: record }
+}
+
+export async function deleteProfile(id: string, actor: string): Promise<StoreResult<{ deleted: true }>> {
+  if (!UUID.test(id)) return { ok: false, reason: "not_found", error: "That demo doesn't exist." }
+  if (demoFixtureEnabled()) {
+    const store = memory()
+    const before = store.profiles.length
+    store.profiles = store.profiles.filter((item) => item.id !== id)
+    if (store.profiles.length === before) return { ok: false, reason: "not_found", error: "That demo doesn't exist." }
+    store.sessions = store.sessions.filter((item) => item.profileId !== id)
+    store.calls = store.calls.filter((item) => item.profileId !== id)
+    store.access = store.access.filter((item) => item.profileId !== id)
+    store.support = (store.support ?? []).filter((item) => item.profileId !== id)
+    return { ok: true, data: { deleted: true } }
+  }
+  if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
+  const { data, error } = await client().from("demo_profiles").delete().eq("id", id).select("id").maybeSingle()
+  if (error) return failure(error, "Couldn't delete that demo.")
+  if (!data) return { ok: false, reason: "not_found", error: "That demo doesn't exist." }
+  void audit(actor, "profile.delete", id, null)
+  return { ok: true, data: { deleted: true } }
+}
+
+export async function currentOwnerAccess(profileId: string): Promise<StoreResult<OwnerAccessRecord | null>> {
+  if (demoFixtureEnabled()) {
+    const rows = memory().access.filter((item) => item.profileId === profileId).sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    return { ok: true, data: rows[0] ?? null }
+  }
+  if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
+  const { data, error } = await client()
+    .from("demo_owner_access")
+    .select("*")
+    .eq("profile_id", profileId)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (error) return failure(error, "Couldn't load owner access.")
+  return { ok: true, data: data ? rowToAccess(data) : null }
+}
+
+export async function issueOwnerAccess(profileId: string, actor: string): Promise<StoreResult<{ code: string; slug: string; expiresAt: string; accessId: string }>> {
+  const secret = resolveOwnerSecret()
+  if (!secret) return { ok: false, reason: "not_configured", error: "Owner sign-in isn't configured yet." }
+  const current = await getProfile(profileId)
+  if (!current.ok) return current
+  const code = createPasscode()
+  const codeHash = hashPasscode(code, secret)
+  const expiresAt = new Date(Date.now() + OWNER_ACCESS_MS).toISOString()
+  const slug = current.data.slug || shopSlug(current.data.profile.businessName)
+  if (demoFixtureEnabled()) {
+    const store = memory()
+    const found = store.profiles.find((item) => item.id === profileId)
+    if (!found) return { ok: false, reason: "not_found", error: "That demo doesn't exist." }
+    if (!found.slug) found.slug = slug
+    const now = new Date().toISOString()
+    for (const row of store.access) {
+      if (row.profileId === profileId && !row.revokedAt) row.revokedAt = now
+    }
+    const access: OwnerAccessRecord = {
+      id: randomUUID(),
+      profileId,
+      codeHash,
+      expiresAt,
+      revokedAt: null,
+      createdAt: now,
+      createdBy: actor,
+      firstSeenAt: null,
+    }
+    store.access.unshift(access)
+    return { ok: true, data: { code, slug: found.slug, expiresAt, accessId: access.id } }
+  }
+  if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
+  const supabase = client()
+  if (!current.data.slug) {
+    const saved = await supabase.from("demo_profiles").update({ slug }).eq("id", profileId).is("slug", null)
+    if (saved.error) return failure(saved.error, "Couldn't create the owner link.")
+  }
+  const revoked = await supabase
+    .from("demo_owner_access")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("profile_id", profileId)
+    .is("revoked_at", null)
+  if (revoked.error) return failure(revoked.error, "Couldn't replace the old code.")
+  const { data, error } = await supabase
+    .from("demo_owner_access")
+    .insert({ profile_id: profileId, code_hash: codeHash, expires_at: expiresAt, created_by: actor })
+    .select("*")
+    .single()
+  if (error) return failure(error, "Couldn't create owner access.")
+  void audit(actor, "owner.access.create", profileId, { expires_at: expiresAt })
+  const resolved = current.data.slug || slug
+  return { ok: true, data: { code, slug: resolved, expiresAt, accessId: String(data.id) } }
+}
+
+export async function revokeOwnerAccess(profileId: string, actor: string): Promise<StoreResult<{ revoked: true }>> {
+  if (demoFixtureEnabled()) {
+    const now = new Date().toISOString()
+    for (const row of memory().access) {
+      if (row.profileId === profileId && !row.revokedAt) row.revokedAt = now
+    }
+    return { ok: true, data: { revoked: true } }
+  }
+  if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
+  const { error } = await client()
+    .from("demo_owner_access")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("profile_id", profileId)
+    .is("revoked_at", null)
+  if (error) return failure(error, "Couldn't turn off that link.")
+  void audit(actor, "owner.access.revoke", profileId, null)
+  return { ok: true, data: { revoked: true } }
+}
+
+export async function markOwnerFirstSeen(accessId: string): Promise<StoreResult<{ first: boolean }>> {
+  if (demoFixtureEnabled()) {
+    const row = memory().access.find((item) => item.id === accessId)
+    if (!row) return { ok: false, reason: "not_found", error: "This link isn't active." }
+    if (row.firstSeenAt) return { ok: true, data: { first: false } }
+    row.firstSeenAt = new Date().toISOString()
+    return { ok: true, data: { first: true } }
+  }
+  if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
+  const now = new Date().toISOString()
+  const { data, error } = await client()
+    .from("demo_owner_access")
+    .update({ first_seen_at: now })
+    .eq("id", accessId)
+    .is("first_seen_at", null)
+    .select("id")
+    .maybeSingle()
+  if (error) return failure(error, "Couldn't save that.")
+  return { ok: true, data: { first: Boolean(data) } }
+}
+
+export async function countSupportMessages(profileId: string, now: number) {
+  const since = new Date(now - 60 * 60 * 1000).toISOString()
+  if (demoFixtureEnabled()) {
+    return (memory().support ?? []).filter((item) => item.profileId === profileId && item.createdAt >= since).length
+  }
+  if (!configured()) return 0
+  const { count, error } = await client()
+    .from("demo_support_messages")
+    .select("id", { count: "exact", head: true })
+    .eq("profile_id", profileId)
+    .gte("created_at", since)
+  if (error) return SUPPORT_HOURLY_LIMIT
+  return count ?? 0
+}
+
+export async function insertSupportMessage(input: { profileId: string; slug: string; message: string }): Promise<StoreResult<{ id: string }>> {
+  const message = input.message.trim()
+  if (!message || message.length > 1000) return { ok: false, reason: "error", error: "Keep the note under 1000 characters." }
+  if (demoFixtureEnabled()) {
+    const row: SupportMessage = {
+      id: randomUUID(),
+      profileId: input.profileId,
+      slug: input.slug,
+      message,
+      createdAt: new Date().toISOString(),
+    }
+    const store = memory()
+    store.support = store.support ?? []
+    store.support.unshift(row)
+    return { ok: true, data: { id: row.id } }
+  }
+  if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
+  const { data, error } = await client()
+    .from("demo_support_messages")
+    .insert({ profile_id: input.profileId, slug: input.slug, message })
+    .select("id")
+    .single()
+  if (error) return failure(error, "Couldn't send that note.")
+  return { ok: true, data: { id: String(data.id) } }
+}
+
+export async function listSupportMessages(profileId: string): Promise<StoreResult<SupportMessage[]>> {
+  if (demoFixtureEnabled()) {
+    const rows = (memory().support ?? []).filter((item) => item.profileId === profileId)
+    return { ok: true, data: rows }
+  }
+  if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
+  const { data, error } = await client()
+    .from("demo_support_messages")
+    .select("*")
+    .eq("profile_id", profileId)
+    .order("created_at", { ascending: false })
+    .limit(20)
+  if (error) return failure(error, "Couldn't load notes.")
+  return {
+    ok: true,
+    data: (data ?? []).map((row) => ({
+      id: String(row.id),
+      profileId: String(row.profile_id),
+      slug: String(row.slug),
+      message: String(row.message),
+      createdAt: String(row.created_at),
+    })),
+  }
+}
+
+export async function ownerFailureTimes(slug: string, ipHash: string, now: number): Promise<number[]> {
+  const since = now - 15 * 60 * 1000
+  if (demoFixtureEnabled()) {
+    return memory().attempts.filter((item) => item.slug === slug && item.ipHash === ipHash && item.at >= since).map((item) => item.at)
+  }
+  if (!configured()) return []
+  const { data, error } = await client()
+    .from("demo_owner_attempts")
+    .select("created_at")
+    .eq("slug", slug)
+    .eq("ip_hash", ipHash)
+    .gte("created_at", new Date(since).toISOString())
+  if (error) return []
+  return (data ?? []).map((row) => Date.parse(String(row.created_at))).filter((at) => Number.isFinite(at))
+}
+
+export async function recordOwnerFailure(slug: string, ipHash: string) {
+  const at = Date.now()
+  if (demoFixtureEnabled()) {
+    memory().attempts.push({ slug, ipHash, at })
+    return
+  }
+  if (!configured()) return
+  const { error } = await client().from("demo_owner_attempts").insert({ slug, ip_hash: ipHash })
+  if (error) console.error("[demo] owner attempt", error.message)
+}
+
+export async function auditOwner(actor: string, action: string, profileId: string | null, detail: Record<string, unknown> | null) {
+  await audit(actor, action, profileId, detail)
+}
+
 async function audit(actor: string, action: string, profileId: string | null, detail: Record<string, unknown> | null) {
   if (demoFixtureEnabled() || !configured()) return
   const { error } = await client().from("demo_audit_log").insert({
@@ -488,13 +855,15 @@ async function audit(actor: string, action: string, profileId: string | null, de
   if (error) console.error("[demo] audit", error.message)
 }
 
-function profileToRow(profile: DemoProfile, actor: string, insert: boolean) {
+function profileToRow(profile: DemoProfile, actor: string, insert: boolean, slug?: string) {
   return {
-    ...(insert ? { created_by: actor } : {}),
+    ...(insert ? { created_by: actor, slug: slug ?? shopSlug(profile.businessName), paused: false } : {}),
     updated_at: new Date().toISOString(),
     status: profile.status,
     business_name: profile.businessName,
     spoken_name: profile.spokenName || null,
+    owner_first_name: profile.ownerFirstName,
+    trade: profile.trade,
     industry: profile.industry,
     city: profile.city,
     website_url: profile.websiteUrl || null,
@@ -502,6 +871,9 @@ function profileToRow(profile: DemoProfile, actor: string, insert: boolean) {
     hours: profile.hours,
     services: profile.services,
     service_area: profile.serviceArea,
+    collects: profile.collects,
+    collect_custom: profile.collectCustom,
+    notes: profile.notes,
     greeting_tail: profile.greetingTail,
     pricing_policy: profile.pricingPolicy,
     voice_id: profile.voiceId,
@@ -520,6 +892,8 @@ function rowToProfile(row: Record<string, unknown>): DemoProfileRecord | null {
   const validated = validateDemoProfile({
     businessName: row.business_name,
     spokenName: row.spoken_name ?? "",
+    ownerFirstName: row.owner_first_name ?? "",
+    trade: row.trade ?? "",
     industry: row.industry,
     city: row.city ?? "",
     websiteUrl: row.website_url ?? "",
@@ -527,6 +901,9 @@ function rowToProfile(row: Record<string, unknown>): DemoProfileRecord | null {
     hours: row.hours,
     services: row.services ?? [],
     serviceArea: row.service_area ?? [],
+    collects: row.collects ?? undefined,
+    collectCustom: row.collect_custom ?? "",
+    notes: row.notes ?? "",
     pricingPolicy: row.pricing_policy,
     brandColor: row.brand_color,
     greetingTail: row.greeting_tail ?? "",
@@ -546,7 +923,22 @@ function rowToProfile(row: Record<string, unknown>): DemoProfileRecord | null {
     updatedAt: String(row.updated_at),
     lastUsedAt: row.last_used_at ? String(row.last_used_at) : null,
     createdBy: String(row.created_by ?? ""),
+    slug: typeof row.slug === "string" && row.slug ? row.slug : null,
+    paused: Boolean(row.paused),
     profile: validated.profile,
+  }
+}
+
+function rowToAccess(row: Record<string, unknown>): OwnerAccessRecord {
+  return {
+    id: String(row.id),
+    profileId: String(row.profile_id),
+    codeHash: String(row.code_hash ?? ""),
+    expiresAt: String(row.expires_at),
+    revokedAt: row.revoked_at ? String(row.revoked_at) : null,
+    createdAt: String(row.created_at),
+    createdBy: String(row.created_by ?? ""),
+    firstSeenAt: row.first_seen_at ? String(row.first_seen_at) : null,
   }
 }
 

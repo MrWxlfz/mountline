@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto"
-import { AI_RECORDING_DISCLOSURE } from "./disclosure.ts"
+import { NEUTRAL_BRIEF, NEUTRAL_BUSINESS_NAME, NEUTRAL_GREETING, shopGreeting } from "./brief.ts"
+import { lineIsLive } from "./line.ts"
 import { PUBLIC_SAM_AGENT_ID } from "./phones.ts"
 import type { DemoProfile } from "./schema.ts"
 
@@ -49,13 +50,6 @@ export type InboundResponse = {
   }
 }
 
-const genericBrief = [
-  "You are Sam, an AI receptionist on a Mountline demo line. This call is recorded. You already said so.",
-  "No specific business is active on this line right now.",
-  "You do not book appointments, quote prices, or send texts.",
-  "Take the caller's request and say the Mountline team will get the details.",
-].join(" ")
-
 export function buildInboundResponse(input: {
   dialInEnabled: boolean
   agentId: string | null
@@ -66,15 +60,25 @@ export function buildInboundResponse(input: {
   keywords: string[]
   fields: unknown[]
   webhookUrl: string | null
+  paused?: boolean
+  expired?: boolean
 }): InboundResponse {
   const agentId = input.agentId && input.agentId !== PUBLIC_SAM_AGENT_ID ? input.agentId : null
   if (!agentId) return { call_inbound: {} }
-  const active = input.dialInEnabled && input.profile && input.profileId && input.sessionId
-  const greeting = active ? input.profile!.greeting : `${AI_RECORDING_DISCLOSURE} Thanks for calling Mountline. What can I help with?`
-  const brief = clip(active ? input.brief || genericBrief : genericBrief, BRIEF_LIMIT)
+  const active = lineIsLive({
+    dialInEnabled: input.dialInEnabled,
+    hasProfile: Boolean(input.profile),
+    hasSession: Boolean(input.profileId && input.sessionId),
+    paused: Boolean(input.paused),
+    expired: Boolean(input.expired),
+    archived: input.profile?.status === "archived",
+  })
+  const shop = input.profile ? input.profile.spokenName || input.profile.businessName : ""
+  const greeting = active ? shopGreeting(shop) : NEUTRAL_GREETING
+  const brief = clip(active ? input.brief || NEUTRAL_BRIEF : NEUTRAL_BRIEF, BRIEF_LIMIT)
   const dynamic_variables: Record<string, string> = {
     business_brief: brief,
-    business_name: active ? input.profile!.spokenName || input.profile!.businessName : "Mountline",
+    business_name: active ? shop : NEUTRAL_BUSINESS_NAME,
     greeting_tail: greeting,
   }
   const agent: Record<string, unknown> = {

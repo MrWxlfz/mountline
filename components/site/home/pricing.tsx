@@ -1,4 +1,4 @@
-import { CheckIcon, ServiceIcon } from "@/components/site/icons"
+import { CheckIcon } from "@/components/site/icons"
 import { site } from "@/content/site"
 import { isPlaceholder } from "@/lib/placeholders"
 
@@ -13,7 +13,6 @@ export function Pricing() {
       <div className="price-grid rv">
         {pricing.plans.map((plan) => (
           <div className="plan" key={plan.key}>
-            <span className={`dt ${plan.key}`}><ServiceIcon k={plan.key} /></span>
             <h3>{plan.name}</h3>
             <div className="amt">
               {plan.before ? <small>{plan.before}</small> : null}

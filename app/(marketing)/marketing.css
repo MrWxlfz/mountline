@@ -157,6 +157,7 @@ html:has(.mk-id) body {
 .mk-home :is(.eyebrow,.pill-soon)+:is(h1,h2){margin-top:16px}
 .mk-home .pill-soon{display:inline-flex;align-items:center;gap:8px;font:500 12px/1.5 var(--sans);color:var(--green);background:var(--green-soft);border-radius:999px;padding:4px 10px}
 .mk-home .pill-soon i,.mk-home .request-note strong::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
+.mk-home a.hit:not(.btn,.logo)::after,.mk .rb-x.hit::after{content:"";position:absolute;inset:-13px -6px;width:auto;height:auto;transform:none}
 .mk-home .text-link{color:var(--blue-ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .mk-home .text-link:hover{text-decoration-thickness:2px}
 .mk-home :focus-visible,.mk-card :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -214,23 +215,26 @@ html[data-ann=off] .mk-home .announce{display:none}
 .mk-home .hero,.mk-home .web-intro{align-items:center;position:relative}
 .mk-home .hero{padding-top:80px}
 .mk-home .hero-copy{padding-bottom:24px}
-@media(min-width:1160px){
-  .mk-home .hero-copy h1{margin-right:-32px}
-}
+.mk-home .hero h1{font-size:clamp(40px,4.5vw,64px)}
 .mk-home .hero-copy .btns{margin-top:32px}
 .mk-home .hero-copy .demo-note{margin-top:24px;max-width:51ch}
-.mk-home .demo-note a{display:inline-block;font:500 20px/1.25 var(--head);letter-spacing:-.015em}
-.mk-home .fallback{margin-top:8px;font-size:13px}
-.mk-home .trust{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;line-height:1.6}
+.mk-home .demo-note a{display:inline-block;font:500 17px/1.25 var(--head);color:var(--ink);text-decoration-color:var(--blue-ink)}
+.mk-home .fallback{margin-top:8px;font-size:14px}
+.mk-home .trust{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;line-height:1.5}
 .mk-home .notice-slot{position:absolute;top:20px;right:0}
-.mk-home .example-call{margin-left:24px}
+.mk-home .example-call,.mk-home .demo-line{margin-left:24px}
 .mk-home .call-stage{position:relative;isolation:isolate;overflow:hidden;padding:48px 12% 40px;border:1px solid var(--line);border-radius:18px;background:radial-gradient(78% 78% at 76% 24%,rgba(15,122,74,.12),transparent 76%),var(--panel)}
 .mk-home .contours{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:var(--green);opacity:.115;stroke-width:.85;z-index:-1}
 .mk-home .transcript,.mk-home .request-note{background:var(--white);box-shadow:var(--lift);border-radius:14px}
 .mk-home .transcript{position:relative;margin-right:6%;padding:24px 24px 40px}
 .mk-home .call-header{display:flex;justify-content:space-between;align-items:center}
 .mk-home .call-header h2{font:500 20px/1.3 var(--head);letter-spacing:-.02em}
-.mk-home .call-header svg{width:84px;fill:none;stroke:var(--green);stroke-width:2.5;stroke-linecap:round}
+.mk-home .demo-line{display:grid;place-items:center;min-height:400px;padding:48px}
+.mk-home .dial{width:100%;max-width:480px;padding:32px;background:var(--white);box-shadow:var(--lift);border-radius:14px}
+.mk-home .dial p{font-size:15px}
+.mk-home .line-number{display:block;margin:16px 0 24px;font:500 clamp(36px,4.5vw,60px)/1.1 var(--head);letter-spacing:-.035em;white-space:nowrap;color:var(--ink)}
+.mk-home .line-number a{text-decoration:underline 2px var(--blue-ink);text-underline-offset:6px}
+.mk-home .waveform{width:84px;fill:none;stroke:var(--green);stroke-width:2.5;stroke-linecap:round}
 .mk-home .call-label{font:400 12px/1.5 var(--mono);margin:4px 0 16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .mk-home .transcript ol{display:grid;gap:12px}
 .mk-home .transcript li{max-width:85%;justify-self:start;animation:message-in .6s var(--ease) both}
@@ -240,11 +244,16 @@ html[data-ann=off] .mk-home .announce{display:none}
 .mk-home .transcript .caller span{text-align:right;color:var(--ink-2);margin-right:4px}
 .mk-home .transcript .caller p{color:var(--white);background:var(--ink);border-radius:14px 4px 14px 14px}
 .mk-home .transcript li:last-child{animation-delay:1.2s}
-.mk-home .request-note{position:relative;margin:-16px -4% 0 17%;padding:16px 20px;animation:message-in .65s cubic-bezier(.34,1.56,.64,1) 1.9s both}
+.mk-home .request-note{position:relative;margin:-16px -4% 0 17%;padding:16px 20px;animation:message-in .65s cubic-bezier(.34,1.56,.64,1) 2.55s both}
 .mk-home .request-note p span{display:block}
 .mk-home .request-note strong{display:flex;align-items:center;gap:8px;color:var(--green);font:500 14px/1.5 var(--sans)}
 .mk-home .request-note p{font-size:14px;line-height:1.5;margin-top:4px;font-variant-numeric:tabular-nums}
 .mk-home .caption{margin:12px 0 0 2px}
+.mk-home .waveform path{transform-box:fill-box;transform-origin:center;animation:voice-pulse .7s var(--ease) 4}
+.mk-home .contours path{animation:trace-in .65s var(--ease) both}
+.mk-home .rv.hide :is(.waveform path,.contours path,.transcript li,.request-note){animation-play-state:paused}
+@keyframes voice-pulse{0%,100%{transform:scaleY(1)}30%{transform:scaleY(.28)}65%{transform:scaleY(1.08)}}
+@keyframes trace-in{from{opacity:0}}
 @keyframes message-in{from{opacity:0;transform:translateY(14px)}}
 
 /* Steps and form */
@@ -252,7 +261,27 @@ html[data-ann=off] .mk-home .announce{display:none}
 .mk-home .step-list li{counter-increment:steps;position:relative;padding:24px 0 24px 56px;border-bottom:1px solid var(--line)}
 .mk-home .step-list li::before{content:counter(steps,decimal-leading-zero);position:absolute;left:0;top:27px;font:400 12px/1.5 var(--mono);color:var(--green)}
 .mk-home :is(.step-list,.today,.message) p{margin-top:8px;font-size:15px}
-.mk-home .trial .btn,.mk-home .split h2+.text-link{display:inline-flex;margin-top:24px}
+.mk-home .access-label{display:inline-flex;gap:8px;align-items:center;color:var(--green)}
+.mk-home .access-label::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.mk-home .section-intro{display:flex;justify-content:space-between;gap:24px;align-items:end}
+.mk-home .section-intro p{max-width:46ch;margin:0}
+.mk-home :is(.sam-how,.trial) .step-list{position:relative;display:grid;gap:24px;margin-top:40px;border:0;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mk-home :is(.sam-how,.trial) .step-list::before{content:"";position:absolute;inset:0 0 auto;height:1px;background:var(--line);transform-origin:left}
+.mk-home :is(.sam-how,.trial) .step-list li{padding:24px 0 0;border:0}
+.mk-home :is(.sam-how,.trial) .step-list h3{font-size:17px}
+.mk-home .sam-how .step-list li::before{position:static;display:block;margin-bottom:16px}
+.mk-home .trial .step-list{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mk-home .trial .step-list li::before{content:"";top:-3.5px;width:8px;height:8px;border-radius:50%;background:var(--green)}
+.mk-home .trial .small{max-width:64ch;margin-top:32px}
+.mk-home .call-detail{margin-top:64px;align-items:center}
+.mk-home .call-detail .today{margin:0}
+@supports (animation-timeline:view()){
+  @media(min-width:761px) and (prefers-reduced-motion:no-preference){
+    .mk-home :is(.sam-how,.trial) .step-list::before{animation:draw-line auto var(--ease) both;animation-timeline:view();animation-range:entry 0% cover 25%}
+  }
+}
+@keyframes draw-line{from{transform:scaleX(0)}}
+.mk-home .split h2+.text-link{display:inline-flex;margin-top:24px}
 .mk-home .today,.mk-home .message{margin-top:24px;padding:24px;background:var(--panel);border-radius:14px}
 .mk-home .message h3{margin-top:8px}
 .mk-home .form-panel{padding:32px;border:1px solid var(--line);border-radius:14px;background:var(--white)}
@@ -270,6 +299,8 @@ html[data-ann=off] .mk-home .announce{display:none}
 
 /* Website and Google examples */
 .mk-home :is(.web-intro:not(.block-space),.contact-page,.privacy){padding-top:88px}
+.mk-home .web-intro h1{max-width:none;font-size:clamp(40px,4.4vw,60px)}
+.mk-home .web-intro h1+.lead{margin-top:20px}
 .mk-home .web-intro .btn{margin-top:24px}
 .mk-home .bakery-stage{margin-left:24px;position:relative;padding:24px 32px 96px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
 .mk-home .bakery-stage figcaption{margin-bottom:16px}
@@ -308,20 +339,16 @@ html[data-ann=off] .mk-home .announce{display:none}
 .mk-home .pricing{padding-top:140px}
 .mk-home .price-grid{margin-top:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .mk-home .plan{background:var(--white);border-radius:14px;box-shadow:var(--ring);padding:24px;display:flex;flex-direction:column}
-.mk-home .plan .dt{width:26px;height:26px}
-.mk-home .plan .dt svg{width:13px;height:13px}
-.mk-home .plan h3{margin-top:16px}
-.mk-home .amt{margin-top:14px;font:500 28px var(--head);letter-spacing:-.02em;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.mk-home .amt{margin-top:16px;font:500 40px var(--head);letter-spacing:-.02em;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .mk-home .amt small{font:400 14px var(--sans);color:var(--ink-2)}
 .mk-home .ph-fill{font:400 13px var(--mono);color:#9A5B12;background:#FFF6E5;border:1px dashed #E9C27A;border-radius:6px;padding:2px 8px;letter-spacing:0}
 .mk-home .plan ul{list-style:none;margin:18px 0 0;padding:16px 0 0;border-top:1px solid var(--line);display:grid;gap:9px;font-size:14px;color:var(--ink-2)}
 .mk-home .plan li{display:flex;gap:9px;align-items:flex-start}
 .mk-home .plan li svg{width:15px;height:15px;color:var(--green);flex:none;margin-top:2px}
 .mk-home .price-note{margin-top:16px;font-size:14px;color:var(--ink-2);max-width:64ch}
-.mk-home .plan .dt{display:grid;place-items:center;color:var(--ink);background:var(--panel);border-radius:8px}
-.mk-home .about{align-items:center}
+.mk-home .about{align-items:start}
 .mk-home .about>div+div{padding-left:40px}
-.mk-home .portrait{background:var(--panel);border-radius:18px;aspect-ratio:4/5;position:relative;overflow:hidden;display:grid;place-items:center}
+.mk-home .portrait{background:var(--panel);border-radius:18px;aspect-ratio:4/5;width:min(100%,416px);max-height:520px;position:relative;overflow:hidden;display:grid;place-items:center}
 .mk-home .portrait .ph{font-size:13px;color:var(--ink-3)}
 .mk-home .portrait .tag{position:absolute;left:16px;bottom:16px;background:var(--white);box-shadow:var(--lift);border-radius:12px;padding:10px 14px 10px 10px;display:flex;gap:10px;align-items:center}
 .mk-home .portrait .tag .av{width:32px;height:32px;font-size:12px}
@@ -343,19 +370,22 @@ html[data-ann=off] .mk-home .announce{display:none}
 .mk-home .qs summary::-webkit-details-marker{display:none}
 .mk-home .qs summary svg{width:16px;height:16px;color:var(--ink-3);transition:transform .25s var(--ease);flex:none}
 .mk-home .qs details[open] summary svg{transform:rotate(45deg)}
-.mk-home .closing{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:140px;padding:48px;border-radius:18px;background:var(--panel)}
+.mk-home .closing{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:140px;padding:64px;border-radius:18px;background:var(--panel);position:relative;isolation:isolate;overflow:hidden;flex-wrap:wrap}
+.mk-home .closing .contours{opacity:.08}
+.mk-home .closing h2{font-size:clamp(32px,4vw,52px)}
+.mk-home .closing .btn-green{min-height:56px;padding-inline:24px;font-size:17px}
+.mk-home .closing .btn-green svg{width:20px;height:20px}
 .mk-home .closing .btns{margin:0}
-.mk-home .closing:has(>.btn:only-child){justify-content:center}
+.mk-home .web-closing{margin-top:64px}
 
 /* Contact and privacy */
 .mk-home .contact-grid{margin-top:48px}
 .mk-home .contact-grid .request{grid-column:span 7}
-.mk-home .contact-grid.grid-12 aside{grid-column:9/-1;align-self:center}
-.mk-home .contact-grid aside h2{font-size:clamp(22px,2.2vw,30px)}
+.mk-home .contact-grid.grid-12 aside{grid-column:9/-1;align-self:start;padding-top:32px}
+.mk-home .contact-grid aside h2{font-size:22px}
 .mk-home .contact-grid aside p{margin:16px 0}
-.mk-home .compact{padding:32px;background:var(--panel);border-radius:18px}
-.mk-home .compact .form-panel{margin-top:24px;padding:0;background:transparent;border:0}
-.mk-home .compact h2{font-size:28px}
+.mk-home .compact{padding:32px;background:var(--white);border:1px solid var(--line);border-radius:18px}
+.mk-home .compact .form-panel{padding:0;background:transparent;border:0}
 .mk-home .privacy h1{align-self:start;position:sticky;top:120px}
 .mk-home .privacy section{border-top:1px solid var(--line);padding:24px 0}
 .mk-home .privacy h2{font-size:20px;letter-spacing:-.012em;margin-bottom:8px}
@@ -366,9 +396,17 @@ html[data-ann=off] .mk-home .announce{display:none}
 .mk-home .rv.hide{opacity:0;transform:translateY(18px)}
 .mk-home .rv.hide:focus-within{opacity:1;transform:none}
 
+@media(min-width:761px) and (max-width:1080px){
+  .mk-home .hero.grid-12{display:flex;flex-direction:column;align-items:stretch;gap:40px}
+  .mk-home .hero-copy{padding-bottom:0}
+  .mk-home .hero-copy .btns{flex-wrap:nowrap}
+  .mk-home .hero :is(.example-call,.demo-line){width:min(100%,720px)}
+  .mk-home .hero-copy :is(.lead,.demo-note){max-width:60ch}
+  .mk-home .hero .call-stage{padding-inline:12%}
+}
 @media(max-width:1080px){
   .mk-home .call-stage{padding:40px 7%}
-  .mk-home .example-call,.mk-home .bakery-stage{margin-left:0}
+  .mk-home .example-call,.mk-home .demo-line,.mk-home .bakery-stage{margin-left:0}
   .mk-home .about>div+div{padding-left:8px}
   .mk-home .w-gbp{position:relative;margin:-40px 0 0 auto;right:0;bottom:0}
   .mk-home .bakery-stage{padding:24px}
@@ -376,14 +414,12 @@ html[data-ann=off] .mk-home .announce{display:none}
   .mk-home .contact-grid.grid-12 aside{grid-column:8/-1}
 }
 @media(max-width:940px){
-  .mk-home .hero-copy .btns .btn{width:100%}
   .mk-home .transcript{padding:20px 16px 32px;margin-right:0}
   .mk-home .request-note{margin-left:8%}
   .mk-home .price-grid{gap:12px}
   .mk-home .plan{padding:16px}
   .mk-home .nav-links,.mk-home .foot-line{gap:20px}
   .mk-home .towns-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .mk-home .closing{padding:32px;flex-wrap:wrap}
 }
 @media(max-width:760px){
   .mk-home .wrap{padding-inline:16px}
@@ -402,17 +438,27 @@ html[data-ann=off] .mk-home .announce{display:none}
   .mk-home .announce-x{right:0}
   .mk-home .btns .btn,.mk-home .pt-form .btn,.mk-home .web-intro .btn{width:100%;min-height:52px}
   .mk-home .hero-copy .btns{margin-top:24px}
-  .mk-home .trust{font-size:12px;margin-top:16px}
-  .mk-home .notice-slot{position:static;order:3;min-height:40px}
-  .mk-home .notice-slot:empty{display:none}
-  .mk-home .rebrand{width:100%;transform-origin:50% 0;padding-left:12px}
+  .mk-home .trust{margin-top:16px}
+  .mk-home .notice-slot,.mk .mk-card .rebrand{display:none}
+  .mk-home .demo-line{min-height:0}
+  .mk-home .dial{padding:20px 16px}
+  .mk-home .line-number{font-size:clamp(26px,8.6vw,44px)}
   .mk-home .call-stage{padding:24px 16px}
   .mk-home .transcript{margin-right:8px}
   .mk-home .transcript li{max-width:94%}
-  .mk-home .call-label{font-size:11px}
   .mk-home .request-note{margin:-16px 0 0 12px;padding:16px}
   .mk-home .step-list li{padding:20px 0 20px 36px}
   .mk-home .step-list li::before{top:23px}
+  .mk-home .section-intro{flex-direction:column;align-items:start;gap:16px}
+  .mk-home :is(.sam-how,.trial) .step-list{grid-template-columns:1fr;gap:0;margin-top:32px}
+  .mk-home .sam-how .step-list li{padding:20px 0 20px 36px;border-bottom:1px solid var(--line)}
+  .mk-home .sam-how .step-list li::before{position:absolute;top:22px}
+  .mk-home .trial .step-list::before{display:none}
+  .mk-home .trial .step-list li{padding:0 0 24px 24px}
+  .mk-home .trial .step-list li::before{top:7px}
+  .mk-home .trial .step-list li:not(:last-child)::after{content:"";position:absolute;left:3.5px;top:15px;bottom:-7px;width:1px;background:var(--line)}
+  .mk-home .trial .small{margin-top:0}
+  .mk-home .call-detail{margin-top:32px}
   .mk-home .form-panel,.mk-home .compact{padding:20px 16px}
   .mk-home .pt-two{grid-template-columns:minmax(0,1fr)}
   .mk-home .contact-grid .btn-green{width:100%;min-height:52px}
@@ -426,12 +472,11 @@ html[data-ann=off] .mk-home .announce{display:none}
   .mk-home .bk-body{padding:8px 18px 24px}
   .mk-home .gbp-acts{flex-wrap:wrap}
   .mk-home .about>div+div{padding:0}
-  .mk-home .portrait{aspect-ratio:5/4}
   .mk-home .towns-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .mk-home .town{padding:12px 0}
   .mk-home .closing{align-items:stretch;flex-direction:column;margin-top:88px;padding:32px 16px}
   .mk-home .contact-grid{margin-top:32px}
-  .mk-home .contact-grid.grid-12 aside{align-self:start}
+  .mk-home .contact-grid.grid-12 aside{padding-top:0}
   .mk-home .privacy h1{position:static}
   .mk-home .foot-line{display:grid;grid-template-columns:repeat(3,auto);gap:0 16px;padding:24px 0}
   .mk-home .foot-line :is(.logo,.text-link){grid-column:1/-1}
@@ -441,7 +486,7 @@ html[data-ann=off] .mk-home .announce{display:none}
 @media(prefers-reduced-motion:reduce){
   .mk-home .rv,.mk-home .btn,.mk-home .qs summary svg{transition:none}
   .mk-home .rv.hide{opacity:1;transform:none}
-  .mk-home .transcript li,.mk-home .request-note{animation:none}
+  .mk-home .transcript li,.mk-home .request-note,.mk-home .waveform path,.mk-home .contours path{animation:none}
 }
 
 /* /luke business-card page (docs/design/card-reference.html) -------------- */

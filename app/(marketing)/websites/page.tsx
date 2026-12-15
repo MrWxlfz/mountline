@@ -14,7 +14,7 @@ export default function WebsitesPage() {
       <WebsiteDetails />
       <Pricing />
       <Faq page="websites" />
-      <div className="closing rv">
+      <div className="web-closing rv">
         <a className="btn btn-dark btn-lg hit" href="/contact">{site.websites.ask}<ArrowRightIcon /></a>
       </div>
     </PublicPage>

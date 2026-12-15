@@ -11,7 +11,7 @@ export function About() {
           alt={person.photoAlt}
           fill
           sizes="(max-width: 980px) calc(100vw - 32px), 562px"
-          style={{ objectFit: "cover" }}
+          style={{ objectFit: "cover", objectPosition: "50% 20%" }}
         />
         <div className="tag">
           <span className="av l" aria-hidden="true">{person.initial}</span>

@@ -1,5 +1,5 @@
 import { site } from "@/content/site"
-import { EarlyAccess, TrySam } from "./hero"
+import { ExampleCall, TrySam } from "./hero"
 
 export function Steps({ items }: { items: readonly (readonly [string, string])[] }) {
   return (
@@ -14,19 +14,28 @@ export function Steps({ items }: { items: readonly (readonly [string, string])[]
   )
 }
 
+function AccessLabel() {
+  return <span className="eyebrow access-label">{site.sam.early}</span>
+}
+
 export function HowSamWorks({ full = false }: { full?: boolean }) {
   const { sam } = site
   return (
-    <section className="block-space split grid-12 rv" id="how">
-      <div>
-        <EarlyAccess />
-        <h2>{full ? site.how.eyebrow : sam.how}</h2>
+    <section className="block-space sam-how" id="how">
+      <div className="section-intro rv">
+        <div>
+          <AccessLabel />
+          <h2>{full ? site.how.eyebrow : sam.how}</h2>
+        </div>
         <p className="small">{sam.testing}</p>
       </div>
-      <div>
-        <Steps items={sam.steps} />
-        {full && <aside className="today"><h3>{sam.today[0]}</h3><p>{sam.today[1]}</p></aside>}
-      </div>
+      <div className="rv"><Steps items={sam.steps} /></div>
+      {full && (
+        <div className="call-detail grid-12 rv">
+          <aside className="today"><h3>{sam.today[0]}</h3><p>{sam.today[1]}</p></aside>
+          <ExampleCall />
+        </div>
+      )}
     </section>
   )
 }
@@ -34,14 +43,16 @@ export function HowSamWorks({ full = false }: { full?: boolean }) {
 export function Trial() {
   const { sam } = site
   return (
-    <section className="block-space split grid-12 trial rv">
-      <div>
-        <EarlyAccess />
-        <h2>{sam.trial}</h2>
-        <p className="small">{sam.terms}</p>
+    <section className="block-space trial">
+      <div className="section-intro rv">
+        <div>
+          <AccessLabel />
+          <h2>{sam.trial}</h2>
+        </div>
         <TrySam />
       </div>
-      <Steps items={sam.trialSteps} />
+      <div className="rv"><Steps items={sam.trialSteps} /></div>
+      <p className="small rv">{sam.terms}</p>
     </section>
   )
 }

@@ -2,8 +2,10 @@
 
 import { useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { MountlineMark } from "@/components/brand/wordmark"
+import { Mark } from "@/components/brand/wordmark"
 import { submitOwnerPasscode } from "@/app/o/actions"
+import { appCopy } from "@/content/app"
+import { Liquid } from "@/components/system/liquid"
 import { markOwnerBoot, OwnerBoot } from "@/components/owner/boot"
 
 const DIGITS = 6
@@ -61,7 +63,7 @@ export function OwnerPasscode({ slug, shopName }: { slug: string; shopName: stri
     startTransition(async () => {
       const result = await submitOwnerPasscode(slug, code)
       if (!result.ok) {
-        setError(result.error)
+        setError(result.error === "That code didn't match." ? "That code didn't work. Check the 6 digits and try again." : result.error)
         return
       }
       markOwnerBoot()
@@ -71,24 +73,19 @@ export function OwnerPasscode({ slug, shopName }: { slug: string; shopName: stri
   }
 
   return (
-    <div className="own-pass">
-      <div className="own-aurora" aria-hidden="true">
-        <span className="a" />
-        <span className="b" />
-        <span className="c" />
-      </div>
-      <section className="own-pass-in">
-        <MountlineMark className="own-mark" />
-        <h1>Welcome back</h1>
-        {shopName ? <p className="own-shop">{shopName}</p> : null}
-        <p className="own-lead">Enter the 6-digit code from Mountline.</p>
+    <div className="auth">
+      <Liquid variant="full" />
+      <section className="auth-in">
+        <Mark />
+        <h1 className="t-title-1">{appCopy.passcodeTitle}</h1>
+        {shopName ? <p className="t-callout tone-secondary">{shopName}</p> : null}
+        <p className="t-callout tone-secondary">{appCopy.passcodeLead}</p>
         <form onSubmit={submit}>
-          <div className="own-digits" role="group" aria-label="Passcode">
+          <div className="digits" role="group" aria-label="Passcode">
             {Array.from({ length: DIGITS }, (_, index) => (
               <input
                 key={index}
                 ref={(node) => { boxes.current[index] = node }}
-                className="own-mono"
                 inputMode="numeric"
                 autoComplete={index === 0 ? "one-time-code" : "off"}
                 aria-label={`Digit ${index + 1}`}
@@ -100,8 +97,10 @@ export function OwnerPasscode({ slug, shopName }: { slug: string; shopName: stri
               />
             ))}
           </div>
-          {error ? <p className="own-error">{error}</p> : null}
-          <button type="submit" disabled={pending || code.length !== DIGITS}>{pending ? "Checking…" : "Continue"}</button>
+          {error ? <p className="t-footnote tone-danger" role="alert">{error}</p> : null}
+          <button className="btn" data-variant="primary" data-size="lg" type="submit" disabled={pending || code.length !== DIGITS}>
+            {pending ? appCopy.checking : appCopy.continue}
+          </button>
         </form>
       </section>
       {entered ? <OwnerBoot hold /> : null}

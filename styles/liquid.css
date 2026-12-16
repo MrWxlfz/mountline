@@ -1,0 +1,80 @@
+/*
+ * The aurora. Look is the existing wash: three blurred radial layers, 28/32/40s alternate loops.
+ * Colors come from --aurora-a/b/c on .ml-system (light and dark). This file holds motion only.
+ */
+
+.liquid {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.liquid span {
+  position: absolute;
+  width: 150%;
+  height: 140%;
+  border-radius: var(--radius-full);
+  filter: blur(72px);
+  will-change: transform, opacity;
+  transform: translateZ(0);
+}
+
+.liquid .a {
+  top: -48%;
+  left: -36%;
+  background: var(--aurora-a);
+  animation: ml-drift-a 32s ease-in-out infinite alternate;
+}
+
+.liquid .b {
+  right: -46%;
+  bottom: -58%;
+  background: var(--aurora-b);
+  animation: ml-drift-b 40s ease-in-out infinite alternate;
+}
+
+.liquid .c {
+  top: -10%;
+  left: -10%;
+  width: 120%;
+  height: 120%;
+  background: var(--aurora-c);
+  opacity: 0.9;
+  animation: ml-drift-c 28s ease-in-out infinite alternate;
+}
+
+.liquid[data-variant="hero"],
+.liquid[data-variant="band"] {
+  mask-image: var(--hero-mask);
+}
+
+.liquid[data-variant="full"] {
+  position: absolute;
+}
+
+.liquid.is-paused span {
+  animation-play-state: paused;
+}
+
+@keyframes ml-drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(8%, 6%, 0) scale(1.08); }
+}
+
+@keyframes ml-drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.04); }
+  to { transform: translate3d(-7%, -5%, 0) scale(1); }
+}
+
+@keyframes ml-drift-c {
+  from { opacity: 0.55; transform: translate3d(-4%, 0, 0); }
+  to { opacity: 0.9; transform: translate3d(5%, 3%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquid span {
+    animation: none;
+  }
+}

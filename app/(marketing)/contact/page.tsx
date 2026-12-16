@@ -1,30 +1,34 @@
-import { Aurora } from "@/components/surface/aurora"
+import { Liquid } from "@/components/system/liquid"
+import { Container } from "@/components/system/layout"
+import { ContactForm } from "@/components/marketing/contact-form"
 import { PublicPage, pageMetadata } from "@/components/site/public-page"
-import { HearSam } from "@/components/site/home/hero"
-import { RequestSection } from "@/components/site/sam-form"
+import { demoFixtureEnabled } from "@/lib/demo/fixture-mode"
 import { mailtoHref, site } from "@/content/site"
 
-const { contact } = site
-export const metadata = pageMetadata("/contact", contact.title, contact.lead)
+const copy = site.contactPage
 
-export default function ContactPage() {
+export const metadata = pageMetadata("/contact", site.contact.title, site.contact.lead)
+
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ interest?: string; preview?: string }> }) {
+  const query = await searchParams
+  const preview = demoFixtureEnabled() ? query.preview : undefined
+  const initialStatus = preview === "success" ? "success" : preview === "error" ? "error" : "idle"
   return (
-    <PublicPage>
-      <section className="sf-hero sf-hero-short">
-        <Aurora wash />
-        <div className="sf-wrap sf-narrow">
-          <h1>{contact.title}</h1>
-          <p className="sf-lead">{contact.lead}</p>
-        </div>
-      </section>
-      <RequestSection compact />
-      <section className="sf-section">
-        <div className="sf-wrap sf-narrow">
-          <p className="sf-kicker">{site.footer.area}</p>
-          <p className="sf-lead"><a className="sf-text sf-hit" href={mailtoHref}>{contact.email}</a></p>
-          <p className="sf-copy">{contact.note}</p>
-          <div className="sf-actions"><HearSam /></div>
-        </div>
+    <PublicPage fresh>
+      <section className="contact">
+        <Liquid variant="hero" />
+        <Container size="text">
+          <div className="contact-in">
+            <div className="contact-head">
+              <h1 className="t-title-1">{site.contact.title}</h1>
+              <p className="t-lead">{site.contact.lead}</p>
+            </div>
+            <ContactForm initialInterest={query.interest} initialStatus={initialStatus} initialName={initialStatus === "success" ? "Jordan" : ""} />
+            <p className="t-footnote tone-secondary">
+              {copy.prefer} <a className="text-link" href={mailtoHref}>{site.contact.email}</a>
+            </p>
+          </div>
+        </Container>
       </section>
     </PublicPage>
   )

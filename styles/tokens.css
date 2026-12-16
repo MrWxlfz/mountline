@@ -1,0 +1,292 @@
+/*
+ * Mountline design tokens. DESIGN.md §§2–7.
+ * Colors are scoped to .ml-system so the admin console and team portal keep their own theme.
+ * Breakpoints (DESIGN.md §3): sm 640, md 768, lg 1024, xl 1280.
+ * Written as min-width queries. Mirrored in lib/system/breakpoints.ts.
+ */
+
+:root {
+  --font-sans: var(--ml-sans), "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-full: 999px;
+
+  --dur-press: 120ms;
+  --dur-fast: 160ms;
+  --dur-base: 220ms;
+  --dur-slow: 320ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --container-page: 1200px;
+  --container-text: 680px;
+  --container-app: 720px;
+  --gutter: 20px;
+  --sidebar: 240px;
+  --calls-list: 380px;
+  --inspector: 360px;
+
+  --control-sm: 32px;
+  --control-md: 40px;
+  --control-lg: 48px;
+  --control-touch: 44px;
+  --row-min: 56px;
+  --row-two: 72px;
+  --nav-h: 56px;
+  --tabbar-h: 49px;
+  --wordmark: 18px;
+  --icon-sm: 16px;
+  --icon-md: 20px;
+  --icon-lg: 24px;
+  --dot: 8px;
+  --switch-w: 51px;
+  --switch-h: 31px;
+
+  --t-display-size: 44px;
+  --t-display-line: 46px;
+  --t-display-track: -0.045em;
+  --t-display-weight: 600;
+
+  --t-title-1-size: 34px;
+  --t-title-1-line: 40px;
+  --t-title-1-track: -0.035em;
+  --t-title-1-weight: 600;
+
+  --t-title-2-size: 28px;
+  --t-title-2-line: 34px;
+  --t-title-2-track: -0.03em;
+  --t-title-2-weight: 600;
+
+  --t-title-3-size: 20px;
+  --t-title-3-line: 26px;
+  --t-title-3-track: -0.02em;
+  --t-title-3-weight: 600;
+
+  --t-headline-size: 17px;
+  --t-headline-line: 24px;
+  --t-headline-track: -0.011em;
+  --t-headline-weight: 500;
+
+  --t-lead-size: 18px;
+  --t-lead-line: 28px;
+  --t-lead-track: -0.014em;
+  --t-lead-weight: 400;
+
+  --t-body-size: 17px;
+  --t-body-line: 26px;
+  --t-body-track: -0.011em;
+  --t-body-weight: 400;
+
+  --t-callout-size: 15px;
+  --t-callout-line: 22px;
+  --t-callout-track: -0.006em;
+  --t-callout-weight: 400;
+
+  --t-label-size: 15px;
+  --t-label-line: 20px;
+  --t-label-track: -0.006em;
+  --t-label-weight: 500;
+
+  --t-footnote-size: 13px;
+  --t-footnote-line: 18px;
+  --t-footnote-track: 0;
+  --t-footnote-weight: 400;
+
+  --t-tab-size: 11px;
+  --t-tab-line: 13px;
+  --t-tab-track: 0.005em;
+  --t-tab-weight: 500;
+
+  --t-mono-size: 13px;
+  --t-mono-line: 18px;
+  --t-mono-track: 0;
+  --t-mono-weight: 400;
+
+  --t-mono-sm-size: 12px;
+  --t-mono-sm-line: 16px;
+  --t-mono-sm-track: 0.02em;
+  --t-mono-sm-weight: 400;
+
+  --t-button-lg-size: 16px;
+
+  --section-gap: var(--space-12);
+  --section-title-gap: var(--space-6);
+  --hero-mask: linear-gradient(#000 0%, transparent 82%);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 32px;
+    --nav-h: 64px;
+    --t-display-size: 72px;
+    --t-display-line: 72px;
+    --t-title-1-size: 48px;
+    --t-title-1-line: 52px;
+    --t-title-2-size: 32px;
+    --t-title-2-line: 38px;
+    --t-title-3-size: 22px;
+    --t-title-3-line: 28px;
+    --t-headline-size: 16px;
+    --t-headline-line: 24px;
+    --t-lead-size: 20px;
+    --t-lead-line: 30px;
+    --t-body-size: 16px;
+    --t-body-line: 26px;
+    --t-callout-size: 14px;
+    --t-callout-line: 20px;
+    --t-label-size: 14px;
+    --t-label-line: 20px;
+    --section-gap: var(--space-16);
+    --section-title-gap: var(--space-8);
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --gutter: 40px;
+  }
+}
+
+.ml-system {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-subtle: #fafafa;
+  --surface: #ffffff;
+  --surface-grouped: #f4f4f5;
+  --surface-raised: #ffffff;
+  --fg: #0a0a0a;
+  --fg-2: #4d4d4d;
+  --fg-3: #6b6b6b;
+  --border: #e5e5e5;
+  --border-strong: #d4d4d4;
+  --border-control: #8a8a8a;
+  --fill-press: rgba(0, 0, 0, 0.05);
+  --fill-selected: rgba(0, 0, 0, 0.06);
+  --action: #0a0a0a;
+  --action-fg: #ffffff;
+  --focus: #0a0a0a;
+  --live: #1a9a4e;
+  --danger: #c42323;
+  --danger-fill: rgba(196, 35, 35, 0.08);
+  --selection: rgba(108, 58, 176, 0.18);
+  --brand-violet: #6c3ab0;
+  --brand-burgundy: #b03048;
+  --brand-plum: #240e40;
+  --brand-ink: #120814;
+  --brand-lavender: #ceb8ec;
+  --brand-blush: #f6c4ce;
+  --shadow-popover: 0 8px 24px -8px rgba(0, 0, 0, 0.18), 0 0 0 1px var(--border);
+  --shadow-sheet: 0 -12px 40px -12px rgba(0, 0, 0, 0.25);
+  --aurora-a: radial-gradient(circle, rgba(206, 184, 236, 0.95) 0%, rgba(226, 210, 246, 0.55) 42%, rgba(255, 255, 255, 0) 72%);
+  --aurora-b: radial-gradient(circle, rgba(246, 196, 206, 0.95) 0%, rgba(252, 220, 226, 0.5) 46%, rgba(255, 255, 255, 0) 74%);
+  --aurora-c: radial-gradient(circle, rgba(255, 255, 255, 0.35) 0%, transparent 68%);
+  --auth-field-bg: rgba(255, 255, 255, 0.72);
+  --auth-field-border: rgba(0, 0, 0, 0.14);
+  --sticky: color-mix(in srgb, var(--bg) 80%, transparent);
+  background: var(--bg);
+  color: var(--fg);
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  font-size: var(--t-body-size);
+  line-height: var(--t-body-line);
+  letter-spacing: var(--t-body-track);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-color-scheme: dark) {
+  .ml-system:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #000000;
+    --bg-subtle: #0a0a0a;
+    --surface: #0a0a0a;
+    --surface-grouped: #161616;
+    --surface-raised: #1c1c1c;
+    --fg: #ededed;
+    --fg-2: #b4b4b4;
+    --fg-3: #8f8f8f;
+    --border: #262626;
+    --border-strong: #333333;
+    --border-control: #6e6e6e;
+    --fill-press: rgba(255, 255, 255, 0.07);
+    --fill-selected: rgba(255, 255, 255, 0.09);
+    --action: #ededed;
+    --action-fg: #0a0a0a;
+    --focus: #ededed;
+    --live: #27c265;
+    --danger: #ff6b6b;
+    --danger-fill: rgba(255, 107, 107, 0.12);
+    --selection: rgba(169, 139, 224, 0.3);
+    --shadow-popover: 0 8px 24px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--border);
+    --shadow-sheet: 0 -12px 40px -12px rgba(0, 0, 0, 0.7);
+    --aurora-a: radial-gradient(circle, rgba(108, 58, 176, 0.62) 0%, rgba(72, 32, 128, 0.28) 38%, rgba(36, 14, 64, 0.08) 58%, transparent 72%);
+    --aurora-b: radial-gradient(circle, rgba(176, 48, 72, 0.5) 0%, rgba(120, 28, 48, 0.22) 42%, rgba(40, 8, 16, 0.06) 62%, transparent 74%);
+    --aurora-c: radial-gradient(circle, rgba(12, 4, 20, 0.2) 0%, transparent 64%);
+    --auth-field-bg: rgba(255, 255, 255, 0.06);
+    --auth-field-border: rgba(255, 255, 255, 0.14);
+  }
+}
+
+.ml-system[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #000000;
+  --bg-subtle: #0a0a0a;
+  --surface: #0a0a0a;
+  --surface-grouped: #161616;
+  --surface-raised: #1c1c1c;
+  --fg: #ededed;
+  --fg-2: #b4b4b4;
+  --fg-3: #8f8f8f;
+  --border: #262626;
+  --border-strong: #333333;
+  --border-control: #6e6e6e;
+  --fill-press: rgba(255, 255, 255, 0.07);
+  --fill-selected: rgba(255, 255, 255, 0.09);
+  --action: #ededed;
+  --action-fg: #0a0a0a;
+  --focus: #ededed;
+  --live: #27c265;
+  --danger: #ff6b6b;
+  --danger-fill: rgba(255, 107, 107, 0.12);
+  --selection: rgba(169, 139, 224, 0.3);
+  --shadow-popover: 0 8px 24px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px var(--border);
+  --shadow-sheet: 0 -12px 40px -12px rgba(0, 0, 0, 0.7);
+  --aurora-a: radial-gradient(circle, rgba(108, 58, 176, 0.62) 0%, rgba(72, 32, 128, 0.28) 38%, rgba(36, 14, 64, 0.08) 58%, transparent 72%);
+  --aurora-b: radial-gradient(circle, rgba(176, 48, 72, 0.5) 0%, rgba(120, 28, 48, 0.22) 42%, rgba(40, 8, 16, 0.06) 62%, transparent 74%);
+  --aurora-c: radial-gradient(circle, rgba(12, 4, 20, 0.2) 0%, transparent 64%);
+  --auth-field-bg: rgba(255, 255, 255, 0.06);
+  --auth-field-border: rgba(255, 255, 255, 0.14);
+}
+
+.ml-system[data-density="compact"] {
+  --t-body-size: 14px;
+  --t-body-line: 20px;
+  --t-callout-size: 14px;
+  --t-callout-line: 20px;
+  --t-label-size: 14px;
+  --t-label-line: 20px;
+  --t-headline-size: 14px;
+  --t-headline-line: 20px;
+  --t-title-3-size: 18px;
+  --t-title-3-line: 24px;
+}

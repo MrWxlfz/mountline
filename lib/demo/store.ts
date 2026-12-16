@@ -592,6 +592,7 @@ export async function getProfileBySlug(slug: string): Promise<StoreResult<DemoPr
 export async function listProfileCalls(profileId: string): Promise<StoreResult<StoredCall[]>> {
   if (!UUID.test(profileId)) return { ok: true, data: [] }
   if (demoFixtureEnabled()) {
+    if (process.env.DEMO_FIXTURE_FAIL === "calls") return { ok: false, reason: "error", error: "Couldn't load calls." }
     const now = Date.now()
     for (const call of memory().calls) {
       if (call.profileId !== profileId || call.status !== "in_progress" || !call.startedAt) continue

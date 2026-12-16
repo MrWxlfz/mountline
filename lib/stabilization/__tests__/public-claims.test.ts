@@ -16,12 +16,12 @@ test("the homepage describes the whole offer, labels its example, and claims not
   ])
   // Copy is Luke's to change (content/site.ts); this checks structure and claims, not wording.
   assert.match(content, /tel:\s*"tel:\+18174820677"/)
-  let previous = -1
-  for (const section of ["Hero", "Problem", "Offers", "Keller", "Founder", "FinalCta"]) {
-    const position = page.indexOf(`<${section}`)
-    assert.ok(position > previous, section)
-    previous = position
-  }
+  assert.match(content, /Talk to Luke/)
+  assert.match(page, /home\.primaryHref/)
+  assert.match(page, /id="services"/)
+  assert.match(page, /id="how"/)
+  assert.match(page, /id="about"/)
+  assert.doesNotMatch(page, /<Problem|<Offers|<Keller|<FinalCta/)
   const receptionist = await read("app/(marketing)/(public-receptionist)/receptionist/page.tsx")
   for (const section of ["Hero", "HowSamWorks", "Trial", "RequestSection", "Faq"]) {
     assert.ok(receptionist.includes(`<${section}`), section)
@@ -39,7 +39,7 @@ test("the homepage describes the whole offer, labels its example, and claims not
   // No stats, ratings, reviews, or client logos.
   assert.doesNotMatch(content, /\d\s?%|★|\brated\b|\breviews?\b|testimonial|trusted by|clients served/i)
   // Prices are plain dollar figures or placeholders (the production build refuses to ship placeholders).
-  for (const [, price] of content.matchAll(/^        price: "([^"]+)",$/gm)) assert.match(price, /^(\$[\d,]+|\[[A-Z]+ \$___\])$/)
+  for (const [, price] of content.matchAll(/^        price: "([^"]+)",$/gm)) assert.match(price, /^(\$[\d,]+|\[[A-Z]+ \$___\]|Pricing on request)$/)
   assert.match(hero, /<h1>/)
   assert.doesNotMatch(hero, /"use client"|className="hero-copy rv"/)
   assert.doesNotMatch(css, /\.hero-copy[^{}]*\{[^}]*opacity:0/)

@@ -1,4 +1,9 @@
-/** Local screenshots and `next dev` only. Never on Vercel, and never when NODE_ENV is production. */
+/**
+ * Local screenshots, including `next start`.
+ * Impossible on Vercel: any Vercel deploy sets VERCEL, and production also sets VERCEL_ENV.
+ */
 export function demoFixtureEnabled() {
-  return process.env.DEMO_PORTAL_FIXTURE === "1" && process.env.NODE_ENV !== "production" && !process.env.VERCEL
+  if (process.env.VERCEL_ENV === "production") return false
+  if (process.env.VERCEL) return false
+  return process.env.DEMO_PORTAL_FIXTURE === "1"
 }

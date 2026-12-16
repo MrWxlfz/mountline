@@ -60,13 +60,42 @@ test("the internal message has attribution, followed by only the approved acknow
 
 Thanks for asking to try Sam, the AI receptionist from Mountline. Your request came through, and we're on it. Luke will reach out soon to set up a quick walkthrough call.
 
-Want to hear Sam in the meantime? Call (817) 482-0677. It's a demo line for a pretend heating and air company, and calls are recorded.
+Want to hear Sam in the meantime? Call (817) 482-0677. It's a demo line for a fictional HVAC business, and calls are recorded.
 
 If this wasn't you, or you'd rather not hear from us, just reply and let us know.
 
 Ellis, Mountline's AI assistant, working with Luke Nordin
 Mountline · mountline.dev · hello@mountline.dev`,
   })
+})
+
+test("a website inquiry skips the trade list and sends the general note", async () => {
+  const { options, sent } = fixture()
+  const data = new FormData()
+  data.set("name", "Anne-Marie Example")
+  data.set("email", "owner@example.test")
+  data.set("business", "Test business")
+  data.set("phone", "")
+  data.set("message", "The hours on the site are wrong.")
+  data.append("interests", "website")
+  data.append("interests", "google")
+  assert.equal(await handleSamRequest(data, options), "success")
+  assert.equal(sent[0].subject, "Note from Test business")
+  assert.match(sent[0].text, /Interests: website, google/)
+  assert.match(sent[0].text, /hours on the site are wrong/)
+  assert.equal(sent[1].subject, "Got your note")
+  assert.doesNotMatch(sent[1].text, /within a day|in a minute|482-0677/)
+})
+
+test("something else, with no note, is refused", async () => {
+  const { options, sent } = fixture()
+  const data = new FormData()
+  data.set("name", "Anne Example")
+  data.set("email", "owner@example.test")
+  data.set("business", "Test business")
+  data.append("interests", "other")
+  assert.equal(await handleSamRequest(data, options), "error")
+  assert.equal(sent.length, 0)
 })
 
 test("the greeting uses only a short sanitized first word", () => {

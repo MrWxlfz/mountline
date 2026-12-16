@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef } from "react"
-import { MountlineMark } from "@/components/brand/wordmark"
+import { Mark } from "@/components/brand/wordmark"
 
 const BOOT_KEY = "ml-owner-boot"
 
@@ -28,14 +28,14 @@ export function OwnerBoot({ hold = false }: { hold?: boolean }) {
     } catch {
       fromSignIn = false
     }
-    if (fromSignIn) node.classList.add("own-boot-out")
+    if (fromSignIn) node.classList.add("boot-out")
     const done = window.setTimeout(() => node.remove(), fromSignIn ? 200 : 520)
     return () => window.clearTimeout(done)
   }, [hold])
 
   return (
-    <div ref={ref} className={hold ? "own-boot own-boot-hold" : "own-boot"} aria-hidden="true">
-      <MountlineMark className="own-boot-mark" />
+    <div ref={ref} className={hold ? "boot boot-hold" : "boot"} aria-hidden="true">
+      <Mark className="boot-mark" />
     </div>
   )
 }

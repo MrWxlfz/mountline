@@ -5,12 +5,13 @@ import { getProfileBySlug } from "@/lib/demo/store"
 import { surfaceMono, surfaceSans } from "@/lib/surface/fonts"
 import "@/components/surface/surface.css"
 import "../owner.css"
+import "@/styles/tokens.css"
+import "@/styles/base.css"
+import "@/styles/liquid.css"
+import "@/components/system/system.css"
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
-  ],
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#ffffff" }, { media: "(prefers-color-scheme: dark)", color: "#000000" }],
   viewportFit: "cover",
   width: "device-width",
   initialScale: 1,
@@ -49,7 +50,7 @@ function ownerLaunchImages(slug: string) {
 
 export default function OwnerLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`own-root ml-surface ${surfaceSans.className} ${surfaceSans.variable} ${surfaceMono.variable}`}>
+    <div className={`own-root ml-system ${surfaceSans.className} ${surfaceSans.variable} ${surfaceMono.variable}`}>
       <script
         dangerouslySetInnerHTML={{
           __html: "window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__mlInstall=e;window.dispatchEvent(new Event('ml-install'))})",

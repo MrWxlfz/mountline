@@ -8,11 +8,13 @@ import { FirstTouch } from "./first-touch"
 
 export function pageMetadata(path: string, headline: string, description: string): Metadata {
   const title = `${headline} | ${site.name}`
-  const images = ["/opengraph-image"]
+  const homeImage = path === "/" ? { images: ["/opengraph-image"] } : {}
   return {
-    title: { absolute: title }, description, alternates: { canonical: path },
-    openGraph: { title, description, url: path, siteName: site.name, type: "website", images },
-    twitter: { title, description, card: "summary_large_image", images },
+    title: { absolute: title },
+    description,
+    alternates: { canonical: path },
+    openGraph: { title, description, url: path, siteName: site.name, type: "website", ...homeImage },
+    twitter: { title, description, card: "summary_large_image", ...homeImage },
   }
 }
 
@@ -22,8 +24,8 @@ export function PublicPage({ children, home = false, example = false }: {
   example?: boolean
 }) {
   return (
-    <div className="mk-home">
-      <a href="#main-content" className="mk-skip">{site.skip}</a>
+    <div className="ml-surface ml-site sf">
+      <a href="#main-content" className="sf-skip">{site.skip}</a>
       <Nav home={home} />
       <main id="main-content" tabIndex={-1}>{children}</main>
       <Footer example={example} />

@@ -38,10 +38,13 @@ test("light and dark themes define the semantic surface and feedback tokens", ()
   assert.match(globals, /prefers-reduced-motion:\s*reduce/)
 })
 
-test("the public site and Mountline ID are light only, with no appearance controls", () => {
-  assert.match(marketingLayout, /colorScheme: "light"/)
+test("the public site follows the device theme and has no appearance controls", () => {
+  assert.match(marketingLayout, /prefers-color-scheme: light/)
+  assert.match(marketingLayout, /prefers-color-scheme: dark/)
+  assert.match(marketingLayout, /#000000/)
+  assert.doesNotMatch(marketingLayout, /colorScheme: "light"/)
   assert.doesNotMatch(homepage, /AppearanceSelector/)
-  assert.match(mountlineId, /className="mk-id"/)
+  assert.match(mountlineId, /className="mk-id/)
   assert.doesNotMatch(mountlineId, /AppearanceSelector/)
   assert.match(mountlineId, /withSignUp=\{false\}/)
 })

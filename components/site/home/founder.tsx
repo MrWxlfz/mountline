@@ -4,29 +4,29 @@ import { mailtoHref, site } from "@/content/site"
 export function Founder() {
   const { about, person, contact } = site
   return (
-    <section className="band paper founder" id="about">
-      <div className="wrap founder-grid">
-        <div className="founder-copy">
-          <header className="founder-head rv">
+    <section className="sf-section" id="about">
+      <div className="sf-wrap sf-founder">
+        <div>
+          <header className="rv">
             <h2>{about.title}</h2>
+            <p className="sf-note">{about.sign}</p>
           </header>
-          <div className="prose rv">
+          <div className="sf-prose rv">
             {about.body.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </div>
-          <p className="founder-mail rv"><a className="text-link hit" href={mailtoHref}>{contact.email}</a></p>
+          <p className="sf-note rv"><a className="sf-text sf-hit" href={mailtoHref}>{contact.email}</a></p>
         </div>
-        <aside className="founder-sign rv">
+        <aside className="rv">
           <Image
-            className="founder-photo"
+            className="sf-portrait"
             src={person.photo}
             alt={person.photoAlt}
             width={512}
             height={512}
-            priority
           />
-          <p className="signature">
+          <p className="sf-sign">
             <strong>{person.name}</strong>
-            <small>{about.sign}</small>
+            <small>{person.town}</small>
           </p>
         </aside>
       </div>

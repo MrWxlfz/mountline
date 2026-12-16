@@ -70,7 +70,6 @@ test("the private notification address stays out of shared content and public co
     "components/site/sam-form.tsx",
     "components/site/nav.tsx",
     "components/site/footer.tsx",
-    "components/site/rebrand-notice.tsx",
     "components/site/home/what-i-do.tsx",
     "components/receptionist-portal/portal.tsx",
     "components/receptionist-portal/tune.tsx",
@@ -80,17 +79,16 @@ test("the private notification address stays out of shared content and public co
   for (const file of files) assert.doesNotMatch(await read(file), /icloud/i, file)
 })
 
-test("the old triangle logo lives only in the rebrand notice", async () => {
-  const [oldMark, notice, wordmark] = await Promise.all([
-    read("components/brand/old-mark.tsx"),
-    read("components/brand/../site/rebrand-notice.tsx"),
+test("the retired triangle logo is not on the public site", async () => {
+  const [wordmark, luke, hero] = await Promise.all([
     read("components/brand/wordmark.tsx"),
+    read("app/(marketing)/luke/page.tsx"),
+    read("components/site/home/hero.tsx"),
   ])
-  // The triangle is drawn on a 180×180 grid; the ridge mark on 22×18. Only old-mark.tsx may hold the former.
-  assert.match(oldMark, /viewBox="0 0 180 180"/)
-  assert.match(notice, /<OldMark \/>/)
   assert.doesNotMatch(wordmark, /0 0 180 180/)
   assert.match(wordmark, /M1\.5 16 6\.8 7\.6 9\.6 11\.2 14 2\.6 20\.5 16/)
+  assert.doesNotMatch(luke, /RebrandNotice|Notice something new/)
+  assert.doesNotMatch(hero, /RebrandNotice|Notice something new/)
 })
 
 test("the receptionist demo portal is team-only, keeps Retell on the server, and limits outbound calls", async () => {

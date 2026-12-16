@@ -5,16 +5,16 @@ import { mailtoHref, site } from "@/content/site"
 export function Footer({ example }: { example: boolean }) {
   const { footer } = site
   return (
-    <footer className="site-foot">
-      <div className="wrap">
-        <div className="foot-line">
-          <Link className="logo hit" href="/" aria-label={site.home}><Wordmark /></Link>
-          <a className="hit" href="/contact">{footer.contactTitle}</a>
-          <a className="hit" href="/privacy">{footer.privacy}</a>
-          <a className="hit" href={footer.loginHref}>{footer.login}</a>
-          <a className="text-link hit" href={mailtoHref}>{site.contact.email}</a>
+    <footer className="sf-foot">
+      <div className="sf-wrap">
+        <div className="sf-foot-line">
+          <Link className="logo sf-hit" href="/" aria-label={site.home}><Wordmark /></Link>
+          <a className="sf-hit" href="/contact">{footer.contactTitle}</a>
+          <a className="sf-hit" href="/privacy">{footer.privacy}</a>
+          <a className="sf-hit" href={footer.loginHref}>{footer.login}</a>
+          <a className="sf-text sf-hit" href={mailtoHref}>{site.contact.email}</a>
         </div>
-        <div className="legal">
+        <div className="sf-legal">
           <span>© {new Date().getFullYear()} {site.name}</span>
           {example && <span>{site.example.disclaimer}</span>}
           <span>{footer.area}</span>

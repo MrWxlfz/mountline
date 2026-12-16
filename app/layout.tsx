@@ -1,18 +1,16 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono, Newsreader } from 'next/font/google'
+import { Geist_Mono, Newsreader } from 'next/font/google'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { site } from '@/content/site'
+import { surfaceSans } from '@/lib/surface/fonts'
 import './globals.css'
 
-const geist = Geist({
-  subsets: ["latin"],
-  variable: "--font-geist-sans",
-  display: "swap",
-})
-// Small labels only, none of them in the first screen, so it loads when first used.
+// One Geist for the whole app. Public pages, the owner app, and older
+// `--font-geist-sans` rules all read this face (see globals.css).
+// Small labels only, none of them in the first screen, so mono loads when first used.
 const geistMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-geist-mono",
@@ -76,7 +74,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geist.variable} ${geistMono.variable} ${newsreader.variable} bg-background`}
+      className={`${surfaceSans.variable} ${geistMono.variable} ${newsreader.variable} bg-background`}
     >
       <body className="font-sans antialiased bg-background text-foreground">
         <ThemeProvider

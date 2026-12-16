@@ -1,11 +1,15 @@
 import type { Viewport } from "next"
 import { figtree, fraunces } from "@/app/fonts/fonts"
+import "@/components/surface/surface.css"
 import "./marketing.css"
-import "./system.css"
+import "@/components/surface/site.css"
 
 export const viewport: Viewport = {
-  themeColor: "#F3F4F1",
-  colorScheme: "light",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+  ],
+  viewportFit: "cover",
 }
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {

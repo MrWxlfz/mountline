@@ -12,7 +12,12 @@
   }
 }
 
-/* Mountline design tokens. Public marketing pages carry their own fixed palette in homepage.css. */
+/* The shared surface face. Public pages and the owner app use --ml-sans; older rules still say --font-geist-sans. */
+html {
+  --font-geist-sans: var(--ml-sans);
+}
+
+/* Mountline design tokens. The public site uses the surface palette in components/surface/. */
 
 /* ============================================
    MOUNTLINE — LIGHT (warm paper)

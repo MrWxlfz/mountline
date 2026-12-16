@@ -10,12 +10,13 @@ import type {
   SignInSecondFactor,
 } from "@clerk/nextjs/types"
 import Link from "next/link"
+import { Aurora } from "@/components/surface/aurora"
 import { Wordmark } from "@/components/brand/wordmark"
 
 /*
-  Mountline ID sign-in. Styles live in app/(marketing)/marketing.css under .mk-id.
-  The flow itself is unchanged: email first, then the account's password or a one-time code,
-  an optional second step, and Clerk's own <SignIn> as the fallback.
+  Mountline ID sign-in. The flow is unchanged: email first, then the account's password or a
+  one-time code, an optional second step, and Clerk's own <SignIn> as the fallback.
+  The look is the shared surface (components/surface/site.css).
 */
 
 type MountlineIdFormProps = {
@@ -44,7 +45,8 @@ const signInSub = "For the Mountline team."
 
 export function MountlineIdForm({ redirectUrl, useCustomFlow }: MountlineIdFormProps) {
   return (
-    <div className="mk-id">
+    <div className="mk-id ml-surface ml-id">
+      <Aurora />
       <div className="page">
         <header className="top">
           <Link href="/" aria-label="Mountline home" className="logo hit">
@@ -500,16 +502,16 @@ function StableClerkSignIn({ redirectUrl }: { redirectUrl: string }) {
           signUpUrl={undefined}
           appearance={{
             variables: {
-              borderRadius: "12px",
-              colorBackground: "#FFFFFF",
-              colorDanger: "#9E2B24",
-              colorPrimary: "#0E3D26",
-              colorForeground: "#142019",
-              colorMutedForeground: "#3C4A42",
-              colorInput: "#FFFFFF",
-              colorInputForeground: "#142019",
-              colorNeutral: "#142019",
-              fontFamily: "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif",
+              borderRadius: "16px",
+              colorBackground: "transparent",
+              colorDanger: "#ff6b6b",
+              colorPrimary: "#fafafa",
+              colorForeground: "#fafafa",
+              colorMutedForeground: "#8a8a8a",
+              colorInput: "rgba(255,255,255,0.06)",
+              colorInputForeground: "#fafafa",
+              colorNeutral: "#fafafa",
+              fontFamily: "var(--ml-sans), ui-sans-serif, system-ui, sans-serif",
               fontSize: "16px",
             },
             elements: {

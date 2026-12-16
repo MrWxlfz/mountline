@@ -1,3 +1,4 @@
+import { Aurora } from "@/components/surface/aurora"
 import { PublicPage, pageMetadata } from "@/components/site/public-page"
 import { HearSam } from "@/components/site/home/hero"
 import { RequestSection } from "@/components/site/sam-form"
@@ -9,17 +10,20 @@ export const metadata = pageMetadata("/contact", contact.title, contact.lead)
 export default function ContactPage() {
   return (
     <PublicPage>
-      <div className="contact-page">
-        <h1>{contact.title}</h1>
-        <p className="lead">{contact.lead}</p>
-        <RequestSection compact />
-      </div>
-      <section className="band forest contact-aside">
-        <div className="wrap">
-          <p className="eyebrow">{site.footer.area}</p>
-          <p className="aside-mail"><a className="hit" href={mailtoHref}>{contact.email}</a></p>
-          <p>{contact.note}</p>
-          <HearSam />
+      <section className="sf-hero sf-hero-short">
+        <Aurora wash />
+        <div className="sf-wrap sf-narrow">
+          <h1>{contact.title}</h1>
+          <p className="sf-lead">{contact.lead}</p>
+        </div>
+      </section>
+      <RequestSection compact />
+      <section className="sf-section">
+        <div className="sf-wrap sf-narrow">
+          <p className="sf-kicker">{site.footer.area}</p>
+          <p className="sf-lead"><a className="sf-text sf-hit" href={mailtoHref}>{contact.email}</a></p>
+          <p className="sf-copy">{contact.note}</p>
+          <div className="sf-actions"><HearSam /></div>
         </div>
       </section>
     </PublicPage>

@@ -1,5 +1,4 @@
 import { site } from "@/content/site"
-import { ArrowRightIcon } from "../icons"
 import { Steps } from "./how-it-works"
 
 const { mockup, websites, what, how } = site
@@ -7,8 +6,8 @@ const { mockup, websites, what, how } = site
 function OakAndEmber() {
   const { site: bakery, google } = mockup
   return (
-    <figure className="bakery-stage">
-      <figcaption className="eyebrow">{mockup.stageLabel}</figcaption>
+    <figure className="sf-stage">
+      <figcaption>{mockup.stageLabel}</figcaption>
       <div className="win w-site" aria-hidden="true">
         <div className="win-bar"><i /><i /><i /><span className="url">{bakery.url}</span></div>
         <div className="bk">
@@ -40,15 +39,19 @@ function OakAndEmber() {
 
 export function Websites({ full = false }: { full?: boolean }) {
   return (
-    <div className={full ? "web-intro grid-12" : "web-intro grid-12 block-space rv"}>
-      <div>
-        {full ? <h1>{websites.title}</h1> : <><span className="eyebrow">{websites.eyebrow}</span><h2>{websites.shortTitle}</h2></>}
-        <p className="lead">{full ? websites.lead : websites.intro}</p>
-        <a className="btn btn-dark btn-lg hit" href={full ? "/contact" : "/websites"}>
-          {full ? websites.ask : websites.see}<ArrowRightIcon />
-        </a>
+    <div className={full ? "sf-hero sf-hero-short" : "sf-section"}>
+      <div className="sf-wrap sf-split">
+        <div>
+          {full ? <h1>{websites.title}</h1> : <h2>{websites.shortTitle}</h2>}
+          <p className="sf-lead">{full ? websites.lead : websites.intro}</p>
+          <div className="sf-actions">
+            <a className="sf-btn sf-hit" href={full ? "/contact" : "/websites"}>
+              {full ? websites.ask : websites.see}
+            </a>
+          </div>
+        </div>
+        <OakAndEmber />
       </div>
-      <OakAndEmber />
     </div>
   )
 }
@@ -56,43 +59,46 @@ export function Websites({ full = false }: { full?: boolean }) {
 export function WebsiteDetails() {
   return (
     <>
-      <section className="block-space split grid-12 rv">
-        <div>
-          <h2>{what.eyebrow}</h2>
-          <p className="lead">{what.lead}</p>
-          <ul className="feats">
-            {what.feats.map(feat => <li key={feat.label}>
-              {"soon" in feat ? <a className="text-link hit" href="/receptionist">{feat.label} · {feat.soon}</a> : feat.label}
-            </li>)}
-          </ul>
-        </div>
-        <div className="examples">
-          <h2>{websites.examples}</h2>
-          <div className="example-list">
-            {what.panes.map((pane) => (
-              <article className="example-card" key={pane.key}>
-                <p className="eyebrow">{mockup.stageLabel}</p>
-                <h3>{pane.title}</h3>
-                <p>{pane.sub}</p>
-                {"ask" in pane && pane.ask ? <blockquote>{pane.ask}</blockquote> : null}
-                <ul>{pane.steps.map(step => <li key={step}>{step}</li>)}</ul>
-                <p className="result">{pane.result}</p>
-                {"footNote" in pane && pane.footNote ? <p className="fine">{pane.footNote}</p> : null}
-              </article>
-            ))}
+      <section className="sf-section">
+        <div className="sf-wrap sf-split rv">
+          <div>
+            <h2>{what.eyebrow}</h2>
+            <p className="sf-lead">{what.lead}</p>
+            <ul className="sf-plain">
+              {what.feats.map(feat => (
+                <li key={feat.label}>
+                  {"soon" in feat ? <a className="sf-text sf-hit" href="/receptionist">{feat.label}</a> : <strong>{feat.label}</strong>}
+                  {"soon" in feat ? <span>{feat.soon}</span> : null}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2>{websites.examples}</h2>
+            <div className="sf-examples">
+              {what.panes.map((pane) => (
+                <article key={pane.key}>
+                  <p className="sf-kicker">{mockup.stageLabel}</p>
+                  <h3>{pane.title}</h3>
+                  <p>{pane.sub}</p>
+                  {"ask" in pane && pane.ask ? <blockquote>{pane.ask}</blockquote> : null}
+                  <ul>{pane.steps.map(step => <li key={step}>{step}</li>)}</ul>
+                  <p className="sf-copy">{pane.result}</p>
+                  {"footNote" in pane && pane.footNote ? <p className="sf-fine">{pane.footNote}</p> : null}
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       </section>
-      <section className="block-space split grid-12 rv">
-        <div>
-          <h2>{how.eyebrow}</h2>
-          <div className="message">
-            <span className="eyebrow">{mockup.stageLabel}</span>
-            <h3>{websites.message}</h3>
-            <blockquote>{what.panes[0].ask}</blockquote>
-          </div>
+      <section className="sf-section">
+        <div className="sf-wrap rv">
+          <h2>{how.title}</h2>
+          <p className="sf-kicker sf-follow">{mockup.stageLabel}</p>
+          <blockquote className="sf-lead">{what.panes[0].ask}</blockquote>
+          <p className="sf-note">{websites.message}</p>
+          <Steps items={how.steps.map(step => [step.title + ".", step.body])} />
         </div>
-        <Steps items={how.steps.map(step => [step.title + ".", step.body])} />
       </section>
     </>
   )

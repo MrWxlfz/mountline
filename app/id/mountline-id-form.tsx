@@ -96,7 +96,7 @@ function CustomMountlineSignIn({ redirectUrl }: { redirectUrl: string }) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState("")
   const [handoffReason, setHandoffReason] = useState("")
-  // Presentation only: green code boxes, then the "You're in" card while Clerk redirects.
+  // Presentation only: the "You're in" line while Clerk redirects.
   const [codeOk, setCodeOk] = useState(false)
   const [done, setDone] = useState(false)
   const resetPresentation = () => {
@@ -504,13 +504,19 @@ function StableClerkSignIn({ redirectUrl }: { redirectUrl: string }) {
             variables: {
               borderRadius: "16px",
               colorBackground: "transparent",
-              colorDanger: "#ff6b6b",
-              colorPrimary: "#fafafa",
-              colorForeground: "#fafafa",
-              colorMutedForeground: "#8a8a8a",
-              colorInput: "rgba(255,255,255,0.06)",
-              colorInputForeground: "#fafafa",
-              colorNeutral: "#fafafa",
+              colorDanger: "var(--id-danger)",
+              colorSuccess: "var(--text)",
+              colorWarning: "var(--id-danger)",
+              colorPrimary: "var(--btn)",
+              colorPrimaryForeground: "var(--btn-text)",
+              colorForeground: "var(--text)",
+              colorMutedForeground: "var(--muted)",
+              colorInput: "var(--id-field)",
+              colorInputForeground: "var(--text)",
+              colorNeutral: "var(--text)",
+              colorBorder: "var(--id-line)",
+              colorRing: "var(--text)",
+              colorShadow: "transparent",
               fontFamily: "var(--ml-sans), ui-sans-serif, system-ui, sans-serif",
               fontSize: "16px",
             },

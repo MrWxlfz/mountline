@@ -1,5 +1,4 @@
 import { Aurora } from "@/components/surface/aurora"
-import { RebrandNotice } from "@/components/site/rebrand-notice"
 import { site } from "@/content/site"
 
 const { sam, story, websites } = site
@@ -79,7 +78,6 @@ function HomeHero() {
             <a className="sf-btn sf-btn-quiet sf-hit" href="/websites">{websites.see}</a>
           </div>
           <SamNote id="sam-note" />
-          <RebrandNotice afterIntro delay={700} />
         </div>
         <CallPanel />
       </div>

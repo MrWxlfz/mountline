@@ -113,15 +113,6 @@ export function ArrowRightIcon() {
   )
 }
 
-/** The small arrow inside the rebrand notice (10px grid). */
-export function SmallArrowIcon() {
-  return (
-    <svg viewBox="0 0 10 10" {...svg}>
-      <path d="M1.5 5h7M5.5 2 8.5 5l-3 3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
 export function ArrowUpRightIcon({ grid = 14 }: { grid?: 12 | 14 }) {
   return grid === 14 ? (
     <svg viewBox="0 0 14 14" {...svg}>

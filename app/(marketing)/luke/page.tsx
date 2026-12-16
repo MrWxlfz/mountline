@@ -4,7 +4,6 @@ import Image from "next/image"
 import Link from "next/link"
 import { Aurora } from "@/components/surface/aurora"
 import { Wordmark } from "@/components/brand/wordmark"
-import { RebrandNotice } from "@/components/site/rebrand-notice"
 import { RevealObserver } from "@/components/site/reveal-observer"
 import { site } from "@/content/site"
 
@@ -47,7 +46,6 @@ export default function LukePage() {
             </Link>
             <Link className="sf-hit" href="/">{card.homeLink}</Link>
           </header>
-          <RebrandNotice delay={600} />
             <article>
               <Image
                 className="sf-photo"

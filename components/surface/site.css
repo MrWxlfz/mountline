@@ -1108,83 +1108,6 @@ html:has(.mk-id.ml-id) body {
   gap: 16px;
 }
 
-/* Rebrand notice -------------------------------------------------------- */
-
-.sf .rebrand,
-.sf-luke .rebrand {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  max-width: 40rem;
-  margin-top: 28px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.45;
-  transition: opacity 200ms var(--ml-ease, cubic-bezier(0.2, 0.8, 0.2, 1)), transform 200ms var(--ml-ease, cubic-bezier(0.2, 0.8, 0.2, 1));
-}
-
-.sf .rebrand b,
-.sf-luke .rebrand b {
-  color: var(--text);
-  font-weight: 500;
-}
-
-.sf .rb-logos,
-.sf-luke .rb-logos {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 2px;
-  color: var(--text);
-  vertical-align: -3px;
-}
-
-.sf .rb-old svg,
-.sf-luke .rb-old svg { width: 14px; height: 14px; }
-.sf .rb-arrow svg,
-.sf-luke .rb-arrow svg { width: 10px; height: 10px; }
-.sf .rb-new svg,
-.sf-luke .rb-new svg { width: 16px; height: 13px; }
-
-.sf .rb-new,
-.sf-luke .rb-new {
-  display: inline-grid;
-  transition: opacity 200ms ease, transform 200ms ease;
-}
-
-.sf .rebrand.rb-wait,
-.sf-luke .rebrand.rb-wait {
-  opacity: 0;
-  transform: translateY(8px);
-}
-
-.sf .rebrand.rb-out,
-.sf-luke .rebrand.rb-out {
-  opacity: 0;
-  transform: translateY(6px);
-}
-
-.sf .rebrand.rb-pre .rb-new,
-.sf-luke .rebrand.rb-pre .rb-new {
-  opacity: 0;
-  transform: translateY(4px);
-}
-
-.sf .rb-x,
-.sf-luke .rb-x {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-}
-
 /* Scroll reveal. The observer only hides what starts below the first screen. */
 
 .sf .rv {
@@ -1205,6 +1128,13 @@ html:has(.mk-id.ml-id) body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--ml-sans), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --id-danger: #ff6b6b;
+  --id-field: rgba(255, 255, 255, 0.06);
+  --id-line: rgba(255, 255, 255, 0.14);
+  --id-line-focus: rgba(255, 255, 255, 0.32);
+  --id-ok: rgba(255, 255, 255, 0.4);
+  --id-disabled: #2a2a2a;
+  --id-disabled-text: #666;
 }
 
 .ml-id .page {
@@ -1296,9 +1226,9 @@ html:has(.mk-id.ml-id) body {
   height: 52px;
   margin: 0;
   padding: 0 16px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--id-line);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--id-field);
   box-shadow: none;
   color: var(--text);
   font-size: 16px;
@@ -1310,7 +1240,7 @@ html:has(.mk-id.ml-id) body {
 .ml-id .field input.plain:focus,
 .ml-id .clerk-input:focus {
   outline: none;
-  border-color: rgba(255, 255, 255, 0.32);
+  border-color: var(--id-line-focus);
 }
 
 .ml-id .code {
@@ -1324,9 +1254,9 @@ html:has(.mk-id.ml-id) body {
   width: 100%;
   height: 56px;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--id-line);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--id-field);
   box-shadow: none;
   color: var(--text);
   font-family: var(--font-geist-mono), ui-monospace, monospace;
@@ -1337,19 +1267,19 @@ html:has(.mk-id.ml-id) body {
 
 .ml-id .code input:focus {
   outline: none;
-  border-color: rgba(255, 255, 255, 0.32);
+  border-color: var(--id-line-focus);
 }
 
 .ml-id .code.ok input,
 .ml-id .field.bad input,
 .ml-id .code.bad input {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--id-field);
   box-shadow: none;
 }
 
-.ml-id .code.ok input { border-color: rgba(255, 255, 255, 0.4); }
+.ml-id .code.ok input { border-color: var(--id-ok); }
 .ml-id .field.bad input,
-.ml-id .code.bad input { border-color: #ff6b6b; }
+.ml-id .code.bad input { border-color: var(--id-danger); }
 
 .ml-id .btn {
   display: flex;
@@ -1386,8 +1316,8 @@ html:has(.mk-id.ml-id) body {
 }
 
 .ml-id .btn[disabled] {
-  background: #2a2a2a;
-  color: #666;
+  background: var(--id-disabled);
+  color: var(--id-disabled-text);
   opacity: 1;
   cursor: default;
   transform: none;
@@ -1447,7 +1377,7 @@ html:has(.mk-id.ml-id) body {
 
 .ml-id .err {
   margin: 10px 0 0;
-  color: #ff6b6b;
+  color: var(--id-danger);
   font-size: 14px;
 }
 
@@ -1503,7 +1433,8 @@ html:has(.mk-id.ml-id) body {
 }
 .ml-id .clerk-header,
 .ml-id .clerk-hidden { display: none; }
-.ml-id .clerk-button {
+.ml-id .clerk-button,
+.ml-id .clerk-button:hover {
   border-radius: 999px;
   background: var(--btn);
   color: var(--btn-text);
@@ -1511,35 +1442,21 @@ html:has(.mk-id.ml-id) body {
   text-transform: none;
 }
 
+.ml-id .clerk-label { color: var(--muted); }
+.ml-id .clerk-alert { color: var(--id-danger); background: transparent; }
+
 .notfound-btn { margin-top: 28px; text-align: center; }
 
 @media (prefers-color-scheme: light) {
-  .ml-id input[type="email"],
-  .ml-id .field input.plain,
-  .ml-id .code input,
-  .ml-id .clerk-input {
-    border-color: rgba(0, 0, 0, 0.08);
-    background: rgba(255, 255, 255, 0.72);
+  .ml-id.mk-id {
+    --id-danger: #c42323;
+    --id-field: #fff;
+    --id-line: rgba(0, 0, 0, 0.12);
+    --id-line-focus: rgba(0, 0, 0, 0.32);
+    --id-ok: rgba(0, 0, 0, 0.45);
+    --id-disabled: #ececec;
+    --id-disabled-text: #9a9a9a;
   }
-
-  .ml-id input[type="email"]:focus,
-  .ml-id .field input.plain:focus,
-  .ml-id .code input:focus,
-  .ml-id .clerk-input:focus {
-    border-color: rgba(0, 0, 0, 0.28);
-  }
-
-  .ml-id .code.ok input { border-color: rgba(0, 0, 0, 0.45); }
-
-  .ml-id .btn[disabled] {
-    background: #ececec;
-    color: #9a9a9a;
-  }
-
-  .ml-id .err { color: #c42323; }
-
-  .ml-id .field.bad input,
-  .ml-id .code.bad input { border-color: #c42323; }
 }
 
 @keyframes sf-spin {
@@ -1584,10 +1501,6 @@ html:has(.mk-id.ml-id) body {
   .sf-hero-in > *,
   .ml-id .col,
   .sf .rv,
-  .sf .rebrand,
-  .sf-luke .rebrand,
-  .sf .rb-new,
-  .sf-luke .rb-new,
   .sf-btn,
   .ml-id .btn,
   .ml-id .spin,
@@ -1598,11 +1511,7 @@ html:has(.mk-id.ml-id) body {
     transition: none;
   }
 
-  .sf .rv.hide,
-  .sf .rebrand.rb-wait,
-  .sf-luke .rebrand.rb-wait,
-  .sf .rebrand.rb-pre .rb-new,
-  .sf-luke .rebrand.rb-pre .rb-new {
+  .sf .rv.hide {
     opacity: 1;
     transform: none;
   }

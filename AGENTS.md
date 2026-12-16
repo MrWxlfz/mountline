@@ -3,7 +3,7 @@
 Mountline Studio is a real small-team website and digital systems business.
 
 ## Brand and copy
-- Use "Mountline" in normal site copy. The logo is lowercase "mountline": the ridge mark plus Figtree 600 (`components/brand/wordmark.tsx`). The old triangle mark is retired except inside the rebrand notice.
+- Use "Mountline" in normal site copy. The logo is lowercase "mountline": the ridge mark plus Figtree 600 (`components/brand/wordmark.tsx`). The old triangle mark is retired.
 - Public marketing pages (`/`, `/luke`, `/receptionist`) speak as Luke, in first person ("I", "me", "my"). Mentioning that he's 15 and lives in Keller is intentional (Luke's call); don't mention school, summer, friends, or side hustle.
 - Team and demo copy keeps "we", "our", and "Mountline". Mountline ID follows docs/design/id-reference.html.
 - Public copy lives in `content/site.ts` (and the server-only `content/receptionist.ts`); Luke edits it directly.

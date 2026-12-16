@@ -1,11 +1,14 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { accessAllows, authorizePasscode, canReadProfile, resolveOwnerSecret, sessionExpiry, signOwnerSession } from "@/lib/demo/owner-access"
-import { readOwnerCookie, requestIpHash, writeOwnerCookie } from "@/lib/demo/owner-session"
+import { redirect } from "next/navigation"
+import { accessAllows, authorizePasscode, canReadProfile, isOwnerSlug, resolveOwnerSecret, sessionExpiry, signOwnerSession } from "@/lib/demo/owner-access"
+import { clearOwnerCookie, readOwnerCookie, requestIpHash, writeOwnerCookie } from "@/lib/demo/owner-session"
+import { authorizeInvite, hashInviteToken, INVITE_TOKEN_RE } from "@/lib/demo/invite-token"
+import { applyOwnerSettings } from "@/lib/demo/owner-settings"
 import { emailOwnerSupport } from "@/lib/demo/support-mail"
 import { supportWithinLimit } from "@/lib/demo/support"
-import { auditOwner, countSupportMessages, currentOwnerAccess, getProfileBySlug, insertSupportMessage, markOwnerFirstSeen, ownerFailureTimes, recordOwnerFailure, setPaused } from "@/lib/demo/store"
+import { accessByTokenHash, auditOwner, countSupportMessages, currentOwnerAccess, getProfileBySlug, insertSupportMessage, markOwnerFirstSeen, ownerFailureTimes, recordOwnerFailure, saveOwnerSettings, setLeadDone, setPaused } from "@/lib/demo/store"
 
 export async function submitOwnerPasscode(slug: string, code: string) {
   const secret = resolveOwnerSecret()
@@ -88,6 +91,77 @@ export async function sendOwnerSupport(slug: string, message: string) {
   return { ok: true as const }
 }
 
+export async function exchangeOwnerInvite(slug: string, token: string) {
+  const secret = resolveOwnerSecret()
+  if (!secret || !isOwnerSlug(slug)) return { ok: false as const, error: "This link isn't ready yet." }
+  const profile = await getProfileBySlug(slug)
+  if (!profile.ok || !profile.data.slug) return { ok: false as const, error: "This link isn't active." }
+  const ipHash = await requestIpHash()
+  if (!ipHash) return { ok: false as const, error: "This link isn't ready yet." }
+  const now = Date.now()
+  const failures = await ownerFailureTimes(`invite:${slug}`, ipHash, now)
+  const hashed = INVITE_TOKEN_RE.test(token) ? hashInviteToken(token) : ""
+  const found = hashed ? await accessByTokenHash(hashed) : { ok: true as const, data: null }
+  const row = found.ok ? found.data : null
+  const decision = authorizeInvite({
+    token,
+    access: row
+      ? {
+          tokenHash: row.tokenHash,
+          profileId: row.profileId,
+          slug: profile.data.slug,
+          expiresAt: row.expiresAt,
+          revokedAt: row.revokedAt,
+        }
+      : null,
+    failures,
+    now,
+    requestedSlug: profile.data.slug,
+    requestedProfileId: profile.data.id,
+  })
+  if (!decision.ok) {
+    if (decision.reason === "mismatch" || decision.reason === "missing" || decision.reason === "wrong_shop") {
+      await recordOwnerFailure(`invite:${slug}`, ipHash)
+    }
+    void auditOwner(`owner:${slug}`, "owner.invite.failure", profile.data.id, { reason: decision.reason })
+    return { ok: false as const, error: inviteError(decision.reason) }
+  }
+  if (!row || row.profileId !== profile.data.id) return { ok: false as const, error: "This link isn't active." }
+  const exp = sessionExpiry(Date.parse(row.expiresAt), now)
+  const session = signOwnerSession({ profileId: profile.data.id, slug: profile.data.slug, accessId: row.id, exp }, secret)
+  await writeOwnerCookie(profile.data.slug, session, exp)
+  void auditOwner(`owner:${slug}`, "owner.invite.exchange", profile.data.id, null)
+  revalidatePath(`/o/${slug}`)
+  redirect(`/o/${slug}`)
+}
+
+export async function saveOwnerReceptionist(slug: string, patch: unknown) {
+  const opened = await ownerContext(slug)
+  if (!opened) return { ok: false as const, error: "Sign in again." }
+  const profile = await getProfileBySlug(slug)
+  if (!profile.ok || !profile.data.slug) return { ok: false as const, error: "Sign in again." }
+  const applied = applyOwnerSettings(profile.data.profile, patch)
+  if (!applied.ok) return { ok: false as const, error: applied.error }
+  const saved = await saveOwnerSettings(profile.data.id, applied.profile, applied.app, `owner:${profile.data.id}`)
+  if (!saved.ok) return { ok: false as const, error: saved.error }
+  revalidatePath(`/o/${slug}`)
+  return { ok: true as const }
+}
+
+export async function setOwnerLead(slug: string, leadId: string, done: boolean) {
+  const opened = await ownerContext(slug)
+  if (!opened) return { ok: false as const, error: "Sign in again." }
+  const saved = await setLeadDone(opened.profileId, leadId, done, `owner:${opened.profileId}`)
+  if (!saved.ok) return { ok: false as const, error: saved.error }
+  return { ok: true as const, doneIds: saved.data.doneLeadIds }
+}
+
+export async function signOutOwner(slug: string) {
+  await clearOwnerCookie(slug)
+  revalidatePath(`/o/${slug}`)
+  return { ok: true as const }
+}
+
 async function ownerContext(slug: string) {
   const session = await readOwnerCookie(slug)
   const profile = await getProfileBySlug(slug)
@@ -96,6 +170,13 @@ async function ownerContext(slug: string) {
   const access = await currentOwnerAccess(profile.data.id)
   if (!access.ok || !access.data || access.data.id !== session.accessId || accessAllows(access.data, Date.now()) !== "ok") return null
   return { profileId: profile.data.id, accessId: access.data.id, shop: profile.data.profile.businessName }
+}
+
+function inviteError(reason: "locked" | "missing" | "expired" | "revoked" | "wrong_shop" | "mismatch") {
+  if (reason === "locked") return "Too many tries. Wait a few minutes and try again."
+  if (reason === "expired") return "This link has expired."
+  if (reason === "revoked") return "This link was turned off."
+  return "This link isn't active."
 }
 
 function passcodeError(reason: "locked" | "missing" | "expired" | "revoked" | "wrong_profile" | "mismatch") {

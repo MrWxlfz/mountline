@@ -317,7 +317,7 @@ test("ending a test call also stops it at Retell, and an already-ended call is f
 })
 
 test("phone numbers point at Studio drafts or at another agent's published version", async () => {
-  const numbers = { items: [{ phone_number: "+18176326909", inbound_agents: [{ agent_id: "agent_main", weight: 1 }] }] }
+  const numbers = { items: [{ phone_number: "+18175551212", inbound_agents: [{ agent_id: "agent_main", weight: 1 }] }] }
   const { api, calls } = fakeRetell({
     "/v2/list-phone-numbers": () => numbers,
     "/get-agent/agent_s": () => ({ agent_id: "agent_s", agent_name: "Studio · Test" }),
@@ -325,14 +325,24 @@ test("phone numbers point at Studio drafts or at another agent's published versi
     "/get-agent/agent_main": () => ({ agent_id: "agent_main", agent_name: "North Texas Air & Heat" }),
     "/update-phone-number/": () => ({}),
   })
-  await assignNumber(api, "+18176326909", "agent_s")
-  await assignNumber(api, "+18176326909", "agent_main")
+  await assignNumber(api, "+18175551212", "agent_s")
+  await assignNumber(api, "+18175551212", "agent_main")
   const updates = calls.filter((call) => call.path.startsWith("/update-phone-number/")).map((call) => call.body as Record<string, any>)
   assert.equal(updates[0].inbound_agents[0].agent_version, "latest")
   assert.equal(updates[1].inbound_agents[0].agent_version, "latest_published")
   assert.deepEqual(updates[1].inbound_agents, updates[1].outbound_agents)
   await assert.rejects(assignNumber(api, "+18175550199", "agent_s"), /isn't on the Retell account/)
   await assert.rejects(assignNumber(api, "8176326909", "agent_s"), /doesn't look right/)
+})
+
+test("the portal line and the public Sam line cannot be rebound from Studio", async () => {
+  const { api, calls } = fakeRetell({
+    "/update-phone-number/": () => ({}),
+    "/v2/list-phone-numbers": () => ({ items: [{ phone_number: "+18176326909" }, { phone_number: "+18174820677" }] }),
+  })
+  await assert.rejects(assignNumber(api, "+18176326909", "agent_s"), /demo portal/)
+  await assert.rejects(assignNumber(api, "+18174820677", "agent_main"), /demo portal/)
+  assert.equal(calls.length, 0)
 })
 
 /* Authorization ------------------------------------------------------------------------- */

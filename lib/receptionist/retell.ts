@@ -182,14 +182,14 @@ export async function updateLlm(llmId: string, changes: { prompt: string; greeti
   })
 }
 
-/** Points the demo number (inbound and outbound) at the agent's latest version, so edits take effect. */
-export async function pointLineAtLatest(agentId: string) {
-  const { phoneNumber } = retellConfig()
-  const binding = [{ agent_id: agentId, agent_version: "latest", weight: 1 }]
-  await retell(`/update-phone-number/${encodeURIComponent(phoneNumber)}`, {
-    method: "PATCH",
-    body: { inbound_agents: binding, outbound_agents: binding },
-  })
+/**
+ * Disabled. This used to rebind whatever number RETELL_DEMO_PHONE_NUMBER points at,
+ * which is the portal line +18176326909. Nothing in the old studio may call
+ * update-phone-number for that line. Rebinding it is not available from this path.
+ */
+export async function pointLineAtLatest(agentId: string): Promise<never> {
+  void agentId
+  throw new RetellError("That number stays on the demo portal agent. It can't be reassigned from here.")
 }
 
 /* Calls --------------------------------------------------------------------- */

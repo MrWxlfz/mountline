@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto"
-import { NEUTRAL_BRIEF, NEUTRAL_BUSINESS_NAME, NEUTRAL_GREETING, shopGreeting } from "./brief.ts"
+import { NEUTRAL_BRIEF, NEUTRAL_BUSINESS_NAME, NEUTRAL_GREETING } from "./brief.ts"
+import { lockedGreeting } from "./disclosure.ts"
 import { lineIsLive } from "./line.ts"
 import { PUBLIC_SAM_AGENT_ID } from "./phones.ts"
 import type { DemoProfile } from "./schema.ts"
@@ -74,7 +75,7 @@ export function buildInboundResponse(input: {
     archived: input.profile?.status === "archived",
   })
   const shop = input.profile ? input.profile.spokenName || input.profile.businessName : ""
-  const greeting = active ? shopGreeting(shop) : NEUTRAL_GREETING
+  const greeting = active && input.profile ? lockedGreeting(input.profile.greetingTail) : NEUTRAL_GREETING
   const brief = clip(active ? input.brief || NEUTRAL_BRIEF : NEUTRAL_BRIEF, BRIEF_LIMIT)
   const dynamic_variables: Record<string, string> = {
     business_brief: brief,

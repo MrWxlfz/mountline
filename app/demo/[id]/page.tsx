@@ -6,6 +6,8 @@ import { demoFixtureEnabled } from "@/lib/demo/fixture-mode"
 import { lineState } from "@/lib/demo/line"
 import { demoPortalNumber } from "@/lib/demo/phones"
 import { demoRetellConfig } from "@/lib/demo/retell"
+import { FIXTURE_INVITE_TOKEN } from "@/lib/demo/fixture-owner"
+import { ownerInviteUrl } from "@/lib/demo/invite-token"
 import { currentOwnerAccess, getProfile, listCalls, listLineSessions, listSupportMessages, openSession } from "@/lib/demo/store"
 import { industries } from "@/lib/receptionist/studio/industries"
 
@@ -53,7 +55,8 @@ export default async function DemoWorkspacePage({
         dialInActive={session.ok ? session.data.dialInActive : false}
         line={line}
         slug={record.data.slug}
-        ownerAccess={access.ok && access.data ? { expiresAt: access.data.expiresAt, revokedAt: access.data.revokedAt } : null}
+        ownerAccess={access.ok && access.data ? { expiresAt: access.data.expiresAt, revokedAt: access.data.revokedAt, hasInvite: Boolean(access.data.tokenHash) } : null}
+        invitePreview={demoFixtureEnabled() && record.data.slug === "keller-family-dental" ? ownerInviteUrl(record.data.slug, FIXTURE_INVITE_TOKEN) : null}
         number={demoPortalNumber()}
         callsConfigured={demoRetellConfig().ready}
         initialTab={tab}

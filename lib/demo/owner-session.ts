@@ -19,6 +19,11 @@ export async function writeOwnerCookie(slug: string, token: string, exp: number)
   jar.set("ml_owner", token, ownerCookieOptions(slug, exp, process.env.NODE_ENV === "production"))
 }
 
+export async function clearOwnerCookie(slug: string) {
+  const jar = await cookies()
+  jar.set("ml_owner", "", { ...ownerCookieOptions(slug, Date.now() - 60_000, process.env.NODE_ENV === "production"), maxAge: 0 })
+}
+
 export async function requestIpHash() {
   const secret = resolveOwnerSecret()
   if (!secret) return null

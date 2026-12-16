@@ -87,7 +87,7 @@ export function ReceptionistHome({ view }: { view: OwnerView }) {
             </span>
           </Link>
         </div>
-        <p className="list-footer t-footnote tone-secondary">{appCopy.capability}</p>
+        <p className="list-footer t-footnote tone-secondary wrap-pretty">{appCopy.capability}</p>
       </section>
       <ConfirmDialog
         open={confirm}

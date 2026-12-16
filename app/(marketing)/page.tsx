@@ -59,15 +59,17 @@ export default function Home() {
         <Container>
           <div className="section-grid">
             <h2 className="t-title-2">{home.servicesTitle}</h2>
-            <div>
+            <div className="services">
               {home.services.map((service) => (
                 <article className="svc" key={service.title}>
                   <h3 className="t-title-3">
                     {service.title}
                     {"aside" in service && service.aside ? <span className="t-footnote tone-secondary">{service.aside}</span> : null}
                   </h3>
-                  <p className="t-body">{service.body}</p>
-                  <TextLink href={service.href}>{service.link}</TextLink>
+                  <div className="svc-copy">
+                    <p className="t-body">{service.body}</p>
+                    <TextLink href={service.href}>{service.link}</TextLink>
+                  </div>
                 </article>
               ))}
             </div>

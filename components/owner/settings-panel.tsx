@@ -137,9 +137,12 @@ export function HelpPanel({ view }: { view: OwnerView }) {
           {error ? <p className="t-footnote tone-danger" role="alert">{error}</p> : null}
           <Button type="submit" disabled={!message.trim()} loading={pending}>{pending ? appCopy.saving : appCopy.send}</Button>
         </form>
-        <div className="stack gap-3">
-          {view.notes.map((note) => <p key={note.id} className="t-body">{note.message}</p>)}
-        </div>
+        {view.notes.length > 0 ? (
+          <div className="sent-notes">
+            <h3 className="t-footnote">{appCopy.sent}</h3>
+            {view.notes.map((note) => <p key={note.id} className="t-body">{note.message}</p>)}
+          </div>
+        ) : null}
       </section>
       <section className="group">
         <h2 className="t-title-3">{appCopy.whatSamCanDo}</h2>

@@ -129,7 +129,7 @@
 
   --t-button-lg-size: 16px;
 
-  --section-gap: var(--space-16);
+  --section-gap: var(--space-12);
   --section-title-gap: var(--space-6);
   --hero-mask: linear-gradient(#000 0%, transparent 82%);
 }
@@ -156,7 +156,7 @@
     --t-callout-line: 20px;
     --t-label-size: 14px;
     --t-label-line: 20px;
-    --section-gap: var(--space-24);
+    --section-gap: var(--space-16);
     --section-title-gap: var(--space-8);
   }
 }

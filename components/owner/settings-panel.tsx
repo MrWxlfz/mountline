@@ -143,14 +143,14 @@ export function HelpPanel({ view }: { view: OwnerView }) {
       </section>
       <section className="group">
         <h2 className="t-title-3">{appCopy.whatSamCanDo}</h2>
-        <ul>
+        <ul className="help-list">
           {appCopy.can.map((item) => <li key={item} className="t-body">{item}</li>)}
         </ul>
-        <h3 className="t-headline subhead">{appCopy.doesntYet}</h3>
-        <ul>
+        <h2 className="t-title-3 subhead">{appCopy.doesntYet}</h2>
+        <ul className="help-list">
           {appCopy.cannot.map((item) => <li key={item} className="t-body">{item}</li>)}
         </ul>
-        <p className="t-body"><a className="text-link" href="mailto:hello@mountline.dev">{appCopy.emailUs}</a></p>
+        <p className="t-body help-mail"><a className="text-link" href="mailto:hello@mountline.dev">{appCopy.emailUs}</a></p>
       </section>
       <section className="group" id="home">
         <h2 className="t-title-3">{appCopy.addHome}</h2>

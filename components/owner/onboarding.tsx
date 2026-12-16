@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState, useSyncExternalStore } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { completeOwnerIntro } from "@/app/o/actions"
 import { Mark } from "@/components/brand/wordmark"
 import { appCopy } from "@/content/app"
@@ -48,19 +48,73 @@ export function OwnerOnboarding({ slug, owner, shop, onDone }: { slug: string; o
   const [step, setStep] = useState(0)
   const [android, setAndroid] = useState(false)
   const name = owner.trim() || "there"
-
-  useEffect(() => {
-    const previous = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-    return () => {
-      document.body.style.overflow = previous
-    }
-  }, [])
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const closeRef = useRef<() => void>(() => {})
 
   function close() {
     void completeOwnerIntro(slug)
     onDone()
   }
+
+  useEffect(() => {
+    closeRef.current = close
+  })
+
+  useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const root = dialogRef.current
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+
+    function items() {
+      if (!root) return []
+      return [...root.querySelectorAll<HTMLElement>("button, a[href], input, select, textarea")].filter((el) => !el.hasAttribute("disabled"))
+    }
+
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        event.preventDefault()
+        closeRef.current()
+        return
+      }
+      if (event.key !== "Tab" || !root) return
+      const list = items()
+      if (list.length === 0) {
+        event.preventDefault()
+        return
+      }
+      const first = list[0]
+      const last = list[list.length - 1]
+      const active = document.activeElement
+      const inside = active instanceof Node && root.contains(active)
+      if (event.shiftKey && (!inside || active === first)) {
+        event.preventDefault()
+        last?.focus()
+      } else if (!event.shiftKey && (!inside || active === last)) {
+        event.preventDefault()
+        first?.focus()
+      }
+    }
+
+    function onFocusIn(event: FocusEvent) {
+      if (!root || !(event.target instanceof Node) || root.contains(event.target)) return
+      items()[0]?.focus()
+    }
+
+    document.addEventListener("keydown", onKey)
+    document.addEventListener("focusin", onFocusIn)
+    return () => {
+      document.removeEventListener("keydown", onKey)
+      document.removeEventListener("focusin", onFocusIn)
+      document.body.style.overflow = previousOverflow
+      if (opener && opener.isConnected) opener.focus()
+    }
+  }, [])
+
+  useEffect(() => {
+    const primary = dialogRef.current?.querySelector<HTMLElement>('[data-variant="primary"]')
+    primary?.focus()
+  }, [step])
 
   function next() {
     if (step === 2) rememberInstallPrompt()
@@ -73,7 +127,7 @@ export function OwnerOnboarding({ slug, owner, shop, onDone }: { slug: string; o
   }
 
   return (
-    <div className="auth" data-overlay="true" role="dialog" aria-modal="true" aria-label="Welcome">
+    <div ref={dialogRef} className="auth" data-overlay="true" role="dialog" aria-modal="true" aria-label="Welcome" tabIndex={-1}>
       <Liquid variant="full" />
       <section className="auth-in">
         <p className="t-footnote tone-secondary">{step + 1} of 4</p>

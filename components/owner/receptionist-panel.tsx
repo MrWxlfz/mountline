@@ -139,20 +139,18 @@ export function ReceptionEditor({ view, section }: { view: OwnerView; section: R
         </div>
       ) : null}
       {section === "hours" ? (
-        <div className="form-grid">
+        <div className="list">
           {draft.hours.map((row, index) => (
-            <div className="list-row" key={row.day}>
-              <span className="list-main">
-                <span className="t-headline">{shortDayLabels[row.day]}</span>
-                <span className="stack" data-direction="row">
-                  <Input aria-label={`${shortDayLabels[row.day]} opens`} type="time" value={row.open} disabled={row.closed} onChange={(event) => setHour(index, { open: event.target.value })} />
-                  <Input aria-label={`${shortDayLabels[row.day]} closes`} type="time" value={row.close} disabled={row.closed} onChange={(event) => setHour(index, { close: event.target.value })} />
-                </span>
-              </span>
+            <div className="hours-day" key={row.day}>
+              <span className="t-headline">{shortDayLabels[row.day]}</span>
               <label className="check">
                 <input type="checkbox" checked={row.closed} onChange={(event) => setHour(index, { closed: event.target.checked })} />
                 <span className="t-label">Closed</span>
               </label>
+              <span className="hours-times">
+                <Input aria-label={`${shortDayLabels[row.day]} opens`} type="time" value={row.open} disabled={row.closed} onChange={(event) => setHour(index, { open: event.target.value })} />
+                <Input aria-label={`${shortDayLabels[row.day]} closes`} type="time" value={row.close} disabled={row.closed} onChange={(event) => setHour(index, { close: event.target.value })} />
+              </span>
             </div>
           ))}
         </div>

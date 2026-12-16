@@ -38,7 +38,7 @@ export function CallsView({ view, filter }: { view: OwnerView; filter: "callback
       {view.examples.length > 0 ? (
         <section className="group">
           <h2 className="t-footnote group-label">{appCopy.examples}</h2>
-          <CallRows slug={view.slug} calls={view.examples} />
+          <CallRows slug={view.slug} calls={view.examples} exampleGroup />
           <p className="list-footer t-footnote tone-secondary">{appCopy.examplesFooter}</p>
         </section>
       ) : null}
@@ -71,7 +71,7 @@ export function CallDetail({ view, call }: { view: OwnerView; call: CallRow }) {
         {call.simulated ? <p className="t-footnote tone-secondary">{appCopy.example}. {call.fictional ? appCopy.fictionalNumber : ""}</p> : null}
       </header>
       <section className="group">
-        <div className="list demo-card">
+        <div className="list">
           <DescriptionList items={[
             { term: "Reason", detail: call.reason },
             { term: "Callback", detail: call.callbackDisplay },
@@ -83,7 +83,7 @@ export function CallDetail({ view, call }: { view: OwnerView; call: CallRow }) {
         </div>
       </section>
       <div className="hero-actions">
-        {call.callbackTel ? <a className="btn" data-variant="primary" data-size="lg" href={call.callbackTel}>{appCopy.callBack}</a> : <p className="t-footnote tone-secondary">{appCopy.numberMissing}</p>}
+        {call.callbackTel && !call.simulated && !call.fictional ? <a className="btn" data-variant="primary" data-size="lg" href={call.callbackTel}>{appCopy.callBack}</a> : <p className="t-footnote tone-secondary">{call.simulated || call.fictional ? appCopy.fictionalCall : appCopy.numberMissing}</p>}
         {!call.simulated ? <DoneControl slug={view.slug} id={call.id} done={done} /> : null}
       </div>
       <details className="group">

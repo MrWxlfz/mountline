@@ -1,6 +1,6 @@
 import "server-only"
 
-import { presentCallback } from "./callback-display.ts"
+import { dialableTel, presentCallback } from "./callback-display.ts"
 import { demoFixtureEnabled } from "./fixture-mode.ts"
 import { hoursRows } from "./hours.ts"
 import { formatDuration, activeCall, daysRemaining, minutesUsed } from "./owner-copy.ts"
@@ -206,7 +206,7 @@ function toRow(call: OwnerCall, simulated: boolean, timeZone: string, now: Date)
     outcome: call.outcome || kindLabels[call.kind],
     kind: call.kind,
     callbackDisplay: callback.display,
-    callbackTel: callback.tel,
+    callbackTel: dialableTel(callback.tel, callback.fictional),
     fictional: callback.fictional,
     duration: formatDuration(call.durationMs),
     summary: call.summary,

@@ -32,7 +32,7 @@ export const site = {
   contact: {
     email: "hello@mountline.dev",
     title: "Tell me about your business.",
-    lead: "Questions about Sam, a website, or your Google listing all start here.",
+    lead: "Questions about Sam, a website, or your Google Business Profile all start here.",
     note: "Prefer email? hello@mountline.dev",
   },
 
@@ -158,11 +158,11 @@ export const site = {
 
   websites: {
     title: "A website that does your business justice.",
-    lead: "I build websites and set up Google listings for businesses around Keller. The work is great in person. It should look that way when someone searches.",
+    lead: "I build websites and set up Google Business Profiles for businesses around Keller. The work is great in person. It should look that way when someone searches.",
     ask: "Ask about yours",
     eyebrow: "Also from Mountline",
-    shortTitle: "Websites and Google listings that do your business justice",
-    intro: "I build websites and set up Google listings for businesses around Keller. Pricing on request. I'll give you a flat price in writing before I start.",
+    shortTitle: "Websites and Google Business Profiles that do your business justice",
+    intro: "I build websites and set up Google Business Profiles for businesses around Keller. Pricing on request. I'll give you a flat price in writing before I start.",
     see: "See websites",
     examples: "Example projects",
     message: "Message from Dana",
@@ -172,7 +172,7 @@ export const site = {
       ["Do I need to write the website myself?", "Nope! I'll ask you a few questions, write a first draft in your voice, and we'll adjust it until it feels right."],
       ["Can you fix my current website?", "Yes. Some sites need a rebuild, and some just need a few things fixed. Send me the link and I'll give you my honest take."],
       ["Do you work with established businesses?", "Definitely! Plenty of great businesses have been around for years and just haven't had time to update things online. That's exactly where I can help."],
-      ["Do I own my website?", "Yes! Your domain, your website, and your Google listing are all in your name. If you ever want to move on, you take everything with you."],
+      ["Do I own my website?", "Yes! Your domain, your website, and your Google Business Profile are all in your name. If you ever want to move on, you take everything with you."],
       ["Who would I actually be working with?", "Me. I oversee every project and make the final call on everything. I also use AI assistants to help with some of the behind-the-scenes work, so a message might sometimes come from one of them. It will always say so, and I check the work before it goes out."],
       ["Do you meet in person?", "We'll start with email or a quick call. If meeting in person makes sense later, we can work it out together."]
     ]
@@ -228,7 +228,7 @@ export const site = {
 
   what: {
     eyebrow: "What I do",
-    lead: "A website and a Google listing should do one job: help people find a business and decide to come in. I set them up so they work together.",
+    lead: "A website and a Google Business Profile should do one job: help people find a business and decide to come in. I set them up so they work together.",
     feats: [
       { icon: "phone", label: "Built for phones first" },
       { icon: "chat", label: "Written in your voice" },
@@ -256,7 +256,7 @@ export const site = {
       {
         key: "map",
         tab: "Google",
-        title: "Google listing",
+        title: "Google Business Profile",
         sub: "The right details, right when someone's deciding where to go.",
         chips: [{ label: "Demo", live: true }, { label: "Google Business Profile" }, { label: "Example business" }],
         ask: "People keep finding the wrong hours online. Can we clean that up?",
@@ -325,7 +325,7 @@ export const site = {
       },
       {
         key: "map",
-        name: "Google listing",
+        name: "Google Business Profile",
         price: "Pricing on request",
         includes: ["Setup and verification help", "Accurate hours, photos, and services", "Linked to your website"],
       },
@@ -348,7 +348,7 @@ export const site = {
     contactTitle: "Contact",
     privacy: "Privacy",
     area: "Keller · Southlake · DFW",
-    blurb: "Websites, Google listings and Sam for local businesses in Keller, Texas.",
+    blurb: "Websites, Google Business Profiles and Sam for local businesses in Keller, Texas.",
     login: "Client login",
     loginHref: "/id",
   },
@@ -358,7 +358,7 @@ export const site = {
     homeLink: "mountline.dev",
     role: "Founder, Mountline",
     place: "Keller, Texas",
-    line: "I'm 15, and I live in Keller. I build websites, Google listings, and Sam for businesses here.",
+    line: "I'm 15, and I live in Keller. I build websites, Google Business Profiles, and Sam for businesses here.",
     scanTitle: "Scanned my card? Nice to meet you.",
     actions: {
       call: "Call Sam",
@@ -396,7 +396,7 @@ export const site = {
       title: "Built by a local, for locals.",
       items: [
         { key: "web", title: "Websites", body: "Fast on a phone, written with you, and easy to book from." },
-        { key: "map", title: "Google listing", body: "Hours, photos, and services set up right so people nearby find you." },
+        { key: "map", title: "Google Business Profile", body: "Hours, photos, and services set up right so people nearby find you." },
         { key: "call", title: "AI receptionist", soon: "Early access", body: "Answers the calls you miss and writes up what each caller needs." },
       ] as readonly { key: "web" | "map" | "ads" | "call"; title: string; soon?: string; body: string }[],
     },
@@ -414,7 +414,7 @@ export const site = {
     heroTitle: "Get found.",
     heroLine: "Get ",
     heroEm: "chosen.",
-    heroLead: "Websites that feel like you. Google listings people actually find. And Sam, who picks up when you can't. All built right here in Keller.",
+    heroLead: "Websites that feel like you. Google Business Profiles people actually find. And Sam, who picks up when you can't. All built right here in Keller.",
     problemBefore: "You're ",
     problemEm: "great",
     problemAfter: " at what you do.",
@@ -436,8 +436,8 @@ export const site = {
     websitesEyebrow: "01  /  Websites",
     websitesBefore: "Websites that feel like ",
     websitesEm: "you.",
-    listingsEyebrow: "02  /  Google listings",
-    listingsBefore: "Google listings people actually ",
+    listingsEyebrow: "02  /  Google Business Profiles",
+    listingsBefore: "Google Business Profiles people actually ",
     listingsEm: "find.",
     dental: { name: "Maple Street Dental", meta: "Dentist · Keller, TX", open: "Open", closes: " · Closes 5 PM", status: "Details up to date" },
     samEyebrow: "03  /  Sam  ·  AI receptionist",
@@ -464,12 +464,13 @@ export const site = {
 
   metadata: {
     title: "Mountline · Get found. Get chosen.",
-    description: "I build websites, set up Google listings, and run Sam, an AI receptionist, for local businesses in Keller and North Texas.",
+    description: "I build websites, set up Google Business Profiles, and run Sam, an AI receptionist, for local businesses in Keller and North Texas.",
   },
 
   homePage: {
     title: "Get found. Get chosen.",
-    lead: "I build websites, set up Google listings, and run Sam, an AI receptionist, for local businesses in Keller and North Texas.",
+    titleLines: ["Get found.", "Get chosen."] as const,
+    lead: "I build websites, set up Google Business Profiles, and run Sam, an AI receptionist, for local businesses in Keller and North Texas.",
     primary: "Talk to Luke",
     primaryHref: "/contact",
     secondary: "Call the demo line",
@@ -483,10 +484,10 @@ export const site = {
         link: "See websites",
       },
       {
-        title: "Google listing",
+        title: "Google Business Profile",
         body: "Your Business Profile set up and verified, with the right hours, photos, categories and services. I won't promise a ranking. I'll make sure everything is right.",
         href: "/websites#google",
-        link: "See Google listings",
+        link: "See Google Business Profiles",
       },
       {
         title: "Sam, AI receptionist",
@@ -531,7 +532,7 @@ export const site = {
     interests: [
       ["sam", "Sam, AI receptionist"],
       ["website", "Website"],
-      ["google", "Google listing"],
+      ["google", "Google Business Profile"],
       ["other", "Something else"],
     ],
     name: "Name",

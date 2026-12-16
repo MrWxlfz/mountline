@@ -104,7 +104,7 @@ for (const theme of themes) {
     await page.goto(`${base}/contact`, { waitUntil: "domcontentloaded" })
     await shot(page, `contact-empty-${tag}`)
     await page.getByRole("button", { name: "Website" }).click()
-    await page.getByRole("button", { name: "Google listing" }).click()
+    await page.getByRole("button", { name: "Google Business Profile" }).click()
     await page.getByLabel("Name", { exact: true }).fill("Jordan Hale")
     await page.getByLabel("Business name").fill("Keller Family Dental of North Texas")
     await page.getByLabel("Email").fill("jordan@example.test")

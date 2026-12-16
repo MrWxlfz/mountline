@@ -8,10 +8,12 @@ export function CallRows({
   slug,
   calls,
   showDone,
+  exampleGroup,
 }: {
   slug: string
   calls: CallRow[]
   showDone?: boolean
+  exampleGroup?: boolean
 }) {
   return (
     <div className="list">
@@ -20,13 +22,13 @@ export function CallRows({
           <Link className="list-main" href={`/o/${slug}/calls/${call.id}`}>
             <span className="t-headline">
               {call.caller}
-              {call.simulated ? <span className="t-footnote tone-secondary"> · {appCopy.example}</span> : null}
+              {call.simulated && !exampleGroup ? <span className="t-footnote tone-secondary"> · {appCopy.example}</span> : null}
             </span>
             <span className="t-callout tone-secondary">{call.reason}</span>
           </Link>
           <span className="list-side">
             <span className="t-footnote list-meta nums">{call.time}</span>
-            {call.callbackTel ? (
+            {call.callbackTel && !call.simulated && !call.fictional ? (
               <a className="icon-btn" href={call.callbackTel} aria-label={`${appCopy.call} ${call.caller}`}>
                 <Icon name="phone" />
               </a>

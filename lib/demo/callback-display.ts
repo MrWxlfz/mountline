@@ -6,10 +6,19 @@ export type CallbackView = {
   fictional: boolean
 }
 
-/** 555 numbers are reserved for fiction. Samples and fixture calls use them. */
+/** 555-01xx numbers are fiction. They are shown, and they never get a tel: link. */
 export function fictionalCallback(tail: string | null): CallbackView {
   const end = (last4(tail) ?? "0100").slice(-4)
-  return { display: `(817) 555-${end}`, tel: `tel:+1817555${end}`, fictional: true }
+  const exchange = end.startsWith("01") ? end : `01${end.slice(-2)}`
+  return { display: `(817) 555-${exchange}`, tel: null, fictional: true }
+}
+
+export function dialableTel(tel: string | null, fictional: boolean) {
+  if (!tel || fictional) return null
+  const digits = tel.replace(/\D/g, "")
+  const national = digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits
+  if (national.length === 10 && national.slice(3, 6) === "555") return null
+  return tel
 }
 
 /**
@@ -27,6 +36,8 @@ export function presentCallback(input: {
   const digits = (row?.value ?? "").replace(/\D/g, "")
   if (digits.length === 10 || (digits.length === 11 && digits.startsWith("1"))) {
     const e164 = digits.length === 10 ? `1${digits}` : digits
+    const national = e164.slice(1)
+    if (national.slice(3, 6) === "555") return { display: displayPhone(`+${e164}`), tel: null, fictional: true }
     return { display: displayPhone(`+${e164}`), tel: `tel:+${e164}`, fictional: false }
   }
   if (input.last4) return { display: `(•••) •••-${input.last4}`, tel: null, fictional: false }

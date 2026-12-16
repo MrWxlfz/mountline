@@ -15,7 +15,7 @@ export function Overview({ view }: { view: OwnerView }) {
       </header>
       <StatusCard slug={view.slug} initial={view.presence} paused={view.paused} />
       {view.callsError ? <CallsError /> : null}
-      {!view.callsError && real === 0 ? (
+      {!view.callsError && real === 0 && view.examples.length === 0 ? (
         <EmptyState title={appCopy.noCallsTitle} body={appCopy.noCallsBody} />
       ) : null}
       {view.callbacks.length > 0 ? (
@@ -35,8 +35,9 @@ export function Overview({ view }: { view: OwnerView }) {
       {view.examples.length > 0 ? (
         <section className="group">
           <h2 className="t-footnote group-label">{appCopy.examples}</h2>
-          <CallRows slug={view.slug} calls={view.examples.slice(0, 5)} />
-          <p className="list-footer t-footnote tone-secondary">{appCopy.examplesFooter}</p>
+          {real === 0 ? <p className="t-callout group-note">{appCopy.examplesIntro}</p> : null}
+          <CallRows slug={view.slug} calls={view.examples.slice(0, 5)} exampleGroup />
+          {real > 0 ? <p className="list-footer t-footnote tone-secondary">{appCopy.examplesFooter}</p> : null}
         </section>
       ) : null}
     </>

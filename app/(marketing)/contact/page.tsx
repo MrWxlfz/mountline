@@ -15,21 +15,19 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const initialStatus = preview === "success" ? "success" : preview === "error" ? "error" : "idle"
   return (
     <PublicPage fresh>
-      <section className="hero">
+      <section className="contact">
         <Liquid variant="hero" />
         <Container size="text">
-          <div className="hero-copy">
-            <h1 className="t-title-1">{site.contact.title}</h1>
-            <p className="t-lead">{site.contact.lead}</p>
+          <div className="contact-in">
+            <div className="contact-head">
+              <h1 className="t-title-1">{site.contact.title}</h1>
+              <p className="t-lead">{site.contact.lead}</p>
+            </div>
+            <ContactForm initialInterest={query.interest} initialStatus={initialStatus} initialName={initialStatus === "success" ? "Jordan" : ""} />
+            <p className="t-footnote tone-secondary">
+              {copy.prefer} <a className="text-link" href={mailtoHref}>{site.contact.email}</a>
+            </p>
           </div>
-        </Container>
-      </section>
-      <section className="section">
-        <Container size="text">
-          <ContactForm initialInterest={query.interest} initialStatus={initialStatus} initialName={initialStatus === "success" ? "Jordan" : ""} />
-          <p className="t-body">
-            {copy.prefer} <a className="text-link" href={mailtoHref}>{site.contact.email}</a>
-          </p>
         </Container>
       </section>
     </PublicPage>

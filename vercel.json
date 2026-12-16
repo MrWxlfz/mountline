@@ -1,5 +1,5 @@
 {
-  "installCommand": "pnpm install --no-frozen-lockfile",
+  "installCommand": "npm ci",
   "crons": [
     {
       "path": "/api/cron/inquiry-email",

@@ -1,0 +1,35 @@
+{
+  "sources": [
+    "styles/tokens.css",
+    "styles/base.css",
+    "styles/liquid.css"
+  ],
+  "inlineStyleProperties": ["transform", "opacity"],
+  "notes": "Inline styles may also set custom properties (--*). Everything else that sets color, size, spacing, radius, shadow, or font fails the check. Sources above are the only files allowed to contain color and radius literals.",
+  "exclude": [
+    "app/(marketing)/(public-receptionist)/**",
+    "app/(marketing)/inquiry/**",
+    "app/(marketing)/luke/**",
+    "app/(marketing)/privacy/**",
+    "app/(marketing)/team/**",
+    "app/(marketing)/websites/**",
+    "app/(marketing)/marketing.css",
+    "app/(marketing)/layout.tsx",
+    "app/demo/**",
+    "app/event/**",
+    "app/id/**",
+    "app/work/**",
+    "app/globals.css",
+    "app/opengraph-image.tsx",
+    "components/demo/**",
+    "components/event/**",
+    "components/receptionist-portal/**",
+    "components/sign-in/**",
+    "components/site/**",
+    "components/surface/**",
+    "components/ui/**",
+    "components/auth/**",
+    "components/brand/account-shell.tsx",
+    "components/theme-provider.tsx"
+  ]
+}

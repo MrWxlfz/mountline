@@ -31,9 +31,9 @@ export const site = {
 
   contact: {
     email: "hello@mountline.dev",
-    title: "Say hello.",
-    lead: "Trying Sam, or need a website or a Google listing? Send a note. I'll write back.",
-    note: "For websites or Google listings, you can email me directly. No form needed."
+    title: "Tell me about your business.",
+    lead: "Questions about Sam, a website, or your Google listing all start here.",
+    note: "Prefer email? hello@mountline.dev",
   },
 
   // The example business in every mockup. Labeled in the footer; never presented as a client.
@@ -71,12 +71,12 @@ export const site = {
   sam: {
     early: "Early access",
     hear: "Hear Sam",
-    try: "Try Sam free",
+    try: "Try Sam free during early access",
     number: "(817) 482-0677",
     tel: "tel:+18174820677",
     title: "For the calls you can't get to.",
     lead: "Missed calls are missed jobs. Sam picks up in your business's name, takes down what the caller needs, and sends you the details so you can call back.",
-    note: "Call Sam at (817) 482-0677 and talk like a customer would. Sam works for North Texas Air, a pretend heating and air company. You'll be talking to an AI, and calls to this line are recorded.",
+    note: "Call Sam at (817) 482-0677 and talk like a customer would. Sam works for North Texas Air, a fictional HVAC business. You'll be talking to an AI, and calls to this line are recorded.",
     trust: "Early access · Hear it before you decide · Switch back anytime",
     fallback: ["If Sam doesn't pick up, ", "send the form", " and I'll get back to you."],
     example: "Here's the idea",
@@ -106,7 +106,7 @@ export const site = {
     closing: "Hear it for yourself.",
     pageTitle: "For the calls you can't get to.",
     pageLead: "Sam answers calls when you can't, finds out what the caller needs, and sends you the details. It's early access, so I'll tell you what works today and what I'm still testing.",
-    pageNote: "Call Sam at (817) 482-0677. You'll reach Sam at North Texas Air, a pretend heating and air company. Try it like a real customer would: ask about a broken AC, ask for a callback. Sam will tell you it's a demo line and that calls are recorded.",
+    pageNote: "Call Sam at (817) 482-0677. You'll reach Sam at North Texas Air, a fictional HVAC business. Try it like a real customer would: ask about a broken AC, ask for a callback. Sam will tell you it's a demo line and that calls are recorded.",
     today: ["What Sam does today.", "Takes down the request and sends it to you. What Sam doesn't do yet: book jobs, quote prices, or take payments."],
     faq: [
       ["Will callers know it's an AI?", "Yes. Sam tells callers it's an AI and that calls are recorded. On the demo line, Sam says: \"...this is Sam. This is a demo line, and calls are recorded.\""],
@@ -372,6 +372,7 @@ export const site = {
     contactTitle: "Contact",
     privacy: "Privacy",
     area: "Keller · Southlake · DFW",
+    blurb: "Websites, Google listings and Sam for local businesses in Keller, Texas.",
     login: "Client login",
     loginHref: "/id",
   },
@@ -487,9 +488,107 @@ export const site = {
   },
 
   metadata: {
-    title: "A Keller business, easy to find. | Mountline",
-    description: "Websites that feel like you. Google listings people actually find. And Sam, who picks up when you can't. All built right here in Keller.",
+    title: "Mountline · Get found. Get chosen.",
+    description: "I build websites, set up Google listings, and run Sam, an AI receptionist, for local businesses in Keller and North Texas.",
   },
+
+  homePage: {
+    title: "Get found. Get chosen.",
+    lead: "I build websites, set up Google listings, and run Sam, an AI receptionist, for local businesses in Keller and North Texas.",
+    primary: "Talk to Luke",
+    primaryHref: "/contact",
+    secondary: "Call the demo line",
+    disclosure: "Demo line: (817) 482-0677. You'll talk to Sam, an AI receptionist, at a fictional HVAC business. Calls are recorded.",
+    servicesTitle: "Three ways to bring in more business",
+    services: [
+      {
+        title: "Websites",
+        body: "A fast, clear site written with you, built for phones first. Hours, services and how to reach you, where people look.",
+        href: "/websites",
+        link: "See websites",
+      },
+      {
+        title: "Google listing",
+        body: "Your Business Profile set up and verified, with the right hours, photos, categories and services. I won't promise a ranking. I'll make sure everything is right.",
+        href: "/websites#google",
+        link: "See Google listings",
+      },
+      {
+        title: "Sam, AI receptionist",
+        aside: "Early access",
+        body: "When you can't get to the phone, Sam answers in your business's name, answers common questions, takes a message or transfers the call, and sends you what the caller needed.",
+        href: "/receptionist",
+        link: "How Sam works",
+      },
+    ],
+    howTitle: "How it works",
+    how: [
+      ["We talk.", "Tell me about your business and what isn't working. Email or a short call."],
+      ["I build it.", "You get a private preview as soon as there's something to see. Nothing goes live until you approve it."],
+      ["I stay on it.", "When your hours, menu or plans change, send me a message."],
+    ],
+    aboutTitle: "I'm Luke.",
+    about: [
+      "I'm 15 and I live in Keller. I started Mountline because a lot of great local businesses are hard to find online: wrong hours, slow sites, phones that ring out.",
+      "I oversee every project myself. I use AI assistants for some behind-the-scenes work. If one ever writes to you, it says so, and I check everything before it goes out.",
+    ],
+    aboutNote: "Based in Keller. Working with businesses in Southlake, Roanoke, Trophy Club, Colleyville and Grapevine.",
+    closeTitle: "Tell me about your business.",
+    closeNote: "Or email hello@mountline.dev.",
+    exampleLabel: "Example",
+    exampleCaption: "Example. This is the summary Sam sends after a call to the demo line.",
+    example: {
+      kicker: "New message from Sam",
+      time: "Today, 9:12 AM",
+      name: "Maya R.",
+      summary: "Her AC stopped cooling this morning. She'd like someone out today if possible.",
+      rows: [
+        ["Callback", "(817) ••••-••42"],
+        ["Best time", "This afternoon"],
+        ["Address", "Keller, near Bear Creek Pkwy"],
+        ["Outcome", "Took a message"],
+      ],
+    },
+  },
+
+  contactPage: {
+    interestsLabel: "What can I help with?",
+    interests: [
+      ["sam", "Sam, AI receptionist"],
+      ["website", "Website"],
+      ["google", "Google listing"],
+      ["other", "Something else"],
+    ],
+    name: "Name",
+    business: "Business name",
+    email: "Email",
+    phone: "Phone",
+    trade: "Type of business",
+    message: "Anything I should know?",
+    messageHint: "Optional, unless Something else is your only choice.",
+    heard: "How did you hear about Mountline?",
+    send: "Send",
+    sending: "Sending…",
+    privacy: "I'll only use this to reply to you.",
+    privacyLink: "Privacy",
+    success: "Thanks, {first}. You'll get a confirmation email, and I'll reply.",
+    successSam: "Want to hear Sam now? Call (817) 482-0677.",
+    error: "Couldn't send that. Email hello@mountline.dev and I'll take it from there.",
+    prefer: "Prefer email?",
+    pricing: "Pricing on request.",
+  },
+} as const
+
+export const generalAcknowledgment = {
+  subject: "Got your note",
+  text: `Hi {first name},
+
+Thanks for writing. I have your note, and I'll reply.
+
+If this wasn't you, or you'd rather not hear from us, just reply and let us know.
+
+Luke Nordin
+Mountline · mountline.dev · hello@mountline.dev`,
 } as const
 
 export const samAcknowledgment = {
@@ -498,7 +597,7 @@ export const samAcknowledgment = {
 
 Thanks for asking to try Sam, the AI receptionist from Mountline. Your request came through, and we're on it. Luke will reach out soon to set up a quick walkthrough call.
 
-Want to hear Sam in the meantime? Call (817) 482-0677. It's a demo line for a pretend heating and air company, and calls are recorded.
+Want to hear Sam in the meantime? Call (817) 482-0677. It's a demo line for a fictional HVAC business, and calls are recorded.
 
 If this wasn't you, or you'd rather not hear from us, just reply and let us know.
 

@@ -2,12 +2,16 @@
 
 Mountline Studio is a real small-team website and digital systems business.
 
-## Brand and copy
-- Use "Mountline" in normal site copy. The logo is lowercase "mountline": the ridge mark plus Figtree 600 (`components/brand/wordmark.tsx`). The old triangle mark is retired.
-- Public marketing pages (`/`, `/luke`, `/receptionist`) speak as Luke, in first person ("I", "me", "my"). Mentioning that he's 15 and lives in Keller is intentional (Luke's call); don't mention school, summer, friends, or side hustle.
-- Team and demo copy keeps "we", "our", and "Mountline". Mountline ID follows docs/design/id-reference.html.
-- Public copy lives in `content/site.ts` (and the server-only `content/receptionist.ts`); Luke edits it directly.
-- Avoid corporate filler and AI-agency cringe.
+## Design system (read first)
+- `DESIGN.md` at the repo root is the single source of truth for type, spacing, color, radii, motion, components, accessibility and copy. Read it before any UI or copy change.
+- Use tokens from `styles/tokens.css` and primitives from `components/system/`. Don't add colors, font sizes, radii, shadows, durations or breakpoints in page code. `npm run check:design` fails the build on those, on arbitrary Tailwind values (`text-[13px]`, `bg-[#…]`, `p-[7px]`, `rounded-[…]`), and on inline styles that set design values. The allowlist is only `scripts/design-token-allowlist.json` (token sources, plus `transform`, `opacity`, and CSS variables). Legacy files still excluded are listed there; don't add a new screen to that list to make it pass.
+- The violet/burgundy gradient (`<Liquid />`) appears only where DESIGN.md §4.3 allows: marketing heroes, the home closing band, onboarding/sign-in, OG images.
+- Green (`--live`) means live/active only. Red (`--danger`) means destructive or error only.
+- Copy follows DESIGN.md §10: plain English, sentence case, verb-first labels, Sam's real capabilities only, the approved "Try Sam free during early access." wording, no testimonials, stats or guarantees. The demo disclosure says "fictional HVAC business", not a pretend company. Don't promise a response time.
+- Public marketing pages speak as Luke, in first person. Mentioning that he's 15 and lives in Keller is intentional; don't mention school, summer, friends, or side hustle. The client app and admin say "we" for Mountline. Public copy lives in `content/site.ts`; client-app copy lives in `content/app.ts`.
+- The logo is lowercase "mountline": the ridge mark plus the wordmark SVG in `components/brand/wordmark.tsx`. Figtree is not a page webfont. The old triangle mark is retired. Pills are retired; buttons are rounded rectangles.
+- Change the system by editing DESIGN.md first, in its own commit, with the reason.
+- UI changes ship with screenshots at 390/768/1280/1440 in light and dark, plus empty, loading and error states.
 
 ## Architecture
 - Public website: `/`
@@ -28,17 +32,6 @@ Mountline Studio is a real small-team website and digital systems business.
 - Do not show public signup.
 - Do not call team tools "client login".
 - Do not show the demo portal or team tools to clients.
-
-## Current priorities
-- Do not redesign the whole site.
-- Make targeted production fixes.
-- Add metadata/favicon/Open Graph.
-- Remove unclear stats like `0` and `100%`.
-- Make homepage text say "Mountline" with proper capitalization.
-- Build and improve the admin demo portal.
-- Add manual payment link support.
-- Add simple Supabase support messages.
-- Public pages follow `docs/design/` (light only, black ink, the reference HTML files are the spec). The demo portal keeps its own theme.
 
 ## Review guidelines
 - Verify auth route protection.

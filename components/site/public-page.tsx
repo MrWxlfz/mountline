@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { site } from "@/content/site"
-import { Nav } from "./nav"
-import { Footer } from "./footer"
+import { SiteFooter, SiteNav } from "@/components/system/nav"
 import { RevealObserver } from "./reveal-observer"
 import { PlaceholderWarning } from "./placeholder-warning"
 import { FirstTouch } from "./first-touch"
@@ -18,19 +17,20 @@ export function pageMetadata(path: string, headline: string, description: string
   }
 }
 
-export function PublicPage({ children, home = false, example = false }: {
+export function PublicPage({ children, fresh = false }: {
   children: React.ReactNode
+  fresh?: boolean
   home?: boolean
   example?: boolean
 }) {
   return (
-    <div className="ml-surface ml-site sf">
-      <a href="#main-content" className="sf-skip">{site.skip}</a>
-      <Nav home={home} />
-      <main id="main-content" tabIndex={-1}>{children}</main>
-      <Footer example={example} />
+    <div className="ml-system">
+      <a className="skip" href="#content">{site.skip}</a>
+      <SiteNav />
+      <main id="content" tabIndex={-1} className={fresh ? undefined : "ml-surface ml-site sf"}>{children}</main>
+      <SiteFooter />
       <FirstTouch />
-      <RevealObserver />
+      {fresh ? null : <RevealObserver />}
       <PlaceholderWarning content={site} />
     </div>
   )

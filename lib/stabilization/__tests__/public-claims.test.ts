@@ -16,12 +16,12 @@ test("the homepage describes the whole offer, labels its example, and claims not
   ])
   // Copy is Luke's to change (content/site.ts); this checks structure and claims, not wording.
   assert.match(content, /tel:\s*"tel:\+18174820677"/)
-  let previous = -1
-  for (const section of ["Hero", "Problem", "Offers", "Keller", "Founder", "FinalCta"]) {
-    const position = page.indexOf(`<${section}`)
-    assert.ok(position > previous, section)
-    previous = position
-  }
+  assert.match(content, /Talk to Luke/)
+  assert.match(page, /home\.primaryHref/)
+  assert.match(page, /id="services"/)
+  assert.match(page, /id="how"/)
+  assert.match(page, /id="about"/)
+  assert.doesNotMatch(page, /<Problem|<Offers|<Keller|<FinalCta/)
   const receptionist = await read("app/(marketing)/(public-receptionist)/receptionist/page.tsx")
   for (const section of ["Hero", "HowSamWorks", "Trial", "RequestSection", "Faq"]) {
     assert.ok(receptionist.includes(`<${section}`), section)

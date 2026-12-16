@@ -2,39 +2,21 @@
 
 import { useState } from "react"
 import { completeOwnerIntro } from "@/app/o/actions"
-import { MountlineMark } from "@/components/brand/wordmark"
+import { Mark } from "@/components/brand/wordmark"
+import { appCopy } from "@/content/app"
+import { Liquid } from "@/components/system/liquid"
 import { installReady, rememberInstallPrompt, runInstall, ShareMark } from "@/components/owner/install"
 
 const KEY = "ml-owner-onboarded"
-
-function asksPhrase(asks: string) {
-  const parts = asks.split(", ").map((part) => part.trim()).filter(Boolean)
-    .map((part) => part.charAt(0).toLowerCase() + part.slice(1))
-  if (parts.length === 0) return "the details you set"
-  if (parts.length === 1) return parts[0]
-  return `${parts.slice(0, -1).join(", ")}, and ${parts[parts.length - 1]}`
-}
 
 export function onboardingKey(slug: string) {
   return `${KEY}:${slug}`
 }
 
-export function OwnerOnboarding({
-  slug,
-  owner,
-  shop,
-  asks,
-  onDone,
-}: {
-  slug: string
-  owner: string
-  shop: string
-  asks: string
-  onDone: () => void
-}) {
+export function OwnerOnboarding({ slug, owner, shop, onDone }: { slug: string; owner: string; shop: string; asks?: string; onDone: () => void }) {
   const [step, setStep] = useState(0)
-  const [leaving, setLeaving] = useState(false)
   const [android, setAndroid] = useState(false)
+  const name = owner.trim() || "there"
 
   function close() {
     try {
@@ -43,8 +25,7 @@ export function OwnerOnboarding({
       // The tour can show again on this device.
     }
     void completeOwnerIntro(slug)
-    setLeaving(true)
-    window.setTimeout(onDone, 220)
+    onDone()
   }
 
   function next() {
@@ -57,57 +38,42 @@ export function OwnerOnboarding({
     if (step === 1) setAndroid(installReady())
   }
 
-  const name = owner.trim() || "there"
-
   return (
-    <div className="own-tour" data-leave={leaving ? "true" : "false"}>
-      <div className="own-tour-bar">
-        <span className="own-dots" aria-hidden="true">
-          {[0, 1, 2, 3].map((dot) => <i key={dot} data-on={dot === step ? "true" : "false"} />)}
-        </span>
-        {step < 3 ? <button type="button" className="own-tour-skip" onClick={close}>Skip</button> : <span />}
-      </div>
-      <div className="own-tour-slide" key={step}>
+    <div className="auth" role="dialog" aria-label="Welcome">
+      <Liquid variant="full" />
+      <section className="auth-in">
+        <p className="t-footnote tone-secondary">{step + 1} of 4</p>
         {step === 0 ? (
           <>
-            <MountlineMark className="own-mark" />
-            <h2>Hi {name}</h2>
-            <p>Meet Sam for {shop}.</p>
+            <Mark />
+            <h2 className="t-title-1">{appCopy.onboarding.hi.replace("{name}", name)}</h2>
+            <p className="t-body">{appCopy.onboarding.meet.replace("{shop}", shop)}</p>
           </>
         ) : null}
         {step === 1 ? (
           <>
-            <h2>What Sam does</h2>
-            <ul>
-              <li>He answers this demo line.</li>
-              <li>He collects {asksPhrase(asks)}.</li>
-              <li>He doesn’t book, quote prices, or text.</li>
-            </ul>
+            <h2 className="t-title-2">{appCopy.onboarding.does}</h2>
+            <p className="t-body">{appCopy.onboarding.doesBody}</p>
           </>
         ) : null}
         {step === 2 ? (
           <>
-            <h2>Add to Home Screen</h2>
-            {android ? (
-              <p>Install it so the shop opens like an app.</p>
-            ) : (
-              <p>In Safari, tap <ShareMark /> Share, then Add to Home Screen.</p>
-            )}
+            <h2 className="t-title-2">{appCopy.onboarding.home}</h2>
+            {android ? <p className="t-body">Install it so the shop opens like an app.</p> : <p className="t-body">In Safari, tap <ShareMark /> Share, then Add to Home Screen.</p>}
           </>
         ) : null}
         {step === 3 ? (
           <>
-            <h2>You’re set</h2>
-            <p>This is {shop}.</p>
+            <h2 className="t-title-2">{appCopy.onboarding.ready}</h2>
+            <p className="t-body">This is {shop}.</p>
           </>
         ) : null}
-      </div>
-      <div className="own-tour-actions">
-        {step === 2 && android ? (
-          <button type="button" className="own-cta" onClick={() => { void runInstall() }}>Install</button>
-        ) : null}
-        <button type="button" className="own-cta" onClick={next}>{step === 3 ? "Open" : "Next"}</button>
-      </div>
+        <div className="stack gap-2">
+          {step === 2 && android ? <button className="btn" data-variant="secondary" type="button" onClick={() => { void runInstall() }}>Install</button> : null}
+          <button className="btn" data-variant="primary" data-size="lg" type="button" onClick={next}>{step === 3 ? "Open" : appCopy.onboarding.next}</button>
+          {step < 3 ? <button className="btn" data-variant="ghost" type="button" onClick={close}>{appCopy.onboarding.skip}</button> : null}
+        </div>
+      </section>
     </div>
   )
 }

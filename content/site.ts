@@ -66,7 +66,7 @@ export const site = {
   faq: "FAQ",
   allQuestions: "See all questions",
   websiteQuestion: "How much does a website cost?",
-  websiteAnswer: "Website, from $230. Designed and written with you. Fast and easy to use on a phone. Hosting and small edits: $25/month.",
+  websiteAnswer: "Pricing on request. Designed and written with you, fast on a phone, and hosting and small edits are included in the price I send you.",
 
   sam: {
     early: "Early access",
@@ -158,16 +158,16 @@ export const site = {
 
   websites: {
     title: "A website that does your business justice.",
-    lead: "I build websites, set up Google listings, and run local ads for businesses around Keller. The work is great in person. It should look that way when someone searches.",
+    lead: "I build websites and set up Google listings for businesses around Keller. The work is great in person. It should look that way when someone searches.",
     ask: "Ask about yours",
     eyebrow: "Also from Mountline",
     shortTitle: "Websites and Google listings that do your business justice",
-    intro: "I build websites, set up Google listings, and run local Facebook and Instagram ads for businesses around Keller. I'll give you a flat price in writing before I start.",
+    intro: "I build websites and set up Google listings for businesses around Keller. Pricing on request. I'll give you a flat price in writing before I start.",
     see: "See websites",
     examples: "Example projects",
     message: "Message from Dana",
     faq: [
-      ["How much does it cost?", "Starting prices are listed above. After we talk, I'll send you the exact scope and price to approve before anything starts."],
+      ["How much does it cost?", "Pricing on request. After we talk, I'll send you the exact scope and price to approve before anything starts."],
       ["How long does it take?", "It depends on the project. I'll give you a realistic timeline before we start, and I'll let you know right away if anything changes."],
       ["Do I need to write the website myself?", "Nope! I'll ask you a few questions, write a first draft in your voice, and we'll adjust it until it feels right."],
       ["Can you fix my current website?", "Yes. Some sites need a rebuild, and some just need a few things fixed. Send me the link and I'll give you my honest take."],
@@ -228,12 +228,11 @@ export const site = {
 
   what: {
     eyebrow: "What I do",
-    lead: "A website, a Google listing, and local ads should do one job: help people find a business and decide to come in. I set them up so they work together.",
+    lead: "A website and a Google listing should do one job: help people find a business and decide to come in. I set them up so they work together.",
     feats: [
       { icon: "phone", label: "Built for phones first" },
       { icon: "chat", label: "Written in your voice" },
       { icon: "pin", label: "Google Business Profile setup" },
-      { icon: "ads", label: "Local Facebook & Instagram ads" },
       { icon: "camera", label: "Photos of your actual place" },
       { icon: "call", label: "AI call answering", soon: "Early access" },
     ],
@@ -269,20 +268,6 @@ export const site = {
         ],
         result: "Everything on the listing is accurate now, so customers can trust what they see.",
         footNote: "I won't promise you a ranking. I'll make sure everything is right.",
-      },
-      {
-        key: "ads",
-        tab: "Ads",
-        title: "Facebook & Instagram ads",
-        sub: "A good reason for your neighbors to stop scrolling.",
-        chips: [{ label: "Demo", live: true }, { label: "Example business" }],
-        steps: [
-          "Showed them to people who live nearby",
-          "Stayed within the budget Dana set",
-          "Made it easy to order or ask a question",
-        ],
-        result: "A simple local campaign with a clear offer, the right audience, and a budget Dana controls.",
-        footNote: "Nothing gets spent without your OK.",
       },
       {
         key: "call",
@@ -335,26 +320,17 @@ export const site = {
       {
         key: "web",
         name: "Website",
-        before: "from",
-        price: "$230",
-        includes: ["Designed and written with you", "Fast and easy to use on a phone", "Hosting and small edits: $25/month"],
+        price: "Pricing on request",
+        includes: ["Designed and written with you", "Fast and easy to use on a phone", "Hosting and small edits"],
       },
       {
         key: "map",
         name: "Google listing",
-        price: "$100",
-        after: "one time",
+        price: "Pricing on request",
         includes: ["Setup and verification help", "Accurate hours, photos, and services", "Linked to your website"],
       },
-      {
-        key: "ads",
-        name: "Facebook & Instagram ads",
-        price: "$150",
-        after: "/ month + ad spend",
-        includes: ["Ads made from your real work", "Aimed at people nearby", "Cancel anytime"],
-      },
-    ] as readonly { key: "web" | "map" | "ads"; name: string; before?: string; price: string; after?: string; includes: readonly string[] }[],
-    note: "Every project gets a flat price in writing before I start, so there are no surprises on the invoice. Ad spend goes straight to Meta, never through me.",
+    ] as readonly { key: "web" | "map"; name: string; before?: string; price: string; after?: string; includes: readonly string[] }[],
+    note: "Every project gets a flat price in writing before I start, so there are no surprises on the invoice.",
   },
 
   about: {
@@ -421,7 +397,6 @@ export const site = {
       items: [
         { key: "web", title: "Websites", body: "Fast on a phone, written with you, and easy to book from." },
         { key: "map", title: "Google listing", body: "Hours, photos, and services set up right so people nearby find you." },
-        { key: "ads", title: "Facebook & Instagram ads", body: "Ads made from your real work." },
         { key: "call", title: "AI receptionist", soon: "Early access", body: "Answers the calls you miss and writes up what each caller needs." },
       ] as readonly { key: "web" | "map" | "ads" | "call"; title: string; soon?: string; body: string }[],
     },

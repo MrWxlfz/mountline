@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
 import { completeOwnerIntro } from "@/app/o/actions"
 import { Mark } from "@/components/brand/wordmark"
 import { appCopy } from "@/content/app"
@@ -13,17 +13,51 @@ export function onboardingKey(slug: string) {
   return `${KEY}:${slug}`
 }
 
+const tourListeners = new Set<() => void>()
+
+function readTour(slug: string) {
+  try {
+    return localStorage.getItem(onboardingKey(slug)) !== "1"
+  } catch {
+    return false
+  }
+}
+
+export function dismissOwnerTour(slug: string) {
+  try {
+    localStorage.setItem(onboardingKey(slug), "1")
+  } catch {
+    // The tour can show again on this device.
+  }
+  for (const listener of tourListeners) listener()
+}
+
+/** Server and the hydration render stay false. The client snapshot reads localStorage after that. */
+export function useOwnerTour(slug: string) {
+  return useSyncExternalStore(
+    (listener) => {
+      tourListeners.add(listener)
+      return () => tourListeners.delete(listener)
+    },
+    () => readTour(slug),
+    () => false,
+  )
+}
+
 export function OwnerOnboarding({ slug, owner, shop, onDone }: { slug: string; owner: string; shop: string; asks?: string; onDone: () => void }) {
   const [step, setStep] = useState(0)
   const [android, setAndroid] = useState(false)
   const name = owner.trim() || "there"
 
-  function close() {
-    try {
-      localStorage.setItem(onboardingKey(slug), "1")
-    } catch {
-      // The tour can show again on this device.
+  useEffect(() => {
+    const previous = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    return () => {
+      document.body.style.overflow = previous
     }
+  }, [])
+
+  function close() {
     void completeOwnerIntro(slug)
     onDone()
   }
@@ -39,7 +73,7 @@ export function OwnerOnboarding({ slug, owner, shop, onDone }: { slug: string; o
   }
 
   return (
-    <div className="auth" role="dialog" aria-label="Welcome">
+    <div className="auth" data-overlay="true" role="dialog" aria-modal="true" aria-label="Welcome">
       <Liquid variant="full" />
       <section className="auth-in">
         <p className="t-footnote tone-secondary">{step + 1} of 4</p>

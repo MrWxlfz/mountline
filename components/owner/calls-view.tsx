@@ -1,5 +1,6 @@
 import { appCopy } from "@/content/app"
-import { EmptyState, ErrorState } from "@/components/system/feedback"
+import { EmptyState } from "@/components/system/feedback"
+import { CallsError } from "./calls-error"
 import type { CallRow, OwnerView } from "@/lib/demo/owner-view"
 import { CallRows } from "./call-row"
 import { DoneControl } from "./done-control"
@@ -21,7 +22,7 @@ export function CallsView({ view, filter }: { view: OwnerView; filter: "callback
           <Link href={`/o/${view.slug}/calls?filter=all`} className="t-label" data-on={filter === "all" ? "true" : "false"} aria-current={filter === "all" ? "page" : undefined}>{appCopy.all}</Link>
         </div>
       </header>
-      {view.callsError ? <ErrorState title={appCopy.couldntLoad} body={appCopy.tryAgain} /> : null}
+      {view.callsError ? <CallsError /> : null}
       {!view.callsError && shown.length === 0 ? (
         <EmptyState
           title={filter === "callback" ? appCopy.caughtUp : appCopy.noCallsTitle}

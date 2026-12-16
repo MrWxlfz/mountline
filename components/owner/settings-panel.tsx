@@ -146,6 +146,7 @@ export function HelpPanel({ view }: { view: OwnerView }) {
         <ul>
           {appCopy.can.map((item) => <li key={item} className="t-body">{item}</li>)}
         </ul>
+        <h3 className="t-headline subhead">{appCopy.doesntYet}</h3>
         <ul>
           {appCopy.cannot.map((item) => <li key={item} className="t-body">{item}</li>)}
         </ul>

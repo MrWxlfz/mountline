@@ -39,7 +39,7 @@ test("the homepage describes the whole offer, labels its example, and claims not
   // No stats, ratings, reviews, or client logos.
   assert.doesNotMatch(content, /\d\s?%|★|\brated\b|\breviews?\b|testimonial|trusted by|clients served/i)
   // Prices are plain dollar figures or placeholders (the production build refuses to ship placeholders).
-  for (const [, price] of content.matchAll(/^        price: "([^"]+)",$/gm)) assert.match(price, /^(\$[\d,]+|\[[A-Z]+ \$___\])$/)
+  for (const [, price] of content.matchAll(/^        price: "([^"]+)",$/gm)) assert.match(price, /^(\$[\d,]+|\[[A-Z]+ \$___\]|Pricing on request)$/)
   assert.match(hero, /<h1>/)
   assert.doesNotMatch(hero, /"use client"|className="hero-copy rv"/)
   assert.doesNotMatch(css, /\.hero-copy[^{}]*\{[^}]*opacity:0/)

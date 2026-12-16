@@ -1,5 +1,6 @@
 import { appCopy } from "@/content/app"
-import { EmptyState, ErrorState } from "@/components/system/feedback"
+import { EmptyState } from "@/components/system/feedback"
+import { CallsError } from "./calls-error"
 import type { OwnerView } from "@/lib/demo/owner-view"
 import { CallRows } from "./call-row"
 import { StatusCard } from "./status-card"
@@ -13,7 +14,7 @@ export function Overview({ view }: { view: OwnerView }) {
         <h1 className="t-title-1">{view.shop}</h1>
       </header>
       <StatusCard slug={view.slug} initial={view.presence} paused={view.paused} />
-      {view.callsError ? <ErrorState title={appCopy.couldntLoad} body={appCopy.tryAgain} /> : null}
+      {view.callsError ? <CallsError /> : null}
       {!view.callsError && real === 0 ? (
         <EmptyState title={appCopy.noCallsTitle} body={appCopy.noCallsBody} />
       ) : null}

@@ -8,6 +8,7 @@ import { appCopy } from "@/content/app"
 import { AI_RECORDING_DISCLOSURE } from "@/lib/demo/disclosure"
 import { shortDayLabels, type DayHours } from "@/lib/demo/hours"
 import type { OwnerView } from "@/lib/demo/owner-view"
+import type { ReceptionSection } from "@/lib/demo/reception-sections"
 import { demoVoices } from "@/lib/demo/schema"
 import { personalities, type PersonalityId } from "@/lib/receptionist/studio/personalities"
 import { Button } from "@/components/system/button"
@@ -16,19 +17,15 @@ import { Switch } from "@/components/system/choice"
 import { ConfirmDialog } from "@/components/system/overlay"
 import { StatusDot } from "@/components/system/feedback"
 
-const sections = ["greeting", "hours", "answers", "services", "handling"] as const
-export type ReceptionSection = (typeof sections)[number]
-
-export function isReceptionSection(value: string): value is ReceptionSection {
-  return (sections as readonly string[]).includes(value)
-}
-
 export function ReceptionistHome({ view }: { view: OwnerView }) {
   const router = useRouter()
   const [paused, setPaused] = useState(view.paused)
   const [confirm, setConfirm] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [pending, start] = useTransition()
+  const blocked = !paused && (view.presence.state === "off" || view.presence.state === "unset")
+  const answering = !paused && !blocked
+  const switchLabel = answering ? appCopy.answering : paused ? appCopy.switchPaused : appCopy.switchOff
   const rows = [
     [appCopy.greeting, view.settings.greetingTail, "greeting"],
     [appCopy.hours, view.hoursLabel, "hours"],
@@ -60,10 +57,11 @@ export function ReceptionistHome({ view }: { view: OwnerView }) {
       <section className="group">
         <div className="list">
           <div className="list-main">
-            <StatusDot state={paused ? "paused" : view.presence.state === "answering" ? "live" : view.presence.state === "off" ? "off" : "unset"} label={paused ? "Sam is paused" : view.presence.label} />
-            <Switch label={appCopy.answering} checked={!paused} disabled={pending} onCheckedChange={(on) => (on ? turn(false) : setConfirm(true))} />
+            <StatusDot state={paused ? "paused" : view.presence.state === "answering" || view.presence.state === "call" ? "live" : view.presence.state === "off" ? "off" : view.presence.state === "paused" ? "paused" : "unset"} label={paused ? "Sam is paused" : view.presence.label} />
+            <Switch label={switchLabel} checked={answering} disabled={pending || blocked} onCheckedChange={(on) => (on ? turn(false) : setConfirm(true))} />
           </div>
         </div>
+        {blocked ? <p className="list-footer t-footnote tone-secondary">{view.presence.detail}</p> : null}
         {error ? <p className="t-footnote tone-danger" role="alert">{error}</p> : null}
       </section>
       <section className="group">

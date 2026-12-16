@@ -25,7 +25,8 @@ const colorRe = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(/
 const fontSizeRe = /font-size\s*:\s*\d/
 const platformColorRe = /themeColor|theme_color|background_color/
 const arbitraryRe = /-\[(?!var\(--)[^\]]+\]/
-const styleAttrRe = /style=\{\{([\s\S]*?)\}\}|style="([^"]*)"/g
+const styleAttrRe = /style="([^"]*)"/g
+const offScaleRe = /(?:^|[\s"'`])(?:[a-z0-9-]+:)*(?:text-(?:xs|sm|base|lg|xl|[2-9]xl)|rounded(?:-(?:none|sm|md|lg|xl|2xl|3xl|full))?|shadow(?:-(?:sm|md|lg|xl|2xl|inner|none))?|(?:p|px|py|pt|pr|pb|pl|m|mx|my|mt|mr|mb|ml|gap|space-x|space-y)-\d+\.5)(?=$|[\s"'`])/
 const allowedInline = new Set(allow.inlineStyleProperties)
 
 function rawDeclaration(line, property) {
@@ -90,17 +91,90 @@ for (const file of files) {
     if (rawDeclaration(line, "border-radius")) problems.push(`${where} raw border-radius`)
     if (rawDeclaration(line, "box-shadow")) problems.push(`${where} raw box-shadow`)
     if (arbitraryRe.test(line)) problems.push(`${where} arbitrary Tailwind value`)
+    if ((line.includes("className") || line.includes("class=")) && offScaleRe.test(line)) problems.push(`${where} off-scale Tailwind utility`)
   })
   for (const match of text.matchAll(styleAttrRe)) {
-    const body = match[1] ?? match[2] ?? ""
-    const props = [...body.matchAll(/(?:^|[,{\s])(?:"|')?(--)?([A-Za-z][\w-]*)(?:"|')?\s*:/g)]
-    for (const prop of props) {
-      if (prop[1] === "--") continue
-      const name = prop[2].replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
-      if (allowedInline.has(name) || allowedInline.has(prop[2])) continue
-      const design = /color|background|font|padding|margin|gap|radius|shadow|width|height|size|border|inset|top|right|bottom|left|letter|line-height|lineHeight/.test(name)
-      if (design) problems.push(`${rel} inline style sets ${prop[2]}`)
+    checkStyleBody(match[1] ?? "", rel, problems)
+  }
+  scanStyleExpressions(text, rel, problems)
+}
+
+function stripStrings(source) {
+  return source.replace(/`(?:\\.|[^`])*`|"(?:\\.|[^"])*"|'(?:\\.|[^'])*'/g, "''")
+}
+
+function propertyNames(body) {
+  return [...body.matchAll(/(?:^|[,{\s])(?:"|')?(--)?([A-Za-z][\w-]*)(?:"|')?\s*:/g)]
+}
+
+function checkStyleBody(body, rel, problems) {
+  const bare = stripStrings(body)
+  if (/\.\.\./.test(bare)) {
+    problems.push(`${rel} spread inline style`)
+    return
+  }
+  for (const prop of propertyNames(body)) {
+    if (prop[1] === "--") continue
+    const name = prop[2].replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+    if (allowedInline.has(name) || allowedInline.has(prop[2])) continue
+    const design = /color|background|font|padding|margin|gap|radius|shadow|width|height|size|border|inset|top|right|bottom|left|letter|line-height|lineHeight/.test(name)
+    if (design) problems.push(`${rel} inline style sets ${prop[2]}`)
+  }
+}
+
+function readBalanced(text, start) {
+  let depth = 1
+  let quote = null
+  for (let index = start; index < text.length; index += 1) {
+    const char = text[index]
+    if (quote) {
+      if (char === "\\") {
+        index += 1
+        continue
+      }
+      if (quote === "`" && char === "$" && text[index + 1] === "{") {
+        const inner = readBalanced(text, index + 2)
+        if (inner == null) return null
+        index += 1 + inner.length + 1
+        continue
+      }
+      if (char === quote) quote = null
+      continue
     }
+    if (char === '"' || char === "'" || char === "`") {
+      quote = char
+      continue
+    }
+    if (char === "{" || char === "(" || char === "[") depth += 1
+    else if (char === "}" || char === ")" || char === "]") {
+      depth -= 1
+      if (depth === 0) return text.slice(start, index)
+    }
+  }
+  return null
+}
+
+function scanStyleExpressions(text, rel, problems) {
+  let cursor = 0
+  while (cursor < text.length) {
+    const at = text.indexOf("style={", cursor)
+    if (at === -1) return
+    const expr = readBalanced(text, at + "style={".length)
+    if (expr == null) return
+    const line = text.slice(0, at).split("\n").length
+    const where = `${rel}:${line}`
+    const trimmed = expr.trim()
+    const bare = stripStrings(trimmed)
+    if (/\.\.\./.test(bare)) problems.push(`${where} spread inline style`)
+    else if (trimmed.startsWith("{") && trimmed.endsWith("}")) checkStyleBody(trimmed, where, problems)
+    else if (/^[A-Za-z_$][\w$]*$/.test(trimmed)) problems.push(`${where} computed inline style`)
+    else {
+      const names = propertyNames(trimmed)
+      if (!names.length && /["']--/.test(trimmed)) checkStyleBody(trimmed, where, problems)
+      else if (!names.length) problems.push(`${where} computed inline style`)
+      else checkStyleBody(trimmed, where, problems)
+    }
+    cursor = at + "style={".length + expr.length
   }
 }
 

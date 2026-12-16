@@ -145,7 +145,7 @@ export function OwnerDesk({
         <p className="own-side-foot">Sam answers calls and takes messages.</p>
       </aside>
       <div className="own-main">
-        <main className="own" data-owner-home="" data-wide={tab === "calls" ? "true" : undefined} data-tab={tab}>
+        <main className="own" data-owner-home="" data-wide={tab === "calls" || tab === "receptionist" ? "true" : undefined} data-tab={tab}>
           {tab === "home" ? (
             <HomePanel
               greeting={greeting}

@@ -73,7 +73,7 @@ Tokens live in `styles/tokens.css`. Primitives live in `components/system/`. Pag
 | px | 0 | 4 | 8 | 12 | 16 | 20 | 24 | 32 | 40 | 48 | 64 | 80 | 96 | 128 |
 
 **Vertical rhythm (marketing)**
-- Between sections: `--space-24` (96) at ≥768, `--space-16` (64) below.
+- Between sections: `--space-16` (64) at ≥768, `--space-12` (48) below.
 - Section title to content: `--space-8` (32) at ≥768, `--space-6` (24) below.
 - Paragraph to paragraph: `--space-4` (16). Title to lead: `--space-4`. Lead to actions: `--space-8`.
 - Sections are separated by space, or by a full-width 1px `--border` hairline. Never by alternating tinted bands.
@@ -340,7 +340,7 @@ Every data view defines all four. QA screenshots include each one.
 
 | Don't (current) | Do |
 |---|---|
-| "Websites that feel like you. Google listings people actually find. And Sam, who picks up when you can't. All built right here in Keller." | "I build websites, set up Google listings, and run Sam, an AI receptionist, for local businesses in Keller and North Texas." |
+| "Websites that feel like you. Google listings people actually find. And Sam, who picks up when you can't. All built right here in Keller." | "I build websites, set up Google Business Profiles, and run Sam, an AI receptionist, for local businesses in Keller and North Texas." |
 | "Missed calls are missed jobs." | "When you can't get to the phone, Sam answers in your business's name and sends you what the caller needed." |
 | "You're *great* at what you do." | Delete the section |
 | "Practical tech, built right here in Keller" | "Based in Keller. Working with businesses from Roanoke to Grapevine." |

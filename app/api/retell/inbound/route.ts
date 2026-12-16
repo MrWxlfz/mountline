@@ -25,7 +25,13 @@ export async function POST(request: Request) {
     profile: shop,
     profileId: profile ? profile.profile.id : null,
     sessionId: profile ? profile.session.id : null,
-    brief: shop ? composeBusinessBrief(shop) : null,
+    brief: shop
+      ? composeBusinessBrief({
+          ...shop,
+          afterHours: profile?.profile.ownerApp.afterHours,
+          transferNumber: profile?.profile.ownerApp.transferNumber,
+        })
+      : null,
     keywords: studio?.keywords ?? [],
     fields: studio?.fields ?? [],
     webhookUrl: eventsWebhookUrl(),

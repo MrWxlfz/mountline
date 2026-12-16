@@ -13,7 +13,6 @@ import {
   listCalls,
   normalizeUsNumber,
   outboundCallsToday,
-  pointLineAtLatest,
   updateLlm,
   type CallDetail,
   type CallSummary,
@@ -88,10 +87,9 @@ export async function publishToAgent(changes: { prompt: string; greeting: string
   })
 }
 
-/** Makes the demo number answer with the agent's latest version, so published changes reach calls. */
+/** The old studio button. It no longer rebinds +18176326909. */
 export async function pointDemoLineAtLatest(): Promise<Result<null>> {
   return asTeam(async () => {
-    await pointLineAtLatest(await demoAgentId())
-    return null
+    throw new RetellError("That number stays on the demo portal agent. It can't be reassigned from here.")
   })
 }

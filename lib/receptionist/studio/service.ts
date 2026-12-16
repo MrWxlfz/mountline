@@ -1,3 +1,4 @@
+import { DEMO_PORTAL_NUMBER, PUBLIC_SAM_NUMBER } from "../../demo/phones.ts"
 import { getIndustry } from "./industries.ts"
 import { personalities } from "./personalities.ts"
 import { buildStudioReceptionist, type GeneratedReceptionist } from "./prompt.ts"
@@ -389,7 +390,17 @@ const E164 = /^\+1[2-9]\d{2}[2-9]\d{6}$|^\+[1-9]\d{7,14}$/
  * answer with their latest draft; any other agent keeps answering with its latest published version
  * when it has one.
  */
+const LOCKED_LINES = new Set([DEMO_PORTAL_NUMBER, PUBLIC_SAM_NUMBER])
+
+function refuseLockedLine(number: string) {
+  const clean = number.replace(/[\s()-]/g, "")
+  if (LOCKED_LINES.has(clean)) {
+    throw new StudioError("That number stays on the demo portal agent. It can't be reassigned from here.")
+  }
+}
+
 export async function assignNumber(api: RetellApi, number: string, agentId: string) {
+  refuseLockedLine(number)
   if (!E164.test(number)) throw new StudioError("That phone number doesn't look right.")
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(agentId)) throw new StudioError("Pick an agent.")
   const numbers = await listNumbers(api)
@@ -405,6 +416,7 @@ export async function assignNumber(api: RetellApi, number: string, agentId: stri
 }
 
 export async function renameNumber(api: RetellApi, number: string, nickname: string) {
+  refuseLockedLine(number)
   if (!E164.test(number)) throw new StudioError("That phone number doesn't look right.")
   const clean = nickname.replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, 60)
   await api(`/update-phone-number/${encodeURIComponent(number)}`, { method: "PATCH", body: { nickname: clean || null } })

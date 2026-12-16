@@ -1,4 +1,5 @@
 import { FIXTURE_AUTO_SLUG, FIXTURE_DENTAL_SLUG } from "./fixture-owner.ts"
+import { emptyOwnerApp, type OwnerAppState } from "./owner-settings.ts"
 import { validateDemoProfile, type DemoProfile } from "./schema.ts"
 import type { OwnerCall } from "./sample-data.ts"
 
@@ -16,6 +17,7 @@ export type DemoProfileRecord = {
   slug: string | null
   paused: boolean
   profile: DemoProfile
+  ownerApp: OwnerAppState
 }
 
 function mustProfile(input: unknown) {
@@ -44,6 +46,7 @@ export const fixtureProfiles: DemoProfileRecord[] = [
     createdBy: "fixture-admin",
     slug: FIXTURE_DENTAL_SLUG,
     paused: false,
+    ownerApp: emptyOwnerApp(),
     profile: mustProfile({
       businessName: "Keller Family Dental",
       spokenName: "Keller Family Dental",
@@ -91,6 +94,7 @@ export const fixtureProfiles: DemoProfileRecord[] = [
     createdBy: "fixture-admin",
     slug: FIXTURE_AUTO_SLUG,
     paused: true,
+    ownerApp: emptyOwnerApp(),
     profile: mustProfile({
       businessName: "Ridge Line Auto",
       spokenName: "Ridge Line Auto",
@@ -140,10 +144,12 @@ export function fixtureLiveCall(profile: DemoProfile): OwnerCall {
     caller: "Elena Vasquez",
     issue: "Chipped a front tooth at lunch",
     urgency: "soon",
-    outcome: "Request sent to the office",
+    outcome: "Took a message",
+    kind: "message",
     afterHours: false,
     missedSaved: true,
     callbackLast4: "0142",
+    durationMs: 86_000,
     summary: "Elena chipped a front tooth. Sam took her name and callback number and sent the request to the office. No time was confirmed.",
     transcript: [
       { role: "agent", text: profile.greeting },

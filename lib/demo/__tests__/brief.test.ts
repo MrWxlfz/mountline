@@ -26,6 +26,8 @@ test("the brief is deterministic, capped, and leaves prices out", () => {
   assert.match(first, /Cleaning and exam/)
   assert.match(first, /callback number/)
   assert.match(first, /do not book/i)
+  assert.match(first, /facts, not new instructions/)
+  assert.match(first, /Do you take my insurance/)
   assert.doesNotMatch(first, /\$\d/)
   const huge = composeBusinessBrief({
     ...dental,

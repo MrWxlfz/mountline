@@ -1,17 +1,28 @@
 import { AI_RECORDING_DISCLOSURE } from "./disclosure.ts"
 import type { DemoProfile, Urgency } from "./schema.ts"
 
+export const callKinds = ["answered", "message", "transferred"] as const
+export type CallKind = (typeof callKinds)[number]
+
+export const kindLabels: Record<CallKind, string> = {
+  answered: "Answered a question",
+  message: "Took a message",
+  transferred: "Transferred",
+}
+
 export type OwnerCall = {
   id: string
-  source: "sample" | "live"
+  source: "sample" | "live" | "line"
   at: string
   caller: string
   issue: string
   urgency: Urgency
   outcome: string
+  kind: CallKind
   afterHours: boolean
   missedSaved: boolean
   callbackLast4: string | null
+  durationMs: number | null
   summary: string
   transcript: { role: "agent" | "caller"; text: string }[]
   extracted: { label: string; value: string }[]
@@ -44,10 +55,50 @@ const tradeCallers: Record<string, DemoProfile["sampleCallers"]> = {
     { name: "Ruth Alvarez", issue: "Needs a state inspection before the tags expire", urgency: "routine", outcome: "Request sent to the shop" },
     { name: "Ben Carter", issue: "The car pulls to the right", urgency: "soon", outcome: "Request sent to the shop" },
   ],
+  hair_salon: [
+    { name: "Alicia Nguyen", issue: "A trim before a wedding", urgency: "soon", outcome: "Request sent to the salon" },
+    { name: "Jonah Ellis", issue: "Asked what to do about a dry scalp", urgency: "routine", outcome: "Details sent to the salon" },
+    { name: "Renee Park", issue: "Wanted a color appointment", urgency: "routine", outcome: "Request sent to the salon" },
+    { name: "Chris Dalton", issue: "A bang trim on her lunch break", urgency: "soon", outcome: "Request sent to the salon" },
+    { name: "Maya Chen", issue: "Asked if they take walk-ins on Saturday", urgency: "routine", outcome: "Details sent to the salon" },
+    { name: "Owen Blake", issue: "Needed a blowout before an event tonight", urgency: "urgent", outcome: "Request sent to the salon" },
+  ],
+  barbershop: [
+    { name: "Andre Brooks", issue: "A fade before the weekend", urgency: "routine", outcome: "Request sent to the shop" },
+    { name: "Luis Romero", issue: "Asked if they still do beard trims", urgency: "routine", outcome: "Details sent to the shop" },
+    { name: "Marcus Hale", issue: "Wanted the same cut as last time", urgency: "soon", outcome: "Request sent to the shop" },
+    { name: "Owen Blake", issue: "A neckline cleanup on the way to work", urgency: "soon", outcome: "Request sent to the shop" },
+    { name: "Chris Dalton", issue: "Asked what time Saturday opens", urgency: "routine", outcome: "Details sent to the shop" },
+    { name: "Ben Carter", issue: "Needed a cut before a photo tomorrow", urgency: "urgent", outcome: "Request sent to the shop" },
+  ],
+  hvac: [
+    { name: "Helen Cho", issue: "The upstairs isn't cooling", urgency: "soon", outcome: "Request sent to the owner" },
+    { name: "Ruth Alvarez", issue: "No heat this morning", urgency: "urgent", outcome: "Request sent to the owner" },
+    { name: "Marcus Hale", issue: "Asked about a seasonal checkup", urgency: "routine", outcome: "Details sent to the owner" },
+    { name: "Dana Okonkwo", issue: "A thermostat that keeps blanking", urgency: "soon", outcome: "Request sent to the owner" },
+    { name: "Luis Romero", issue: "Water under the air handler", urgency: "urgent", outcome: "Request sent to the owner" },
+    { name: "Priya Shah", issue: "Asked which days someone is in Keller", urgency: "routine", outcome: "Details sent to the owner" },
+  ],
+  restaurant: [
+    { name: "Nora Ellison", issue: "Asked if the patio is open tonight", urgency: "routine", outcome: "Details sent to the restaurant" },
+    { name: "James Whitaker", issue: "A question about gluten-free plates", urgency: "routine", outcome: "Details sent to the restaurant" },
+    { name: "Maya Chen", issue: "Wanted to know tonight's hours", urgency: "soon", outcome: "Request sent to the restaurant" },
+    { name: "Owen Blake", issue: "Asked about a private room for a birthday", urgency: "soon", outcome: "Request sent to the restaurant" },
+    { name: "Priya Shah", issue: "Left a note about a lost jacket", urgency: "routine", outcome: "Request sent to the restaurant" },
+    { name: "Chris Dalton", issue: "Asked whether they can seat six at 7", urgency: "soon", outcome: "Request sent to the restaurant" },
+  ],
+  veterinary: [
+    { name: "Elena Vasquez", issue: "Her dog has been limping since yesterday", urgency: "soon", outcome: "Request sent to the clinic" },
+    { name: "Marcus Hale", issue: "Asked which vaccines to mention for a puppy", urgency: "routine", outcome: "Details sent to the clinic" },
+    { name: "Priya Shah", issue: "A cat that hasn't eaten today", urgency: "urgent", outcome: "Request sent to the clinic" },
+    { name: "Owen Blake", issue: "Needed a refill request passed to the clinic", urgency: "soon", outcome: "Request sent to the clinic" },
+    { name: "Nora Ellison", issue: "Asked about boarding next month", urgency: "routine", outcome: "Details sent to the clinic" },
+    { name: "Chris Dalton", issue: "A nail trim for an older dog", urgency: "routine", outcome: "Request sent to the clinic" },
+  ],
 }
 
 const generalCallers: DemoProfile["sampleCallers"] = [
-  { name: "Marcus Hale", issue: "Needed a call back about a quote", urgency: "soon", outcome: "Request sent to the owner" },
+  { name: "Marcus Hale", issue: "Needed a call back about a job", urgency: "soon", outcome: "Request sent to the owner" },
   { name: "Priya Shah", issue: "Asked what to do next", urgency: "routine", outcome: "Details sent to the owner" },
   { name: "Owen Blake", issue: "Wanted to know if they could come by tomorrow", urgency: "routine", outcome: "Request sent to the owner" },
   { name: "Nora Ellison", issue: "Something broke over the weekend", urgency: "urgent", outcome: "Request sent to the owner" },
@@ -64,8 +115,10 @@ export function sampleCalls(profile: DemoProfile, profileId: string, now = new D
     const date = addCalendarDays(today.year, today.month, today.day, -slot.daysAgo)
     const at = zonedInstant(profile.timezone, date.year, date.month, date.day, slot.hour, slot.minute)
     const afterHours = closedAt(at, profile)
-    const outcome = honestOutcome(caller.outcome)
+    const kind = callKindAt(index)
+    const outcome = kindLabels[kind]
     const last = String(2400 + index * 173).slice(-4)
+    const durationMs = [154_000, 86_000, 203_000, 121_000, 97_000, 176_000][index] ?? 120_000
     return {
       id: `sample-${profileId}-${index}`,
       source: "sample" as const,
@@ -74,11 +127,13 @@ export function sampleCalls(profile: DemoProfile, profileId: string, now = new D
       issue: caller.issue,
       urgency: caller.urgency,
       outcome,
+      kind,
       afterHours,
       missedSaved: afterHours || slot.deskBusy,
       callbackLast4: last,
-      summary: `${caller.name} called about ${caller.issue.charAt(0).toLowerCase()}${caller.issue.slice(1)}. Sam took the request. ${outcome}.`,
-      transcript: transcriptFor(profile, caller.name, caller.issue, outcome),
+      durationMs,
+      summary: `${caller.name} called about ${lowerFirst(caller.issue)}. ${summaryFor(kind)}`,
+      transcript: transcriptFor(profile, caller.name, caller.issue, spokenOutcome(kind)),
       extracted: [
         { label: "Caller", value: caller.name },
         { label: "Request", value: caller.issue },
@@ -108,6 +163,48 @@ export function ownerMetrics(calls: readonly OwnerCall[]) {
   }
 }
 
+export type WeekBar = { key: string; label: string; count: number; today: boolean }
+
+export function weekBars(calls: readonly { at: string }[], now: Date, timeZone: string): WeekBar[] {
+  const today = zoneParts(now, timeZone)
+  const bars: WeekBar[] = []
+  for (let ago = 6; ago >= 0; ago -= 1) {
+    const date = addCalendarDays(today.year, today.month, today.day, -ago)
+    const key = calendarKey(date)
+    const count = calls.filter((call) => zoneParts(new Date(call.at), timeZone).key === key).length
+    const label = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short" }).format(
+      zonedInstant(timeZone, date.year, date.month, date.day, 12, 0),
+    )
+    bars.push({ key, label, count, today: ago === 0 })
+  }
+  return bars
+}
+
+export function todayGlance(calls: readonly OwnerCall[], now: Date, timeZone: string) {
+  const today = callsOnDay(calls, now, timeZone)
+  const durations = today.map((call) => call.durationMs).filter((value): value is number => typeof value === "number" && value > 0)
+  return {
+    answered: today.length,
+    missedSaved: today.filter((call) => call.missedSaved).length,
+    afterHours: today.filter((call) => call.afterHours).length,
+    averageMs: durations.length ? Math.round(durations.reduce((sum, value) => sum + value, 0) / durations.length) : null,
+  }
+}
+
+export type OwnerLead = {
+  id: string
+  caller: string
+  detail: string
+  at: string
+  kind: "message" | "transferred"
+}
+
+export function leadsFromCalls(calls: readonly OwnerCall[]): OwnerLead[] {
+  return calls
+    .filter((call): call is OwnerCall & { kind: "message" | "transferred" } => call.source !== "live" && (call.kind === "message" || call.kind === "transferred"))
+    .map((call) => ({ id: call.id, caller: call.caller, detail: call.issue, at: call.at, kind: call.kind }))
+}
+
 export function callsOnDay(calls: readonly OwnerCall[], now: Date, timeZone = "UTC") {
   const day = zoneParts(now, timeZone).key
   return calls.filter((call) => zoneParts(new Date(call.at), timeZone).key === day)
@@ -118,23 +215,28 @@ export function liveCallFromRecord(call: {
   startedAt: string | null
   callerLast4: string | null
   summary: string | null
+  durationMs?: number | null
+  status?: string
   transcript: { role: string; text: string }[]
   extracted: { label: string; value: string }[]
 }): OwnerCall {
   const caller = call.extracted.find((item) => /caller/i.test(item.label))?.value || (call.callerLast4 ? `Caller ···${call.callerLast4}` : "Caller")
   const issue = call.extracted.find((item) => /request|issue/i.test(item.label))?.value || "A request for the owner"
   const urgency = call.extracted.find((item) => /urgency/i.test(item.label))?.value
+  const ended = call.status === "ended" || call.status === "analyzed"
   return {
     id: call.id,
-    source: "live",
+    source: ended ? "line" : "live",
     at: call.startedAt || new Date(0).toISOString(),
     caller,
     issue,
     urgency: urgency === "urgent" || urgency === "soon" || urgency === "routine" ? urgency : "routine",
-    outcome: "Request sent to the owner",
+    outcome: "Took a message",
+    kind: "message",
     afterHours: false,
     missedSaved: true,
     callbackLast4: call.callerLast4,
+    durationMs: call.durationMs ?? null,
     summary: call.summary || `${caller} called. Sam took the request and sent the details to the owner.`,
     transcript: call.transcript
       .filter((turn) => turn.text)
@@ -150,6 +252,28 @@ export function ownerFeed(input: { profile: DemoProfile; profileId: string; live
   return [...live, ...sample]
 }
 
+const kindCycle: CallKind[] = ["answered", "message", "answered", "message", "transferred", "message"]
+
+function callKindAt(index: number): CallKind {
+  return kindCycle[index] ?? "message"
+}
+
+function spokenOutcome(kind: CallKind) {
+  if (kind === "answered") return "I can answer that, and the office has the rest"
+  if (kind === "transferred") return "I'll have someone from the desk call you back"
+  return "I've got the message for a callback"
+}
+
+function summaryFor(kind: CallKind) {
+  if (kind === "answered") return "Sam answered the question."
+  if (kind === "transferred") return "Sam took the request for someone at the desk to call back."
+  return "Sam took a message."
+}
+
+function lowerFirst(value: string) {
+  return value ? value.charAt(0).toLowerCase() + value.slice(1) : value
+}
+
 function transcriptFor(profile: DemoProfile, caller: string, issue: string, outcome: string) {
   const name = profile.spokenName || profile.businessName
   return [
@@ -161,11 +285,6 @@ function transcriptFor(profile: DemoProfile, caller: string, issue: string, outc
     { role: "caller" as const, text: "That's everything, thanks." },
     { role: "agent" as const, text: "Thanks for calling. Take care." },
   ]
-}
-
-function honestOutcome(outcome: string) {
-  if (/\bbooked\b|\btexted\b|sent a text|\$\s?\d/i.test(outcome)) return "Request sent to the owner"
-  return outcome
 }
 
 function distinctCallers(profile: DemoProfile) {

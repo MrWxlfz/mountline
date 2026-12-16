@@ -37,6 +37,7 @@ export function Workspace({
   calls = [],
   notes = [],
   nowIso,
+  invitePreview = null,
 }: {
   id: string
   initial: DemoProfile
@@ -46,7 +47,8 @@ export function Workspace({
   dialInActive: boolean
   line: LineState
   slug: string | null
-  ownerAccess: { expiresAt: string; revokedAt: string | null } | null
+  ownerAccess: { expiresAt: string; revokedAt: string | null; hasInvite?: boolean } | null
+  invitePreview?: string | null
   number: string | null
   callsConfigured: boolean
   initialTab?: Tab
@@ -199,7 +201,7 @@ export function Workspace({
               <button type="button" className="dp-btn" disabled={pending} onClick={() => setConfirmLine(true)}>Put on demo line</button>
             )}
           </section>
-          <OwnerShare id={id} shop={draft.businessName} slug={slug} ownerAccess={ownerAccess} nowIso={nowIso} />
+          <OwnerShare id={id} shop={draft.businessName} slug={slug} ownerAccess={ownerAccess} nowIso={nowIso} invitePreview={invitePreview} />
           <section>
             <h2>Owner notes</h2>
             {notes.length === 0 ? <p>No notes yet.</p> : notes.map((note) => (

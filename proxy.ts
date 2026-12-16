@@ -24,9 +24,8 @@ const clerk = clerkMiddleware(async (auth, req) => {
 })
 
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
-  if (demoFixtureEnabled() && request.nextUrl.pathname.startsWith("/demo")) {
-    return demoHeaders(NextResponse.next())
-  }
+  // Fixture mode is local screenshots only. Clerk has no keys there, and waiting on it hangs the dev server.
+  if (demoFixtureEnabled()) return demoHeaders(NextResponse.next())
   return clerk(request, event)
 }
 

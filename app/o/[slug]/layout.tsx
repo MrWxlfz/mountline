@@ -1,21 +1,10 @@
 import type { Metadata, Viewport } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
 import { ownerShortName } from "@/lib/demo/invite"
 import { isOwnerSlug } from "@/lib/demo/owner-access"
 import { getProfileBySlug } from "@/lib/demo/store"
+import { surfaceMono, surfaceSans } from "@/lib/surface/fonts"
+import "@/components/surface/surface.css"
 import "../owner.css"
-
-const ownerSans = Geist({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--own-sans",
-})
-
-const ownerMono = Geist_Mono({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--own-mono",
-})
 
 export const viewport: Viewport = {
   themeColor: [
@@ -60,7 +49,7 @@ function ownerLaunchImages(slug: string) {
 
 export default function OwnerLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className={`own-root ${ownerSans.className} ${ownerSans.variable} ${ownerMono.variable}`}>
+    <div className={`own-root ml-surface ${surfaceSans.className} ${surfaceSans.variable} ${surfaceMono.variable}`}>
       <script
         dangerouslySetInnerHTML={{
           __html: "window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__mlInstall=e;window.dispatchEvent(new Event('ml-install'))})",

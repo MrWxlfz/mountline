@@ -122,6 +122,7 @@ export async function shareOwnerLink(profileId: string) {
     ok: true as const,
     code: issued.data.code,
     path: `/o/${issued.data.slug}`,
+    link: `https://mountline.dev/o/${issued.data.slug}/i/${issued.data.token}`,
     expiresAt: issued.data.expiresAt,
   }
 }

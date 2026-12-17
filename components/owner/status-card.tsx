@@ -1,44 +1,43 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
+import { ChevronRight } from "lucide-react"
 import { appCopy } from "@/content/app"
-import { StatusDot } from "@/components/system/feedback"
-import { Icon } from "@/components/system/icons"
-import type { Presence } from "@/lib/demo/receptionist-status"
+import { useAppearance } from "@/components/mountline/appearance"
+import { Ridge } from "@/components/mountline/ridge"
+import type { WorkspaceView } from "@/lib/workspaces/model"
 
-export function StatusCard({ slug, initial, paused }: { slug: string; initial: Presence; paused: boolean }) {
-  const [presence, setPresence] = useState(initial)
-  const [isPaused, setPaused] = useState(paused)
+export function StatusCard({ view, compact = false }: { view: WorkspaceView; compact?: boolean }) {
+  const [presence, setPresence] = useState<WorkspaceView["presence"] | null>(view.presence)
+  const router = useRouter()
+  const { dark } = useAppearance()
+  const url = view.base + "/live"
   useEffect(() => {
-    let stop = false
+    const controller = new AbortController()
+    let timer: ReturnType<typeof setTimeout>
     async function tick() {
+      if (controller.signal.aborted) return
       try {
-        const response = await fetch(`/o/${slug}/live`, { cache: "no-store" })
-        if (!response.ok || stop) return
-        const body = (await response.json()) as { presence?: Presence; paused?: boolean }
-        if (!stop && body.presence) setPresence(body.presence)
-        if (!stop && typeof body.paused === "boolean") setPaused(body.paused)
-      } catch {
-        // The next poll retries.
-      }
+        if (document.hidden) return
+        const response = await fetch(url, { cache: "no-store", signal: controller.signal })
+        if (response.status === 401) { window.location.replace(view.base); return }
+        if (!response.ok) throw new Error()
+        const body = await response.json()
+        if (!controller.signal.aborted) {
+          setPresence(body.presence ?? null)
+          if (Boolean(body.live) !== Boolean(view.live)) router.refresh()
+        }
+      } catch { if (!controller.signal.aborted) setPresence(null) }
+      finally { if (!controller.signal.aborted) timer = setTimeout(tick, 3000) }
     }
     void tick()
-    const id = window.setInterval(tick, 3000)
-    return () => {
-      stop = true
-      window.clearInterval(id)
-    }
-  }, [slug])
-  const state = presence.state === "answering" || presence.state === "call" ? "live" : presence.state === "paused" ? "paused" : presence.state === "off" ? "off" : "unset"
-  return (
-    <Link className="list status-card" href={`/o/${slug}/receptionist`} aria-live="polite">
-      <span className="list-main">
-        <StatusDot state={state === "live" ? "live" : state} label={presence.label} />
-        <span className="t-callout">{presence.detail}</span>
-        {isPaused ? <span className="t-label">{appCopy.turnOn}</span> : null}
-      </span>
-      <Icon name="chevron" />
-    </Link>
-  )
+    return () => { controller.abort(); clearTimeout(timer) }
+  }, [url, view.live, view.base, router])
+  const active = presence?.state === "answering" || presence?.state === "call"
+  const label = <><span className="stateLight" data-paused={!active} />{presence?.label || appCopy.statusError}</>
+  return <Link href={view.base + "/receptionist"} className={compact ? "lineStatus" : "samState"} aria-live="polite" title={presence?.detail}>
+    {compact ? <><Ridge ink={!dark} stage={active ? 1 : 2} /><span>{label}</span><small>{appCopy.tabs.receptionist}<ChevronRight size={14} /></small></> : <>{label}<ChevronRight size={16} /></>}
+  </Link>
 }

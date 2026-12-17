@@ -17,7 +17,7 @@ export async function submitOwnerPasscode(slug: string, code: string) {
   const secret = resolveOwnerSecret()
   if (!secret) return { ok: false as const, error: "This link isn't ready yet." }
   const profile = await getProfileBySlug(slug)
-  if (!profile.ok || !profile.data.slug) return { ok: false as const, error: "This link isn't active." }
+  if (!profile.ok || !profile.data.slug || profile.data.profile.status === "archived") return { ok: false as const, error: "This link isn't active." }
   const ipHash = await requestIpHash()
   if (!ipHash) return { ok: false as const, error: "This link isn't ready yet." }
   const now = Date.now()
@@ -90,7 +90,7 @@ export async function exchangeOwnerInvite(slug: string, token: string) {
   const secret = resolveOwnerSecret()
   if (!secret || !isOwnerSlug(slug)) return { ok: false as const, error: "This link isn't ready yet." }
   const profile = await getProfileBySlug(slug)
-  if (!profile.ok || !profile.data.slug) return { ok: false as const, error: "This link isn't active." }
+  if (!profile.ok || !profile.data.slug || profile.data.profile.status === "archived") return { ok: false as const, error: "This link isn't active." }
   const ipHash = await requestIpHash()
   if (!ipHash) return { ok: false as const, error: "This link isn't ready yet." }
   const now = Date.now()
@@ -130,12 +130,15 @@ export async function exchangeOwnerInvite(slug: string, token: string) {
   redirect(`/o/${slug}`)
 }
 
-export async function saveOwnerReceptionist(slug: string, patch: unknown) {
+export async function saveOwnerReceptionist(slug: string, patch: unknown, revision: string) {
   const opened = await openOwner(slug)
   if (!opened) return { ok: false as const, error: "Sign in again." }
+  if (revision !== opened.profile.updatedAt) {
+    return { ok: false as const, error: "The workspace changed. Refresh before saving these settings." }
+  }
   const applied = applyOwnerSettings(opened.profile.profile, patch)
   if (!applied.ok) return { ok: false as const, error: applied.error }
-  const saved = await saveOwnerSettings(opened.scope.id, applied.profile, applied.app, `owner:${opened.scope.id}`)
+  const saved = await saveOwnerSettings(opened.scope.id, applied.profile, applied.app, `owner:${opened.scope.id}`, revision)
   if (!saved.ok) return { ok: false as const, error: saved.error }
   revalidatePath(`/o/${slug}`)
   return { ok: true as const }

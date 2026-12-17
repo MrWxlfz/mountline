@@ -1,45 +1,56 @@
-import { appCopy } from "@/content/app"
-import { EmptyState } from "@/components/system/feedback"
-import { CallsError } from "./calls-error"
-import type { OwnerView } from "@/lib/demo/owner-view"
-import { CallRows } from "./call-row"
-import { StatusCard } from "./status-card"
+"use client"
 
-export function Overview({ view }: { view: OwnerView }) {
-  const real = view.callbacks.length + view.recent.length
-  return (
-    <>
-      <header className="app-title">
-        <p className="t-callout tone-secondary">{view.greeting}</p>
-        <h1 className="t-title-1">{view.shop}</h1>
-      </header>
-      <StatusCard slug={view.slug} initial={view.presence} paused={view.paused} />
-      {view.callsError ? <CallsError /> : null}
-      {!view.callsError && real === 0 && view.examples.length === 0 ? (
-        <EmptyState title={appCopy.noCallsTitle} body={appCopy.noCallsBody} />
-      ) : null}
-      {view.callbacks.length > 0 ? (
-        <section className="group">
-          <h2 className="t-footnote group-label">{appCopy.callBack} · {view.callbacks.length}</h2>
-          <CallRows slug={view.slug} calls={view.callbacks.slice(0, 3)} showDone />
-          <a className="list-main t-label" href={`/o/${view.slug}/calls?filter=callback`}>{appCopy.seeAll}</a>
-        </section>
-      ) : null}
-      {view.recent.length > 0 ? (
-        <section className="group">
-          <h2 className="t-footnote group-label">Recent calls</h2>
-          <CallRows slug={view.slug} calls={view.recent} />
-          <a className="list-main t-label" href={`/o/${view.slug}/calls?filter=all`}>{appCopy.seeAllCalls}</a>
-        </section>
-      ) : null}
-      {view.examples.length > 0 ? (
-        <section className="group">
-          <h2 className="t-footnote group-label">{appCopy.examples}</h2>
-          {real === 0 ? <p className="t-callout group-note">{appCopy.examplesIntro}</p> : null}
-          <CallRows slug={view.slug} calls={view.examples.slice(0, 5)} exampleGroup />
-          {real > 0 ? <p className="list-footer t-footnote tone-secondary">{appCopy.examplesFooter}</p> : null}
-        </section>
-      ) : null}
-    </>
-  )
+import Link from "next/link"
+import { ArrowRight, CircleCheck, Inbox } from "lucide-react"
+import { appCopy as copy } from "@/content/app"
+import { useAppearance } from "@/components/mountline/appearance"
+import { Ridge } from "@/components/mountline/ridge"
+import type { WorkspaceView } from "@/lib/workspaces/model"
+import { CallsError } from "./calls-error"
+import { StatusCard } from "./status-card"
+import { CallbackCard, CallItem } from "./call-row"
+import { workspaceLabel } from "./workspace-frame"
+import { useCallSelection } from "./selection"
+
+export function Overview({ view }: { view: WorkspaceView }) {
+  const { dark } = useAppearance()
+  const { select, sheet } = useCallSelection(view, true)
+  const inbox = view.base + "/calls"
+  const [greeting, ...rest] = view.greeting.split(", ")
+  const waiting = view.callbacks
+  const recent = view.calls.filter(call => !waiting.some(row => row.id === call.id)).slice(0, 5)
+  const examples = view.access.kind === "demo" && !recent.length && view.examples.length > 0
+  return <div className="queueWrap daybreak">
+    <div className="welcomePanel">
+      <Ridge ink={!dark} stage={view.paused ? 2 : 1} />
+      <p>{view.shop}{view.city && <> <span>·</span> {view.city}</>}</p>
+      <h1>{greeting}{rest.length > 0 && <>, <em>{rest.join(", ")}.</em></>}</h1>
+      <StatusCard view={view} />
+    </div>
+    {view.callsError ? <CallsError /> : <div className="dayQueue" data-empty={!view.calls.length && !examples}>
+      <section>
+        <div className="groupTitle"><h2>{copy.needs}</h2>
+          {waiting.length > 0 && <span>{waiting.length}</span>}
+          {waiting.length > 3 && <Link href={inbox + "?filter=callback"}>{copy.seeAll}<ArrowRight size={16} /></Link>}
+        </div>
+        {waiting.slice(0, 3).map(call => <CallbackCard key={call.id} call={call} select={select} />)}
+        {!waiting.length && <div className="allDone" role="status">
+          {view.calls.length ? <><CircleCheck />{copy.caughtUp}</> : <><Inbox />{copy.noCallsTitle}<p>{copy.noCallsBody}</p></>}
+        </div>}
+      </section>
+      {(examples || view.calls.length > 0) && <section>
+        <div className="groupTitle"><h2>{examples ? copy.fictional : copy.recent}</h2>
+          <Link href={inbox}>{copy.seeAll}<ArrowRight size={16} /></Link>
+        </div>
+        {examples && <p className="exampleContext">{copy.exampleNote}</p>}
+        <div className="callList">
+          {(examples ? view.examples.slice(0, 4) : recent.length ? recent : view.recent).map(call =>
+            <CallItem key={call.id} call={call} select={select} />)}
+          {!view.calls.length && !examples && <div className="allDone">{copy.noCallsTitle}</div>}
+        </div>
+      </section>}
+    </div>}
+    <p className="demoLine">{workspaceLabel(view)}{view.access.kind === "demo" && " · " + copy.demoFooter.replace("{date}", view.access.ends)}</p>
+    {sheet}
+  </div>
 }

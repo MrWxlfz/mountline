@@ -117,6 +117,8 @@ export async function loadOwnerView(
   if (long && first) {
     Object.assign(first, {
       caller: "Alexandria Montgomery-Vasquez",
+      summary: "Alexandria asked the office to call before noon. No appointment was confirmed.",
+      transcript: [],
       reason: "A crown came loose last night. She would like to speak to the office about an appointment this week and asked which insurance documents to bring if this is her first visit.",
     })
   }
@@ -179,8 +181,8 @@ function reviewNumber(row: CallRow) {
 function toRow(call: OwnerCall, simulated: boolean, timeZone: string, now: Date): CallRow {
   const when = !Number.isFinite(Date.parse(call.at)) || Date.parse(call.at) === 0 ? { day: "", time: "Time unavailable" } : stamp(call.at, timeZone, now)
   const callback = presentCallback({ simulated, last4: call.callbackLast4, extracted: call.extracted })
-  const address = call.extracted.find((item) => /address/i.test(item.label))?.value ?? ""
-  const best = call.extracted.find((item) => /time/i.test(item.label))?.value ?? ""
+  const address = call.extracted.find(item => /^(service |street |property |job )?address$/i.test(item.label.trim()))?.value ?? ""
+  const best = call.extracted.find(item => /^(best( call ?back)? time|call ?back time|preferred( call ?back)? time|time)$/i.test(item.label.trim()))?.value ?? ""
   return {
     id: call.id,
     simulated,

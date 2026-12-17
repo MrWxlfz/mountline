@@ -4,49 +4,19 @@ import { dialableTel, presentCallback } from "./callback-display.ts"
 import { demoFixtureEnabled } from "./fixture-mode.ts"
 import { hoursRows } from "./hours.ts"
 import { formatDuration, activeCall, daysRemaining, minutesUsed } from "./owner-copy.ts"
-import { hoursPhrase, receptionistPresence, type Presence } from "./receptionist-status.ts"
+import { hoursPhrase, receptionistPresence } from "./receptionist-status.ts"
 import { kindLabels, leadsFromCalls, liveCallFromRecord, sampleCalls, type OwnerCall } from "./sample-data.ts"
 import { demoVoices } from "./schema.ts"
-import type { DemoProfileRecord } from "./fixture.ts"
-import { activeDialIn, listLineSessions, listProfileCalls, listSupportMessages, type OwnerAccessRecord } from "./store.ts"
+import { activeDialIn, listLineSessions, listProfileCalls, listSupportMessages } from "./store.ts"
 import { personalities } from "../receptionist/studio/personalities.ts"
 import type { OwnerSettingsPatch } from "./owner-settings.ts"
 
-export type CallRow = {
-  id: string
-  simulated: boolean
-  caller: string
-  reason: string
-  at: string
-  day: string
-  time: string
-  outcome: string
-  kind: OwnerCall["kind"]
-  callbackDisplay: string
-  callbackTel: string | null
-  fictional: boolean
-  duration: string
-  summary: string
-  transcript: { role: "agent" | "caller"; text: string }[]
-  bestTime: string
-  address: string
-  needsCallback: boolean
-  inProgress: boolean
-}
+import type { WorkspaceView, CallRow } from "../workspaces/model.ts"
+import type { SalesSession } from "./owner-gate.ts"
 
-export type OwnerView = {
-  slug: string
-  shop: string
-  city: string
-  owner: string
-  greeting: string
-  paused: boolean
-  presence: Presence
-  live: { startedAt: string; caller: string } | null
-  callbacks: CallRow[]
-  recent: CallRow[]
-  examples: CallRow[]
-  callsError: boolean
+export type { CallRow }
+
+export type OwnerView = WorkspaceView & {
   daysLeft: number
   minutes: number
   ends: string
@@ -58,7 +28,6 @@ export type OwnerView = {
   transferLabel: string
   voiceLabel: string
   notes: { id: string; message: string; createdAt: string }[]
-  doneIds: string[]
   disclosure: string
 }
 
@@ -72,7 +41,7 @@ export function fixtureViewOptions(state: string | undefined) {
 }
 
 export async function loadOwnerView(
-  opened: { profile: DemoProfileRecord; access: OwnerAccessRecord },
+  opened: SalesSession,
   now = new Date(),
   options: { empty?: boolean; fail?: boolean; long?: boolean } = {},
 ): Promise<OwnerView> {
@@ -80,6 +49,7 @@ export async function loadOwnerView(
     await new Promise((resolve) => setTimeout(resolve, 3000))
   }
   const profile = opened.profile
+  if (opened.scope.namespace !== "sales" || opened.scope.id !== profile.id) throw new Error("Invalid workspace scope")
   const shop = profile.profile
   const empty = options.empty || (demoFixtureEnabled() && process.env.DEMO_FIXTURE_EMPTY === "1")
   const fail = options.fail || (demoFixtureEnabled() && process.env.DEMO_FIXTURE_FAIL === "calls")
@@ -106,8 +76,9 @@ export async function loadOwnerView(
   })
 
   const fixture = demoFixtureEnabled()
+  const review = fixture && process.env.DEMO_FIXTURE_WORKSPACE === "1"
   const stored = calls.ok
-    ? calls.data.map((call) => liveCallFromRecord({
+    ? calls.data.filter(call => call.profileId === opened.scope.id).map((call) => liveCallFromRecord({
         id: call.id,
         startedAt: call.startedAt,
         callerLast4: call.callerLast4,
@@ -119,10 +90,10 @@ export async function loadOwnerView(
       }))
     : []
   const samples = empty ? [] : sampleCalls(shop, profile.id, now).slice().reverse()
-  const real = fixture ? [] : stored
-  const examples = [...(fixture ? stored : []), ...samples]
+  const real = fixture && !review ? [] : stored
+  const examples = [...(fixture && !review ? stored : []), ...samples]
   const rows = (list: OwnerCall[], simulated: boolean) => list.map((call) => toRow(call, simulated, shop.timezone, now))
-  const realRows = rows(real, false)
+  const realRows = rows(real, false).map(row => review ? { ...row, fictional: true, callbackTel: null } : row)
   const exampleRows = rows(examples, true)
   const done = new Set(profile.ownerApp.doneLeadIds)
   const callbacks = realRows.filter((call) => call.needsCallback && !done.has(call.id) && !call.inProgress)
@@ -149,7 +120,11 @@ export async function loadOwnerView(
   const personality = personalities[shop.personality]?.label.split("&")[0]?.trim().toLowerCase() ?? shop.personality
   const services = shop.services
   const app = profile.ownerApp
+  const ends = new Intl.DateTimeFormat("en-US", { timeZone: shop.timezone, month: "short", day: "numeric" }).format(new Date(opened.access.expiresAt))
   return {
+    access: { kind: "demo", ends, review },
+    base: `/o/${profile.slug}`,
+    calls: realRows.filter(call => !call.inProgress),
     slug: profile.slug ?? "",
     shop: businessName,
     city: shop.city,
@@ -164,7 +139,7 @@ export async function loadOwnerView(
     callsError: !calls.ok,
     daysLeft: daysRemaining(opened.access.createdAt, now.getTime()),
     minutes: minutesUsed((calls.ok ? calls.data : []).map((call) => call.durationMs)),
-    ends: new Intl.DateTimeFormat("en-US", { timeZone: shop.timezone, month: "short", day: "numeric" }).format(new Date(opened.access.expiresAt)),
+    ends,
     settings: {
       greetingTail: shop.greetingTail,
       spokenName: shop.spokenName,
@@ -185,7 +160,7 @@ export async function loadOwnerView(
     transferLabel: app.transferNumber ? `To ${maskTransfer(app.transferNumber)}` : "Off",
     voiceLabel: `${voice}, ${personality}`,
     notes: notes.ok ? notes.data.map((note) => ({ id: note.id, message: note.message, createdAt: note.createdAt })) : [],
-    doneIds: app.doneLeadIds,
+    doneIds: app.doneLeadIds.filter(id => realRows.some(call => call.id === id)),
     disclosure: shop.greeting,
   }
 }
@@ -198,7 +173,7 @@ function toRow(call: OwnerCall, simulated: boolean, timeZone: string, now: Date)
   return {
     id: call.id,
     simulated,
-    caller: simulated ? call.caller : call.caller,
+    caller: call.caller,
     reason: call.issue,
     at: call.at,
     day: when.day,

@@ -221,7 +221,7 @@ export function liveCallFromRecord(call: {
   extracted: { label: string; value: string }[]
 }): OwnerCall {
   const caller = call.extracted.find((item) => /caller/i.test(item.label))?.value || (call.callerLast4 ? `Caller ···${call.callerLast4}` : "Caller")
-  const issue = call.extracted.find((item) => /request|issue/i.test(item.label))?.value || "A request for the owner"
+  const issue = call.extracted.find((item) => /request|issue/i.test(item.label))?.value || call.summary || "Call to Sam"
   const urgency = call.extracted.find((item) => /urgency/i.test(item.label))?.value
   const ended = call.status === "ended" || call.status === "analyzed"
   return {
@@ -231,7 +231,7 @@ export function liveCallFromRecord(call: {
     caller,
     issue,
     urgency: urgency === "urgent" || urgency === "soon" || urgency === "routine" ? urgency : "routine",
-    outcome: "Took a message",
+    outcome: ended ? "Call ended" : "In progress",
     kind: "message",
     afterHours: false,
     missedSaved: true,

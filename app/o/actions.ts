@@ -2,13 +2,16 @@
 
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
-import { accessAllows, authorizePasscode, canReadProfile, isOwnerSlug, resolveOwnerSecret, sessionExpiry, signOwnerSession } from "@/lib/demo/owner-access"
-import { clearOwnerCookie, readOwnerCookie, requestIpHash, writeOwnerCookie } from "@/lib/demo/owner-session"
+import { authorizePasscode, isOwnerSlug, resolveOwnerSecret, sessionExpiry, signOwnerSession } from "@/lib/demo/owner-access"
+import { clearOwnerCookie, requestIpHash, writeOwnerCookie } from "@/lib/demo/owner-session"
 import { authorizeInvite, hashInviteToken, INVITE_TOKEN_RE } from "@/lib/demo/invite-token"
+import { openOwner } from "@/lib/demo/owner-gate"
+import { ownsCallback } from "@/lib/workspaces/scope"
+import { liveCallFromRecord } from "@/lib/demo/sample-data"
 import { applyOwnerSettings } from "@/lib/demo/owner-settings"
 import { emailOwnerSupport } from "@/lib/demo/support-mail"
 import { supportWithinLimit } from "@/lib/demo/support"
-import { accessByTokenHash, auditOwner, countSupportMessages, currentOwnerAccess, getProfileBySlug, insertSupportMessage, markOwnerFirstSeen, ownerFailureTimes, recordOwnerFailure, saveOwnerSettings, setLeadDone, setPaused } from "@/lib/demo/store"
+import { accessByTokenHash, auditOwner, countSupportMessages, currentOwnerAccess, getProfileBySlug, insertSupportMessage, listProfileCalls, markOwnerFirstSeen, ownerFailureTimes, recordOwnerFailure, saveOwnerSettings, setLeadDone, setPaused } from "@/lib/demo/store"
 
 export async function submitOwnerPasscode(slug: string, code: string) {
   const secret = resolveOwnerSecret()
@@ -48,19 +51,11 @@ export async function submitOwnerPasscode(slug: string, code: string) {
 }
 
 export async function setOwnerPause(slug: string, paused: boolean) {
-  const session = await readOwnerCookie(slug)
-  const profile = await getProfileBySlug(slug)
-  if (!session || !profile.ok || !profile.data.slug) return { ok: false as const, error: "Sign in again." }
-  if (!canReadProfile(session, { id: profile.data.id, slug: profile.data.slug }, Date.now())) {
-    return { ok: false as const, error: "Sign in again." }
-  }
-  const access = await currentOwnerAccess(profile.data.id)
-  if (!access.ok || !access.data || access.data.id !== session.accessId || accessAllows(access.data, Date.now()) !== "ok") {
-    return { ok: false as const, error: "This link isn't active." }
-  }
-  const saved = await setPaused(profile.data.id, paused, `owner:${profile.data.id}`)
+  const opened = await openOwner(slug)
+  if (!opened || typeof paused !== "boolean") return { ok: false as const, error: "Sign in again." }
+  const saved = await setPaused(opened.scope.id, paused, `owner:${opened.scope.id}`)
   if (!saved.ok) return { ok: false as const, error: saved.error }
-  void auditOwner(`owner:${profile.data.id}`, paused ? "owner.pause" : "owner.resume", profile.data.id, null)
+  void auditOwner(`owner:${opened.scope.id}`, paused ? "owner.pause" : "owner.resume", opened.scope.id, null)
   revalidatePath(`/o/${slug}`)
   return { ok: true as const, paused }
 }
@@ -136,23 +131,30 @@ export async function exchangeOwnerInvite(slug: string, token: string) {
 }
 
 export async function saveOwnerReceptionist(slug: string, patch: unknown) {
-  const opened = await ownerContext(slug)
+  const opened = await openOwner(slug)
   if (!opened) return { ok: false as const, error: "Sign in again." }
-  const profile = await getProfileBySlug(slug)
-  if (!profile.ok || !profile.data.slug) return { ok: false as const, error: "Sign in again." }
-  const applied = applyOwnerSettings(profile.data.profile, patch)
+  const applied = applyOwnerSettings(opened.profile.profile, patch)
   if (!applied.ok) return { ok: false as const, error: applied.error }
-  const saved = await saveOwnerSettings(profile.data.id, applied.profile, applied.app, `owner:${profile.data.id}`)
+  const saved = await saveOwnerSettings(opened.scope.id, applied.profile, applied.app, `owner:${opened.scope.id}`)
   if (!saved.ok) return { ok: false as const, error: saved.error }
   revalidatePath(`/o/${slug}`)
   return { ok: true as const }
 }
 
 export async function setOwnerLead(slug: string, leadId: string, done: boolean) {
-  const opened = await ownerContext(slug)
+  const opened = await openOwner(slug)
   if (!opened) return { ok: false as const, error: "Sign in again." }
-  const saved = await setLeadDone(opened.profileId, leadId, done, `owner:${opened.profileId}`)
+  const calls = await listProfileCalls(opened.scope.id)
+  const record = calls.ok && calls.data.find(row => row.id === leadId)
+  if (!record || typeof done !== "boolean") return { ok: false as const, error: "This callback is unavailable." }
+  const call = liveCallFromRecord(record)
+  if (!ownsCallback(opened.scope, {
+    namespace: "sales", workspaceId: record.profileId, id: record.id,
+    complete: call.source === "line", followUp: call.kind === "message" || call.kind === "transferred",
+  }, leadId)) return { ok: false as const, error: "This callback is unavailable." }
+  const saved = await setLeadDone(opened.scope.id, leadId, done, `owner:${opened.scope.id}`)
   if (!saved.ok) return { ok: false as const, error: saved.error }
+  revalidatePath(`/o/${slug}`, "layout")
   return { ok: true as const, doneIds: saved.data.doneLeadIds }
 }
 
@@ -163,13 +165,8 @@ export async function signOutOwner(slug: string) {
 }
 
 async function ownerContext(slug: string) {
-  const session = await readOwnerCookie(slug)
-  const profile = await getProfileBySlug(slug)
-  if (!session || !profile.ok || !profile.data.slug) return null
-  if (!canReadProfile(session, { id: profile.data.id, slug: profile.data.slug }, Date.now())) return null
-  const access = await currentOwnerAccess(profile.data.id)
-  if (!access.ok || !access.data || access.data.id !== session.accessId || accessAllows(access.data, Date.now()) !== "ok") return null
-  return { profileId: profile.data.id, accessId: access.data.id, shop: profile.data.profile.businessName }
+  const opened = await openOwner(slug)
+  return opened ? { profileId: opened.scope.id, accessId: opened.scope.grantId, shop: opened.profile.profile.businessName } : null
 }
 
 function inviteError(reason: "locked" | "missing" | "expired" | "revoked" | "wrong_shop" | "mismatch") {

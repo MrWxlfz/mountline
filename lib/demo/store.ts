@@ -1,4 +1,5 @@
 import "server-only"
+import { databaseCredentials } from "../auth/isolation.ts"
 
 import { randomUUID } from "node:crypto"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -145,7 +146,7 @@ function memory(): Memory {
 }
 
 function configured() {
-  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY)
+  return Boolean(databaseCredentials())
 }
 
 function failure(error: { message?: string; code?: string } | null, fallback: string): StoreFailure {

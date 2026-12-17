@@ -1,3 +1,5 @@
+import { isolatedRuntime } from "@/lib/auth/isolation"
+import { demoFixtureEnabled } from "@/lib/demo/fixture-mode"
 import "server-only"
 
 import nodemailer from "nodemailer"
@@ -5,6 +7,7 @@ import { site } from "@/content/site"
 
 /** Uses the same Purelymail mailbox as the public contact form. Missing password still leaves the note stored. */
 export async function emailOwnerSupport(input: { shop: string; slug: string; message: string }) {
+  if (isolatedRuntime() || demoFixtureEnabled()) return { sent: false as const }
   const password = process.env.PURELYMAIL_SMTP_PASSWORD
   if (!password) return { sent: false as const }
   const mailbox = site.contact.email

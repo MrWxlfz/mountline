@@ -1,4 +1,5 @@
 import { createHmac, randomBytes, randomInt, scryptSync, timingSafeEqual } from "node:crypto"
+import { ownerSigningKey } from "../auth/isolation.ts"
 import { demoFixtureEnabled } from "./fixture-mode.ts"
 
 export const PASSCODE_LIMIT = 5
@@ -26,10 +27,9 @@ export function ownerSecretReady(secret: string | null | undefined): secret is s
 
 /** The real secret when it is set. Fixture mode has a stand-in so local screens can sign in. */
 export function resolveOwnerSecret() {
-  const set = process.env.DEMO_OWNER_SESSION_SECRET?.trim() ?? ""
-  if (ownerSecretReady(set)) return set
   if (demoFixtureEnabled()) return "fixture-owner-secret"
-  return null
+  const set = ownerSigningKey()
+  return ownerSecretReady(set) ? set : null
 }
 
 export function createPasscode() {

@@ -1,5 +1,7 @@
 "use server"
 
+import { isolatedRuntime } from "@/lib/auth/isolation"
+import { demoFixtureEnabled } from "@/lib/demo/fixture-mode"
 import { headers } from "next/headers"
 import { after } from "next/server"
 import type { InquiryInput } from "@/lib/leads/inquiry-schema"
@@ -14,6 +16,7 @@ import { createAdminClient } from "@/lib/supabase/admin"
 const LIMITS = { perSubmitter: 5, perEmail: 3, windowMinutes: 60 }
 
 export async function submitInquiry(input: InquiryInput) {
+  if (isolatedRuntime() || demoFixtureEnabled()) return { success: false as const, error: "Messages are disabled in this preview." }
   const settings = readInquiryEmailSettings()
   const requestHeaders = await headers()
   const ip = requestHeaders.get("x-real-ip") || requestHeaders.get("x-forwarded-for")?.split(",")[0]?.trim() || null

@@ -32,7 +32,11 @@ export function presentCallback(input: {
   extracted: readonly { label: string; value: string }[]
 }): CallbackView {
   if (input.simulated) return fictionalCallback(input.last4)
-  const row = input.extracted.find((item) => /callback|phone|number/i.test(item.label) && !/last\s*4/i.test(item.label))
+  const row = input.extracted.find(item =>
+    /^(?:(?:best |preferred )?(?:call ?back|caller|contact|customer|mobile|cell) )?(?:phone(?: number)?|number)$|^call ?back$/i.test(item.label.trim())
+    && /^\+?[0-9(). -]+$/.test(item.value.trim())
+    && /^1?\d{10}$/.test(item.value.replace(/\D/g, ""))
+  )
   const digits = (row?.value ?? "").replace(/\D/g, "")
   if (digits.length === 10 || (digits.length === 11 && digits.startsWith("1"))) {
     const e164 = digits.length === 10 ? `1${digits}` : digits

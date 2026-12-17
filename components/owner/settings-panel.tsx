@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { saveOwnerReceptionist, sendOwnerSupport, signOutOwner } from "@/app/o/actions"
 import { appCopy } from "@/content/app"
 import type { OwnerView } from "@/lib/demo/owner-view"
+import { Appearance } from "@/components/mountline/appearance"
 import { Button } from "@/components/system/button"
 import { Field, Input } from "@/components/system/field"
 import { Switch } from "@/components/system/choice"
@@ -24,7 +25,7 @@ export function SettingsHome({ view }: { view: OwnerView }) {
   function save() {
     setError(null)
     start(async () => {
-      const result = await saveOwnerReceptionist(view.slug, { ...view.settings, notifyEmail: email, notifySummaries: summaries })
+      const result = await saveOwnerReceptionist(view.slug, { ...view.settings, notifyEmail: email, notifySummaries: summaries }, view.revision).catch(() => ({ ok: false as const, error: appCopy.couldntSave }))
       if (!result.ok) {
         setError(result.error ?? appCopy.couldntSave)
         return
@@ -39,6 +40,10 @@ export function SettingsHome({ view }: { view: OwnerView }) {
       <header className="app-title">
         <h1 className="t-title-1">{appCopy.tabs.settings}</h1>
       </header>
+      <section className="group preferenceMode">
+        <h2 className="t-footnote group-label">{appCopy.appearance}</h2>
+        <Appearance />
+      </section>
       <section className="group">
         <h2 className="t-footnote group-label">{appCopy.business}</h2>
         <div className="list">
@@ -51,6 +56,7 @@ export function SettingsHome({ view }: { view: OwnerView }) {
       <section className="group">
         <h2 className="t-footnote group-label">{appCopy.notifications}</h2>
         <div className="form-grid">
+          <p className="t-callout tone-secondary">{appCopy.preferencesNote}</p>
           <Switch label={appCopy.emailSummaries} checked={summaries} onCheckedChange={setSummaries} />
           <Field label={appCopy.email} htmlFor="notify-email">
             <Input id="notify-email" type="email" autoComplete="email" value={email} onChange={(event) => { setSaved(false); setEmail(event.target.value) }} />
@@ -62,7 +68,7 @@ export function SettingsHome({ view }: { view: OwnerView }) {
       </section>
       <section className="group">
         <h2 className="t-footnote group-label">{appCopy.demo}</h2>
-        <p className="t-body">{view.daysLeft} days left · {view.minutes} of 60 minutes used</p>
+        <p className="t-body">{view.daysLeft} {view.daysLeft === 1 ? "day" : "days"} left · {view.minutes} minutes of recent calls</p>
         <p className="t-footnote tone-secondary">{appCopy.demoFooter.replace("{date}", view.ends)}</p>
       </section>
       <section className="group">
@@ -113,7 +119,7 @@ export function HelpPanel({ view }: { view: OwnerView }) {
     event.preventDefault()
     setError(null)
     start(async () => {
-      const result = await sendOwnerSupport(view.slug, message)
+      const result = await sendOwnerSupport(view.slug, message).catch(() => ({ ok: false as const, error: appCopy.couldntSave }))
       if (!result.ok) {
         setError(result.error ?? appCopy.couldntSave)
         return

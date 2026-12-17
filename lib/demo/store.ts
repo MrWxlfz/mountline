@@ -1,4 +1,5 @@
 import "server-only"
+import { databaseCredentials } from "../auth/isolation.ts"
 
 import { randomUUID } from "node:crypto"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -140,12 +141,43 @@ function memory(): Memory {
         },
       ],
     }
+    if (demoFixtureEnabled() && process.env.DEMO_FIXTURE_WORKSPACE === "1") {
+      const sample = holder.__mountlineDemoFixture
+      const profile = sample.profiles.find(item => item.id === FIXTURE_DENTAL_ID)!
+      const finished = sample.calls[1]
+      const now = Date.now()
+      sample.sessions[0].dialInExpiresAt = new Date(now + 86_400_000).toISOString()
+      finished.startedAt = new Date(now - 38 * 60_000).toISOString()
+      finished.endedAt = new Date(now - 38 * 60_000 + 86_000).toISOString()
+      finished.extracted.push({ label: "Best time", value: "Before noon" })
+      const requests = [
+        ["Theo Brooks", "New patient exam", "After 2 PM"],
+        ["Ava Richards", "Checking on a referral", ""],
+        ["Daniel Kim", "Question about a cleaning", ""],
+        ["Olivia James", "Insurance paperwork", ""],
+        ["Ben Garcia", "Directions to the office", ""],
+        ["Lauren Price", "Asked about weekend hours", ""],
+      ]
+      requests.forEach(([caller, request, best], i) => {
+        const id = `d1111111-1111-4111-8111-11111111112${i}`
+        const start = now - (i + 1) * 84 * 60_000
+        const durationMs = (61 + i * 7) * 1000
+        sample.calls.push({
+          ...finished, id, demoCallId: id, retellCallId: "fixture_review_" + i,
+          summary: `${caller} called about ${request.toLowerCase()}.`,
+          extracted: [{ label: "Caller", value: caller }, { label: "Request", value: request }, { label: "Best time", value: best }],
+          transcript: [], callerLast4: "011" + i, startedAt: new Date(start).toISOString(),
+          endedAt: new Date(start + durationMs).toISOString(), durationMs,
+        })
+        if (i > 0) profile.ownerApp.doneLeadIds.push(id)
+      })
+    }
   }
   return holder.__mountlineDemoFixture
 }
 
 function configured() {
-  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY)
+  return Boolean(databaseCredentials())
 }
 
 function failure(error: { message?: string; code?: string } | null, fallback: string): StoreFailure {
@@ -746,10 +778,12 @@ export async function saveOwnerSettings(
   profile: DemoProfile,
   app: OwnerAppState,
   actor: string,
+  revision: string,
 ): Promise<StoreResult<DemoProfileRecord>> {
   if (!UUID.test(id)) return { ok: false, reason: "not_found", error: "That demo doesn't exist." }
   const current = await getProfile(id)
   if (!current.ok) return current
+  if (current.data.updatedAt !== revision) return { ok: false, reason: "error", error: "The workspace changed. Refresh and try again." }
   const nextApp = { ...app, doneLeadIds: current.data.ownerApp.doneLeadIds }
   if (demoFixtureEnabled()) {
     const found = memory().profiles.find((item) => item.id === id)
@@ -764,11 +798,12 @@ export async function saveOwnerSettings(
     .from("demo_profiles")
     .update({ ...profileToRow(profile, actor, false), owner_app: nextApp })
     .eq("id", id)
+    .eq("updated_at", current.data.updatedAt)
     .select("*")
     .maybeSingle()
   if (error) return failure(error, "Couldn't save that.")
   const record = data ? rowToProfile(data) : null
-  if (!record) return { ok: false, reason: "not_found", error: "That demo doesn't exist." }
+  if (!record) return { ok: false, reason: "error", error: "The workspace changed. Refresh and try again." }
   void audit(actor, "owner.settings", id, null)
   return { ok: true, data: record }
 }
@@ -786,8 +821,14 @@ export async function setLeadDone(id: string, leadId: string, done: boolean, act
     return { ok: true, data: next }
   }
   if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
-  const { error } = await client().from("demo_profiles").update({ owner_app: next, updated_at: new Date().toISOString() }).eq("id", id)
+  const { data, error } = await client().from("demo_profiles")
+    .update({ owner_app: next, updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("updated_at", current.data.updatedAt)
+    .select("id")
+    .maybeSingle()
   if (error) return failure(error, "Couldn't update that.")
+  if (!data) return { ok: false, reason: "error", error: "The workspace changed. Refresh and try again." }
   void audit(actor, done ? "owner.lead.done" : "owner.lead.open", id, null)
   return { ok: true, data: next }
 }

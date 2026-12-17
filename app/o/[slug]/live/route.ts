@@ -14,10 +14,9 @@ export async function GET(_request: Request, context: { params: Promise<{ slug: 
   const opened = await openOwner(slug)
   if (!opened) return NextResponse.json({ error: "Unauthorized" }, { status: 401, headers: noStore })
   const now = new Date()
-  const calls = await listProfileCalls(opened.profile.id)
+  const [calls, dial, sessions] = await Promise.all([listProfileCalls(opened.scope.id), activeDialIn(), listLineSessions()])
+  if (!calls.ok || !dial.ok || !sessions.ok) return NextResponse.json({ error: "Status unavailable" }, { status: 503, headers: noStore })
   const live = calls.ok && !demoFixtureEnabled() ? activeCall(calls.data, now.getTime()) : null
-  const dial = await activeDialIn()
-  const sessions = await listLineSessions()
   const mine = sessions.ok ? sessions.data.find((session) => session.profileId === opened.profile.id) ?? null : null
   const shop = opened.profile.profile
   const presence = receptionistPresence({

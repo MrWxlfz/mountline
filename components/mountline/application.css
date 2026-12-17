@@ -37,15 +37,15 @@
 .uApp .ownerApp .sage { background: light-dark(#dfefe9,#233f36); color: light-dark(#30654f,#bbe8d6); }
 .uApp .ownerApp .sky { background: light-dark(#e0ebfa,#2a374e); color: light-dark(#345b85,#c4d9ff); }
 .uApp .stateLight:not([data-paused=true]) { background: light-dark(#138459,#65d5ac); box-shadow: 0 0 0 4px light-dark(#08804d13,#6dffc51a); }
-.uApp .ownerApp :is(.callOutcome[data-need=true],.ownerTabs button[aria-current=page],.groupTitle span,.callFilters span) { color: var(--active); background: var(--softAccent); }
-.uApp .ownerApp .ownerTabs button[aria-current=page] { color: var(--softInk); font-weight: 560; }
-.uApp .ownerApp .ownerTabs button span { color: light-dark(#fff,#2e1b3d); background: light-dark(#70478c,#ddc0ff); }
+.uApp .ownerApp :is(.callOutcome[data-need=true],.ownerTabs :is(button,a)[aria-current=page],.groupTitle span,.callFilters span) { color: var(--active); background: var(--softAccent); }
+.uApp .ownerApp .ownerTabs :is(button,a)[aria-current=page] { color: var(--softInk); font-weight: 560; }
+.uApp .ownerApp .ownerTabs :is(button,a) span { color: light-dark(#fff,#2e1b3d); background: light-dark(#70478c,#ddc0ff); }
 .uApp .ownerApp .finishCall:hover { background: var(--softAccent); color: var(--softInk); }
 .uApp .ownerApp .ownerSheet .action { border-radius: 14px; }
 .uApp .appearance { display: flex; gap: 3px; padding: 4px; background: var(--trackBg); border: 1px solid var(--stroke, var(--rule)); border-radius: 14px; }
 .uApp .appearance button { display: flex; align-items: center; gap: 6px; justify-content: center; padding: 0 9px; min-width: 39px; min-height: 36px; color: var(--muted); border-radius: 10px; font-size: .91rem; font-weight: 485; }
 .uApp .appearance button:hover { color: var(--ink); }
-.uApp .appearance button[aria-pressed=true], .uApp .callFilters button[aria-pressed=true] { background: var(--pick); color: var(--ink); box-shadow: 0 1px 3px #27103218, inset 0 0 0 1px #ffffff13; }
+.uApp .appearance button[aria-pressed=true], .uApp .ownerApp .callFilters button[aria-pressed=true] { background: var(--pick); color: var(--ink); box-shadow: 0 1px 3px #27103218, inset 0 0 0 1px #ffffff13; }
 .uApp .appearance button span { display: none; }
 .uApp .ownerSheet .appearance { margin: 18px 0 10px; width: 100%; }
 .uApp .ownerSheet .appearance button { flex: 1; min-height: 44px; padding: 0 2px; font-size: .875rem; }
@@ -60,14 +60,14 @@
   .uApp .workspaceName b { display: block; font-size: .95rem; font-weight: 545; }
   .uApp .workspaceName small { display: block; color: var(--muted); font-size: .8rem; }
   .uApp .ownerTabs { flex-direction: column; align-items: stretch; }
-  .uApp .ownerTabs button { padding: 0 13px; font-size: .94rem; gap: 12px; border-radius: 10px; }
-  .uApp .ownerTabs button span { margin-left: auto; border-radius: 7px; }
+  .uApp .ownerTabs :is(button,a) { padding: 0 13px; font-size: .94rem; gap: 12px; border-radius: 10px; }
+  .uApp .ownerTabs :is(button,a) span { margin-left: auto; border-radius: 7px; }
   .uApp .railEnd { display: flex; flex-direction: column; margin-top: auto; padding-top: 32px; gap: 20px; }
   .uApp .railEnd .appearance { align-self: flex-start; margin-inline: 10px; }
-  .uApp .railEnd > button { display: flex; align-items: center; gap: 10px; padding: 18px 8px 0; font-size: .925rem; font-weight: 485; border-top: 1px solid var(--rule); }
-  .uApp .railEnd > button:hover { color: var(--active); }
+  .uApp .railEnd > :is(button,a) { display: flex; align-items: center; gap: 10px; padding: 18px 8px 0; font-size: .925rem; font-weight: 485; border-top: 1px solid var(--rule); }
+  .uApp .railEnd > :is(button,a):hover { color: var(--active); }
   .uApp .railEnd .profileCircle { width: 36px; height: 36px; }
-  .uApp .railEnd > button svg { color: var(--muted); margin-left: auto; }
+  .uApp .railEnd > :is(button,a) svg { color: var(--muted); margin-left: auto; }
   .uApp .ownerApp main { margin-left: var(--rail); padding: clamp(32px,2.9vw,52px) clamp(28px,4.05vw,74px) 45px; }
   .uApp .queueWrap, .uApp .workDesk { max-width: 1190px; margin: auto; }
   .uApp .readingPane { position: sticky; top: 22px; }
@@ -106,8 +106,8 @@
 .uApp .callSearch input::placeholder { color: var(--faint); opacity: 1; }
 .uApp .callSearch:focus-within { box-shadow: 0 0 0 3px var(--softAccent); border-color: var(--active); }
 .uApp .callSearch button { display: grid; place-items: center; width: 40px; height: 43px; margin-right: -9px; }
-.uApp .callFilters { background: var(--trackBg); border-radius: 13px; margin-block: 12px 14px; }
-.uApp .callFilters button { font-size: .9rem; min-height: 40px; }
+.uApp .ownerApp .callFilters { background: var(--trackBg); border-radius: 13px; margin-block: 12px 14px; }
+.uApp .ownerApp .callFilters button { font-size: .9rem; min-height: 40px; }
 .uApp .workDesk .callItem { padding: 15px 14px; border-radius: 13px; min-height: 79px; }
 .uApp .workDesk .callItem .callTime { align-self: start; padding-top: 2px; }
 .uApp .workDesk .callItem .initials { align-self: flex-start; margin-top: 2px; height: 42px; width: 42px; }

@@ -1,26 +1,17 @@
 "use client"
 
-import { useTransition } from "react"
-import { useRouter } from "next/navigation"
-import { setOwnerLead } from "@/app/o/actions"
+import { Check, Undo2 } from "lucide-react"
 import { appCopy } from "@/content/app"
+import type { CallRow } from "@/lib/workspaces/model"
+import { useCallbacks } from "./workspace-frame"
 
-export function DoneControl({ slug, id, done }: { slug: string; id: string; done: boolean }) {
-  const router = useRouter()
-  const [pending, start] = useTransition()
-  return (
-    <button
-      className="btn"
-      data-variant="secondary"
-      data-size="md"
-      type="button"
-      disabled={pending}
-      onClick={() => start(async () => {
-        await setOwnerLead(slug, id, !done)
-        router.refresh()
-      })}
-    >
-      {done ? appCopy.notDone : appCopy.markDone}
-    </button>
-  )
+export function DoneControl({ call, after }: { call: CallRow; after?: () => void }) {
+  const { busy, toggle, done } = useCallbacks()
+  if (call.simulated || !call.needsCallback || call.inProgress) return null
+  const complete = done(call)
+  const label = complete ? appCopy.reopen : appCopy.markDone
+  return <button className="finishCall" disabled={busy} aria-busy={busy}
+    aria-label={label + " · " + call.caller} onClick={() => toggle(call, after)}>
+    {complete ? <Undo2 size={16} /> : <Check size={17} />}{busy ? appCopy.saving : label}
+  </button>
 }

@@ -1,52 +1,21 @@
 import "server-only"
 
-import { dialableTel, presentCallback } from "./callback-display.ts"
+import { dialableTel, fictionalCallback, presentCallback } from "./callback-display.ts"
 import { demoFixtureEnabled } from "./fixture-mode.ts"
 import { hoursRows } from "./hours.ts"
-import { formatDuration, activeCall, daysRemaining, minutesUsed } from "./owner-copy.ts"
-import { hoursPhrase, receptionistPresence, type Presence } from "./receptionist-status.ts"
+import { formatDuration, activeCall, minutesUsed } from "./owner-copy.ts"
+import { hoursPhrase, receptionistPresence } from "./receptionist-status.ts"
 import { kindLabels, leadsFromCalls, liveCallFromRecord, sampleCalls, type OwnerCall } from "./sample-data.ts"
 import { demoVoices } from "./schema.ts"
-import type { DemoProfileRecord } from "./fixture.ts"
-import { activeDialIn, listLineSessions, listProfileCalls, listSupportMessages, type OwnerAccessRecord } from "./store.ts"
+import { activeDialIn, listLineSessions, listProfileCalls, listSupportMessages } from "./store.ts"
 import { personalities } from "../receptionist/studio/personalities.ts"
 import type { OwnerSettingsPatch } from "./owner-settings.ts"
 
-export type CallRow = {
-  id: string
-  simulated: boolean
-  caller: string
-  reason: string
-  at: string
-  day: string
-  time: string
-  outcome: string
-  kind: OwnerCall["kind"]
-  callbackDisplay: string
-  callbackTel: string | null
-  fictional: boolean
-  duration: string
-  summary: string
-  transcript: { role: "agent" | "caller"; text: string }[]
-  bestTime: string
-  address: string
-  needsCallback: boolean
-  inProgress: boolean
-}
+import type { WorkspaceView, CallRow } from "../workspaces/model.ts"
+import type { SalesSession } from "./owner-gate.ts"
 
-export type OwnerView = {
-  slug: string
-  shop: string
-  city: string
-  owner: string
-  greeting: string
-  paused: boolean
-  presence: Presence
-  live: { startedAt: string; caller: string } | null
-  callbacks: CallRow[]
-  recent: CallRow[]
-  examples: CallRow[]
-  callsError: boolean
+export type OwnerView = WorkspaceView & {
+  revision: string
   daysLeft: number
   minutes: number
   ends: string
@@ -58,7 +27,6 @@ export type OwnerView = {
   transferLabel: string
   voiceLabel: string
   notes: { id: string; message: string; createdAt: string }[]
-  doneIds: string[]
   disclosure: string
 }
 
@@ -72,7 +40,7 @@ export function fixtureViewOptions(state: string | undefined) {
 }
 
 export async function loadOwnerView(
-  opened: { profile: DemoProfileRecord; access: OwnerAccessRecord },
+  opened: SalesSession,
   now = new Date(),
   options: { empty?: boolean; fail?: boolean; long?: boolean } = {},
 ): Promise<OwnerView> {
@@ -80,17 +48,20 @@ export async function loadOwnerView(
     await new Promise((resolve) => setTimeout(resolve, 3000))
   }
   const profile = opened.profile
+  if (opened.scope.namespace !== "sales" || opened.scope.id !== profile.id) throw new Error("Invalid workspace scope")
   const shop = profile.profile
   const empty = options.empty || (demoFixtureEnabled() && process.env.DEMO_FIXTURE_EMPTY === "1")
   const fail = options.fail || (demoFixtureEnabled() && process.env.DEMO_FIXTURE_FAIL === "calls")
-  const calls = empty
-    ? { ok: true as const, data: [] }
-    : fail
-      ? { ok: false as const, reason: "error" as const, error: "Couldn't load calls." }
-      : await listProfileCalls(profile.id)
-  const notes = await listSupportMessages(profile.id)
-  const dial = await activeDialIn()
-  const sessions = await listLineSessions()
+  const [calls, notes, dial, sessions] = await Promise.all([
+    empty
+      ? { ok: true as const, data: [] }
+      : fail
+        ? { ok: false as const, reason: "error" as const, error: "Couldn't load calls." }
+        : listProfileCalls(profile.id),
+    listSupportMessages(profile.id),
+    activeDialIn(),
+    listLineSessions(),
+  ])
   const mine = sessions.ok ? sessions.data.find((session) => session.profileId === profile.id) ?? null : null
   const onDemoLine = Boolean(dial.ok && dial.data && dial.data.profile.id === profile.id)
   const expired = Boolean(mine?.dialInExpiresAt && Date.parse(mine.dialInExpiresAt) <= now.getTime())
@@ -106,8 +77,9 @@ export async function loadOwnerView(
   })
 
   const fixture = demoFixtureEnabled()
+  const review = fixture && process.env.DEMO_FIXTURE_WORKSPACE === "1"
   const stored = calls.ok
-    ? calls.data.map((call) => liveCallFromRecord({
+    ? calls.data.filter(call => call.profileId === opened.scope.id).map((call) => liveCallFromRecord({
         id: call.id,
         startedAt: call.startedAt,
         callerLast4: call.callerLast4,
@@ -119,10 +91,12 @@ export async function loadOwnerView(
       }))
     : []
   const samples = empty ? [] : sampleCalls(shop, profile.id, now).slice().reverse()
-  const real = fixture ? [] : stored
-  const examples = [...(fixture ? stored : []), ...samples]
+  const real = fixture && !review ? [] : stored
+  const examples = [...(fixture && !review ? stored : []), ...samples]
   const rows = (list: OwnerCall[], simulated: boolean) => list.map((call) => toRow(call, simulated, shop.timezone, now))
-  const realRows = rows(real, false)
+  const realRows = rows(real, false).map(row => review
+    ? { ...row, ...reviewNumber(row) }
+    : row)
   const exampleRows = rows(examples, true)
   const done = new Set(profile.ownerApp.doneLeadIds)
   const callbacks = realRows.filter((call) => call.needsCallback && !done.has(call.id) && !call.inProgress)
@@ -131,25 +105,33 @@ export async function loadOwnerView(
   const live = !fixture && liveRecord?.startedAt
     ? { startedAt: liveRecord.startedAt, caller: liveRecord.callerLast4 ? `Caller ••${liveRecord.callerLast4}` : "Caller" }
     : null
-  const shown = live
+  const shown = !sessions.ok || !dial.ok
+    ? { state: "unset" as const, label: "Status unavailable", detail: "We couldn’t verify the line status.", scope: "none" as const }
+    : live
     ? { ...presence, state: "call" as const, label: "On a call now", detail: live.caller, scope: presence.scope }
     : presence
 
   const long = options.long || (demoFixtureEnabled() && process.env.DEMO_FIXTURE_LONG === "1")
   const businessName = long ? "Keller Family Dental of North Texas" : shop.businessName
-  if (long && exampleRows[0]) {
-    exampleRows[0] = {
-      ...exampleRows[0],
+  const first = realRows.find(call => !call.inProgress) ?? exampleRows[0]
+  if (long && first) {
+    Object.assign(first, {
       caller: "Alexandria Montgomery-Vasquez",
-      reason: "The upstairs unit stopped cooling overnight and the hallway is warm. She wants someone to look at it this week, and she also asked about the filter size, the thermostat batteries, and whether the visit can happen after school pickup.",
-    }
+      summary: "Alexandria asked the office to call before noon. No appointment was confirmed.",
+      transcript: [],
+      reason: "A crown came loose last night. She would like to speak to the office about an appointment this week and asked which insurance documents to bring if this is her first visit.",
+    })
   }
 
   const voice = demoVoices.find((item) => item.id === shop.voiceId)?.label ?? "Voice"
   const personality = personalities[shop.personality]?.label.split("&")[0]?.trim().toLowerCase() ?? shop.personality
   const services = shop.services
   const app = profile.ownerApp
+  const ends = new Intl.DateTimeFormat("en-US", { timeZone: shop.timezone, month: "short", day: "numeric" }).format(new Date(opened.access.expiresAt))
   return {
+    access: { kind: "demo", ends, review },
+    base: `/o/${profile.slug}`,
+    calls: realRows.filter(call => !call.inProgress),
     slug: profile.slug ?? "",
     shop: businessName,
     city: shop.city,
@@ -162,9 +144,10 @@ export async function loadOwnerView(
     recent,
     examples: exampleRows,
     callsError: !calls.ok,
-    daysLeft: daysRemaining(opened.access.createdAt, now.getTime()),
-    minutes: minutesUsed((calls.ok ? calls.data : []).map((call) => call.durationMs)),
-    ends: new Intl.DateTimeFormat("en-US", { timeZone: shop.timezone, month: "short", day: "numeric" }).format(new Date(opened.access.expiresAt)),
+    revision: profile.updatedAt,
+    daysLeft: Math.max(0, Math.ceil((Date.parse(opened.access.expiresAt) - now.getTime()) / 86_400_000)),
+    minutes: minutesUsed((calls.ok ? calls.data : []).map((call) => call.durationMs), Infinity),
+    ends,
     settings: {
       greetingTail: shop.greetingTail,
       spokenName: shop.spokenName,
@@ -185,20 +168,25 @@ export async function loadOwnerView(
     transferLabel: app.transferNumber ? `To ${maskTransfer(app.transferNumber)}` : "Off",
     voiceLabel: `${voice}, ${personality}`,
     notes: notes.ok ? notes.data.map((note) => ({ id: note.id, message: note.message, createdAt: note.createdAt })) : [],
-    doneIds: app.doneLeadIds,
+    doneIds: app.doneLeadIds.filter(id => realRows.some(call => call.id === id)),
     disclosure: shop.greeting,
   }
 }
 
+// Local browser tests exercise the same callback writes, with no dialable numbers.
+function reviewNumber(row: CallRow) {
+  return { callbackDisplay: fictionalCallback(row.callbackDisplay).display, callbackTel: null, fictional: true }
+}
+
 function toRow(call: OwnerCall, simulated: boolean, timeZone: string, now: Date): CallRow {
-  const when = stamp(call.at, timeZone, now)
+  const when = !Number.isFinite(Date.parse(call.at)) || Date.parse(call.at) === 0 ? { day: "", time: "Time unavailable" } : stamp(call.at, timeZone, now)
   const callback = presentCallback({ simulated, last4: call.callbackLast4, extracted: call.extracted })
-  const address = call.extracted.find((item) => /address/i.test(item.label))?.value ?? ""
-  const best = call.extracted.find((item) => /time/i.test(item.label))?.value ?? ""
+  const address = call.extracted.find(item => /^(service |street |property |job )?address$/i.test(item.label.trim()))?.value ?? ""
+  const best = call.extracted.find(item => /^(best( call ?back)? time|call ?back time|preferred( call ?back)? time|time)$/i.test(item.label.trim()))?.value ?? ""
   return {
     id: call.id,
     simulated,
-    caller: simulated ? call.caller : call.caller,
+    caller: call.caller,
     reason: call.issue,
     at: call.at,
     day: when.day,
@@ -215,6 +203,17 @@ function toRow(call: OwnerCall, simulated: boolean, timeZone: string, now: Date)
     address,
     needsCallback: call.kind === "message" || call.kind === "transferred",
     inProgress: call.source === "live",
+  }
+}
+
+/** Keep settings, notification recipients and private support messages off the inbox payload. */
+export async function loadWorkspaceView(...args: Parameters<typeof loadOwnerView>): Promise<WorkspaceView> {
+  const view = await loadOwnerView(...args)
+  return {
+    base: view.base, access: view.access, slug: view.slug, shop: view.shop, city: view.city,
+    owner: view.owner, greeting: view.greeting, paused: view.paused, presence: view.presence,
+    live: view.live, calls: view.calls, recent: view.recent, callbacks: view.callbacks, examples: view.examples,
+    doneIds: view.doneIds, callsError: view.callsError,
   }
 }
 

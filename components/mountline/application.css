@@ -1,4 +1,4 @@
-/* Settings only affect the local product previews. */
+/* Appearance follows the system unless the user chooses a local override. */
 .direction.uApp {
   color-scheme: light dark;
   --ink: light-dark(#251e29,#f9f6fc);
@@ -186,3 +186,5 @@
   .uApp .uReader .detailIdentity .callOutcome { font-size: .73rem; }
   .uApp .ownerSheet .appearance button { flex-direction: column; gap: 2px; min-height: 54px; font-size: .79rem; }
 }
+
+.uApp .ridge canvas { display: block; width: 100%; height: 100%; }

@@ -392,7 +392,7 @@ function AttributionFooter({ config }: { config: DemoConceptConfig }) {
             Sample concept for outreach, not a real client.
           </p>
         </div>
-        <Link href="/#contact" className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 px-4 py-2 font-medium text-white transition-colors hover:bg-white hover:text-black">
+        <Link href="/contact?interest=website" className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 px-4 py-2 font-medium text-white transition-colors hover:bg-white hover:text-black">
           Get a site like this
           <ArrowRight className="h-4 w-4" />
         </Link>

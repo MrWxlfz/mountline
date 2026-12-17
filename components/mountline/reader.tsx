@@ -2,9 +2,9 @@
 
 import { useState } from "react"
 import { Clock3, MapPin, Phone, PhoneCall, AlignLeft } from "lucide-react"
-import { examples, greeting, type Example } from "../examples"
-import { Initials, MarkDone, type CallActions } from "../owner"
-import { Voice } from "../shared"
+import { examples, greeting, type Example } from "./examples"
+import { Initials, MarkDone, type CallActions } from "./sample-controls"
+import { Voice } from "./shared"
 
 function Transcript({ call }: { call: Example }) {
   return <div className="exchange">

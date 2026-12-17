@@ -1,4 +1,4 @@
-/* These values are local to the development-only previews. */
+/* These values are scoped to the shared Mountline surfaces. */
 .direction {
   --paper: #fffdfa;
   --ink: #211924;

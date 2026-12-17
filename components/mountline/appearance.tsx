@@ -3,7 +3,7 @@
 import { useSyncExternalStore } from "react"
 import { Monitor, Moon, Sun } from "lucide-react"
 
-const preferenceKey = "mountline.unified.appearance"
+const preferenceKey = "mountline.product.appearance"
 const eventName = "mountline-appearance"
 const modes = ["system", "light", "dark"] as const
 type Mode = (typeof modes)[number]

@@ -2,20 +2,21 @@
 
 import { useState } from "react"
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Menu, NotebookPen, PhoneIncoming } from "lucide-react"
-import { examples } from "../examples"
-import { Ridge } from "../ridge"
-import { Sheet, Voice } from "../shared"
+import { examples } from "./examples"
+import { Ridge } from "./ridge"
+import { Sheet, Voice } from "./shared"
 import { inboxLink, root } from "./paths"
 
-export function Navigation() {
+export function Navigation({ preview }: { preview: boolean }) {
   const [open, setOpen] = useState(false)
   return <>
     <button className="iconBtn mobileMenu" aria-label="Open navigation" aria-haspopup="dialog" onClick={() => setOpen(true)}><Menu /></button>
     {open && <Sheet title="Mountline" dismiss={() => setOpen(false)}>
       <nav aria-label="Mobile" className="sheetLinks">
         {[
-          ["Meet Sam", root + "/sam"], ["Websites & Google", root + "#websites"], ["About Luke", root + "#about"],
-          ["Sample client app", root + "/overview"], ["Sign in", root + "/id"], ["Talk to Luke", "/contact"],
+          ["Meet Sam", preview ? root + "/sam" : "/receptionist"], ["Websites & Google", preview ? root + "#websites" : "/websites"],
+          ...(!preview ? [["Work", "/work"]] : []), ["About Luke", preview ? root + "#about" : "/luke"],
+          ["Sample client app", (preview ? root : "/sample") + "/overview"], ["Sign in", preview ? root + "/id" : "/id"], ["Talk to Luke", "/contact"],
         ].map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}>{label}<ChevronRight size={18} /></a>)}
       </nav>
     </Sheet>}
@@ -28,7 +29,7 @@ const scenarios = [
   { label: "Transfer", call: examples[3], result: "James needed help choosing a filter. Sam transferred him to the office." },
 ]
 
-export function Demonstration({ compact = false }: { compact?: boolean }) {
+export function Demonstration({ compact = false, preview = false }: { compact?: boolean; preview?: boolean }) {
   const [scenario, choose] = useState(0)
   const [stage, select] = useState(0)
   const { call, result } = scenarios[scenario]
@@ -59,7 +60,7 @@ export function Demonstration({ compact = false }: { compact?: boolean }) {
             {steps.map((step, i) => <button key={i} aria-label={`Step ${i + 1}, ${step.title}`} aria-pressed={i === stage} onClick={() => select(i)}><i /></button>)}
           </span>
           <button className="iconBtn" aria-label="Previous step" onClick={() => select((stage + 3) % 4)}><ArrowLeft size={18} /></button>
-          {last ? <a className="nextLine" href={inboxLink(call)}>Open call <ArrowUpRight size={17} /></a>
+          {last ? <a className="nextLine" href={inboxLink(call, preview)}>Open call <ArrowUpRight size={17} /></a>
           : <button className="nextLine" onClick={() => select(stage + 1)}>{["Sam’s answer", "Caller’s reply", "See the note"][stage]} <ArrowRight size={17} /></button>}
         </div>
       </div>

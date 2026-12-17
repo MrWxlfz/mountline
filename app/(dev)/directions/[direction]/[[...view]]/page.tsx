@@ -1,11 +1,12 @@
-import "@/components/directions/base.css"
+import "@/components/directions/study-art.css"
+import "@/components/mountline/base.css"
 import type { Metadata, Viewport } from "next"
 import { notFound } from "next/navigation"
 import { HomeStudy } from "@/components/directions/home"
 import { OwnerStudy } from "@/components/directions/owner"
-import { Marketing } from "@/components/directions/unified/marketing"
-import { Workspace } from "@/components/directions/unified/workspace"
-import { findCall } from "@/components/directions/unified/paths"
+import { Marketing } from "@/components/mountline/marketing"
+import { Workspace } from "@/components/mountline/workspace"
+import { findCall } from "@/components/mountline/paths"
 import { Identity } from "@/components/directions/unified/identity"
 
 export const dynamic = "force-dynamic"
@@ -32,7 +33,7 @@ export default async function Preview({ params }: PreviewProps) {
   const { direction, view = [] } = await params
   if (direction === "unified") {
     if (view.length === 1 && view[0] === "id") return <Identity />
-    if (!view.length || (view.length === 1 && view[0] === "sam")) return <Marketing sam={view[0] === "sam"} />
+    if (!view.length || (view.length === 1 && view[0] === "sam")) return <Marketing preview sam={view[0] === "sam"} />
     const workspace = view[0] === "overview" || view[0] === "calls"
     if (workspace && (view.length === 1 || (view.length === 2 && findCall(view[1])))) return <Workspace />
     notFound()

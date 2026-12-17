@@ -7,21 +7,22 @@ import {
   Inbox, RotateCcw, Search, Settings2, X,
 } from "lucide-react"
 import { Wordmark } from "@/components/brand/wordmark"
-import { business, examples, type Example } from "../examples"
-import { CallItem, DayQueue, ReceptionistSheet, Status, type CallActions } from "../owner"
-import { Ridge } from "../ridge"
-import { Sheet } from "../shared"
+import { business, examples, type Example } from "./examples"
+import { CallItem, DayQueue, ReceptionistSheet, Status, type CallActions } from "./sample-controls"
+import { Ridge } from "./ridge"
+import { Sheet } from "./shared"
 import { Appearance, useAppearance, useMedia } from "./appearance"
-import { findCall, root, slug } from "./paths"
+import { findCall, root as previewRoot, slug } from "./paths"
 import { Reader } from "./reader"
-import "../owner.css"
+import "./base.css"
+import "./owner.css"
 import "./application.css"
 
 type Filter = "all" | "pending" | "done"
 type Panel = "settings" | "sam" | null
 type Section = "overview" | "calls"
 
-function Settings({ reset }: { reset: () => void }) {
+function Settings({ reset, home }: { reset: () => void; home: string }) {
   return <div className="ownerSheet">
     <span className="profileCircle">JM</span>
     <h3>Jordan Miller</h3>
@@ -30,8 +31,8 @@ function Settings({ reset }: { reset: () => void }) {
     <Appearance />
     <p>This demo uses fictional calls. Reloading resets callbacks and Sam’s status. Only your appearance preference is saved on this device.</p>
     <button className="action" onClick={reset}><RotateCcw size={17} />Reset demo</button>
-    <a className="textLink" href={root}><ArrowLeft size={16} />Back to Mountline</a>
-    <a className="textLink" href={root + "/id"}>Preview sign-in <ArrowUpRight size={15} /></a>
+    <a className="textLink" href={home}><ArrowLeft size={16} />Back to Mountline</a>
+    <a className="textLink" href={home === "/" ? "/id" : home + "/id"}>Mountline ID <ArrowUpRight size={15} /></a>
     <a className="textLink" href="/privacy">Privacy <ArrowUpRight size={15} /></a>
   </div>
 }
@@ -47,7 +48,11 @@ function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
 }
 
 export function Workspace() {
-  const [, , , page, id] = usePathname().split("/")
+  const path = usePathname()
+  const preview = path.startsWith(previewRoot + "/")
+  const root = preview ? previewRoot : "/sample"
+  const home = preview ? previewRoot : "/"
+  const [page, id] = path.slice(root.length + 1).split("/")
   const queue = page === "overview"
   const selected = findCall(id)
   const phone = useMedia("(max-width: 1000px)")
@@ -120,7 +125,7 @@ export function Workspace() {
     <div className="ownerApp">
       <a className="jump" href="#workspace">Skip to calls</a>
       <header className="ownerHead">
-        <a className="brandLink" href={root} aria-label="Back to Mountline"><Wordmark /></a>
+        <a className="brandLink" href={home} aria-label="Back to Mountline"><Wordmark /></a>
         <div className="workspaceName">
           <span><Headphones size={18} /></span>
           <div><b>{business}</b><small>Demo workspace</small></div>
@@ -194,7 +199,7 @@ export function Workspace() {
       </div>}
       {(panel || detail) && <Sheet title={panel === "sam" ? "Receptionist" : panel === "settings" ? "Demo settings" : "Call details"} dismiss={dismiss}>
         {detail && <Reader sheet call={detail} actions={actions} />}
-        {panel === "settings" && <Settings reset={reset} />}
+        {panel === "settings" && <Settings home={home} reset={reset} />}
         {panel === "sam" && <ReceptionistSheet paused={paused} onChange={() => pause(!paused)} />}
       </Sheet>}
     </div>

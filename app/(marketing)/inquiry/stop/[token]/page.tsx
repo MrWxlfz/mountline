@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
-import Link from "next/link"
+import { PublicPage } from "@/components/site/public-page"
 import { redirect } from "next/navigation"
-import { Wordmark } from "@/components/brand/wordmark"
 import { optOutByToken } from "@/lib/leads/email/server"
 
 export const dynamic = "force-dynamic"
@@ -29,12 +28,9 @@ export default async function StopFollowupsPage({ params, searchParams }: Props)
   }
 
   return (
-    <div className="ml-surface ml-site sf">
-      <div className="sf-section sf-doc">
-        <div className="sf-wrap sf-narrow">
-          <Link href="/" className="logo sf-hit" aria-label="Mountline home">
-            <Wordmark size={18} mark={{ width: 21, height: 17 }} gap={8} />
-          </Link>
+    <PublicPage track={false}>
+      <div className="documentPage bound">
+        <div className="documentContent">
           <div className="sf-follow">
             {done === "yes" ? (
               <>
@@ -50,18 +46,18 @@ export default async function StopFollowupsPage({ params, searchParams }: Props)
               <>
                 <h1>That didn’t save.</h1>
                 <p className="sf-copy">Please try again in a moment, or email <a className="sf-text" href="mailto:hello@mountline.dev">hello@mountline.dev</a>.</p>
-                <form action={stop} className="sf-actions"><button type="submit" className="sf-btn">Try again</button></form>
+                <form action={stop} className="sf-actions"><button type="submit" className="action">Try again</button></form>
               </>
             ) : (
               <>
                 <h1>Stop follow-up emails?</h1>
                 <p className="sf-copy">Mountline sends at most one check-in after a conversation starts. This turns it off for your inquiry. You can still reply to any email to reach us.</p>
-                <form action={stop} className="sf-actions"><button type="submit" className="sf-btn">Stop follow-ups</button></form>
+                <form action={stop} className="sf-actions"><button type="submit" className="action">Stop follow-ups</button></form>
               </>
             )}
           </div>
         </div>
       </div>
-    </div>
+    </PublicPage>
   )
 }

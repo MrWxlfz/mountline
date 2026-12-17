@@ -1,0 +1,5 @@
+/* Artwork retained only for comparing the original studies in development. */
+.direction:not(.unified) {
+  --study-town: url("./art/main-street.webp");
+  --study-bakery: url("./art/bakery.webp");
+}

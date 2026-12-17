@@ -1,0 +1,12 @@
+.conceptSite { color-scheme: light; }
+.conceptSite section[id] { scroll-margin-top: 90px; }
+#concept-info { max-width: min(420px, 100% - 36px); margin: auto; border: 0; padding: 32px; border-radius: 24px; background: #fffdfb; color: #211924; box-shadow: 0 24px 90px #1d081833; }
+#concept-info::backdrop { background: #1d081877; backdrop-filter: blur(6px); }
+#concept-info h2 { font-size: 1.6rem; font-weight: 550; line-height: 1.1; letter-spacing: -.04em; }
+#concept-info p { color: #655c67; margin: 15px 0 24px; }
+#concept-info form { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+#concept-info button { background: #302138; color: white; border-radius: 24px; min-height: 46px; padding-inline: 17px; }
+#concept-info a { display: flex; align-items: center; min-height: 44px; color: #782b51; }
+@media (prefers-reduced-motion: reduce) {
+  .conceptSite *, .conceptSite *::after, .conceptSite *::before { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

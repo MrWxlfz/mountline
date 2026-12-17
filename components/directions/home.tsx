@@ -4,8 +4,8 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Clock3, MapPin, PhoneIncoming, Whe
 import { Wordmark } from "@/components/brand/wordmark"
 import { site } from "@/content/site"
 import { BakerySwitch, CallDemo, CallStory, Conversation, Details, MenuButton, StreetSigns } from "./experiences"
-import type { Direction } from "./shared"
-import "./home.css"
+import type { Direction } from "@/components/mountline/shared"
+import "@/components/mountline/home.css"
 
 function Masthead({ direction }: { direction: Direction }) {
   return (

@@ -9,6 +9,7 @@ const key = "mountline-first-touch"
 export function FirstTouch() {
   const path = usePathname()
   useEffect(() => {
+    if (path.startsWith("/inquiry/")) return
     const query = new URLSearchParams(location.search)
     const first = new URLSearchParams()
     first.set("landing", location.pathname)

@@ -101,12 +101,12 @@ function DemoNotice() {
   return (
     <div className="sticky top-0 z-50 border-b border-white/10 bg-[#09090B]/90 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 text-sm text-zinc-400 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-        <p>Concept build by Mountline Studio. This is a sample website direction, not a real client.</p>
+        <p>Mountline concept · Fictional business and sample content.</p>
         <Link
-          href="/"
+          href="/work"
           className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-white hover:text-black"
         >
-          Back to Mountline
+          Back to my work
           <ArrowRight className="h-3.5 w-3.5" />
         </Link>
       </div>
@@ -554,11 +554,11 @@ function AttributionFooter() {
           </div>
           <div>
             <p className="font-semibold text-white">Launchgrid</p>
-            <p className="text-xs">Demo concept by Mountline Studio</p>
+            <p className="text-xs">Demo concept by Mountline</p>
           </div>
         </div>
         <Link
-          href="/#contact"
+          href="/contact?interest=website"
           className="inline-flex w-fit items-center gap-2 rounded-full border border-white/20 px-5 py-3 font-medium text-white transition-colors hover:bg-white hover:text-black"
         >
           Get a site like this

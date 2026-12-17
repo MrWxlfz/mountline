@@ -1,0 +1,385 @@
+.direction .studyHome { overflow: clip; }
+.direction .mast { position: relative; z-index: 3; padding-top: env(safe-area-inset-top); }
+.daybreak .mast { background: #fffcfb; }
+.direction .mast .bound, .direction .mastActions, .direction .mast nav:not(.sheetLinks), .direction .brandLink {
+  display: flex; align-items: center;
+}
+.direction .mast .bound { height: 82px; justify-content: space-between; font-size: .92rem; font-weight: 495; letter-spacing: -.015em; }
+.direction .brandLink { min-height: 44px; }
+.direction .mast nav:not(.sheetLinks) { gap: clamp(25px, 3vw, 42px); }
+.direction .mast nav a, .direction .signIn { display: flex; align-items: center; min-height: 44px; }
+.direction .mast nav a:hover, .direction .signIn:hover { color: var(--wine); }
+.direction .mastActions { gap: 28px; }
+.direction .mast .action { min-height: 42px; padding-inline: 18px; font-size: .9rem; gap: 8px; }
+.direction .mast .mobileMenu { display: none; }
+.direction .sheetLinks { display: grid; }
+.direction .sheetLinks a { border-bottom: 1px solid var(--rule); padding: 15px 0; justify-content: space-between; font-size: 1.12rem; }
+.direction .sheetLinks a:last-child { border: none; }
+.direction .studyHome h1, .direction .studyHome h2 { font-weight: 535; line-height: 1.01; letter-spacing: -.055em; }
+.direction .studyHome h2 { font-size: clamp(2.7rem, 4.55vw, 4rem); line-height: 1.045; }
+.direction .studyHome .sheetTop h2 { font-size: 1.4rem; letter-spacing: -.045em; }
+.daybreak .studyHome :is(h1,h2) em {
+  font-family: var(--serif); color: var(--wine); font-style: italic; font-weight: 435;
+  font-optical-sizing: auto; font-size: 1.1em; letter-spacing: -.044em;
+}
+.direction .heroChoices { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; margin-top: 30px; }
+.direction .feature, .direction .frequencyProcess {
+  display: grid; grid-template-columns: .91fr 1fr; gap: clamp(48px, 8vw, 130px);
+  align-items: center; padding-block: clamp(78px, 8vw, 126px);
+}
+.direction .featureCopy { max-width: 540px; }
+.direction .featureCopy > p, .direction .webDescription p, .direction .signalCopy > p { font-size: clamp(1.065rem, 1.35vw, 1.24rem); line-height: 1.54; margin-top: 22px; color: var(--muted); letter-spacing: -.021em; text-wrap: pretty; }
+.direction .webDescription p + p { margin-top: 14px; }
+.direction .featureCopy > .miniLabel { color: var(--wine); margin-bottom: 22px; }
+.direction .featureCopy > .textLink, .direction .webDescription .textLink { margin-top: 24px; border-bottom: 1px solid var(--rule); }
+.direction .studyHome .demoNotice { font-size: .885rem; line-height: 1.52; max-width: 410px; margin-top: 18px; color: var(--muted); letter-spacing: -.006em; }
+.direction .demoNotice a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.direction .dial { display: flex; flex-direction: column; align-items: flex-start; gap: 15px; }
+.direction .dial h3 { font-size: 1.35rem; font-weight: 520; letter-spacing: -.04em; }
+.direction .dial p { color: var(--muted); font-size: 1rem; }
+.direction .dial .action { margin-top: 6px; width: 100%; }
+.direction .dial .textLink { margin-inline: auto; font-size: .91rem; }
+.direction .answers { margin-top: 36px; border-top: 1px solid var(--rule); }
+.direction .answers details { border-bottom: 1px solid var(--rule); }
+.direction .answers summary { list-style: none; display: flex; gap: 18px; align-items: center; justify-content: space-between; padding: 18px 0; font-weight: 515; font-size: 1rem; letter-spacing: -.022em; }
+.direction .answers summary::-webkit-details-marker { display: none; }
+.direction .answers summary:hover { color: var(--wine); }
+.direction .answers summary span { position: relative; width: 16px; height: 16px; flex: none; }
+.direction .answers summary span::after, .direction .answers summary span::before { content: ""; height: 1.5px; width: 13px; background: currentColor; position: absolute; top: 7px; left: 1px; transition: transform .24s; }
+.direction .answers details:not([open]) summary span::before { transform: rotate(90deg); }
+.direction .answers p { padding: 0 26px 20px 0; color: var(--muted); font-size: 1rem; line-height: 1.55; }
+.daybreak .skyline {
+  position: relative; isolation: isolate; text-align: center; padding-block: clamp(56px, 5vw, 80px) clamp(296px, 24vw, 480px);
+  background: linear-gradient(#fffcfb 0%, #faf6ff 28%, #f6e5fa 60%, #ffc3ac);
+}
+.daybreak .skyCopy { position: relative; z-index: 1; width: min(100% - 36px, 1060px); pointer-events: none; }
+.daybreak .skyCopy > * { pointer-events: auto; }
+.daybreak .skyCopy h1 { font-size: clamp(4rem, 6.8vw, 6.65rem); line-height: .98; font-weight: 545; }
+.daybreak .skyCopy h1 em { display: inline-block; margin-top: .09em; letter-spacing: -.055em; }
+.daybreak .skyCopy > p { font-size: clamp(1.1rem, 1.48vw, 1.33rem); line-height: 1.44; max-width: 570px; margin: 17px auto 0; color: #4c4152; letter-spacing: -.028em; text-wrap: balance; }
+.daybreak .skyCopy .heroChoices { justify-content: center; gap: 14px; margin-top: 30px; }
+.daybreak .lightAction { color: #251c2a; background: #fffcfbd9; border: 1px solid #4a253129; box-shadow: inset 0 1px 1px white, 0 2px 3px #3203240a, 0 6px 16px #3203240a; }
+.daybreak .lightAction:hover { background: #fff; box-shadow: 0 6px 12px #32032413; }
+.daybreak .town {
+  position: absolute; z-index: 0; bottom: 0; left: 0; width: 100%; height: clamp(478px, 38.47vw, 775px);
+  background: var(--study-town, none) center bottom / 100% 100% no-repeat;
+  mask-image: linear-gradient(transparent, #000 31%);
+}
+.daybreak .streetSigns a { position: absolute; display: flex; align-items: center; gap: 9px; color: #28172b; min-height: 44px; }
+.daybreak .streetSigns a:first-child { left: 12%; bottom: 30%; }
+.daybreak .streetSigns a:last-child { right: 11%; bottom: 36%; flex-direction: row-reverse; }
+.daybreak .streetSigns span {
+  background: #fffcf9; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%;
+  box-shadow: 0 0 0 6px #ffffff36, 0 0 0 7px #ffffff70, 0 6px 18px #31102c47; transition: transform .3s var(--curve);
+}
+.daybreak .streetSigns b { background: #fffcf9; font-weight: 530; font-size: .855rem; line-height: 1.2; padding: 9px 14px; border-radius: 40px; box-shadow: 0 2px 6px #36173724; opacity: 0; transition: opacity .2s; }
+.daybreak .streetSigns a:is(:hover,:focus-visible) b { opacity: 1; }
+.daybreak .streetSigns a:is(:hover,:focus-visible) span { transform: translateY(-3px); }
+.daybreak .conversation, .direction .bakeryScene {
+  border-radius: 32px; padding: 46px 36px; align-items: center; display: flex; flex-direction: column; gap: 32px; position: relative; isolation: isolate; overflow: clip;
+}
+.daybreak .conversation {
+  background: radial-gradient(ellipse 75% 68% at 96% 12%, #fdd1b4, transparent), radial-gradient(ellipse at 25% 100%, #926cbd, transparent 75%), linear-gradient(127deg,#f7dcf1,#c5a2d4 66%,#ff9f91);
+  box-shadow: inset 0 0 0 1px #3d1c510d;
+}
+.daybreak .conversation::before {
+  content: ""; position: absolute; z-index: -1; inset: 0;
+  background: var(--study-town, none) 54% bottom / auto 100%; mask-image: linear-gradient(transparent 29%, #000 100%); opacity: .87;
+}
+.direction .switcher { display: flex; justify-content: center; gap: 3px; padding: 4px; border-radius: 28px; background: #361b3f14; width: fit-content; }
+.direction .switcher button { color: #3e2844; font-size: .89rem; line-height: 1.28; letter-spacing: -.018em; font-weight: 520; min-height: 44px; padding: 0 18px; border-radius: 25px; display: flex; align-items: center; justify-content: center; gap: 7px; }
+.direction .switcher button[aria-pressed="true"] { color: #211924; background: #fffdfb; box-shadow: 0 2px 4px #13031818, 0 0 0 1px #2e07310c; }
+.direction .switcher button:hover { background-color: #ffffff75; }
+.direction .switcher button[aria-pressed="true"]:hover { background: white; }
+.daybreak .chatWindow { width: min(100%, 370px); background: #fffcfa; border-radius: 25px; padding: 0 20px; box-shadow: inset 0 1px 0 #fff, 0 2px 5px #30142a15, 0 16px 32px #30142a22, 0 30px 65px #30142a39; }
+.daybreak .contactLine { display: flex; align-items: center; gap: 13px; padding: 19px 0; border-bottom: 1px solid var(--rule); }
+.daybreak .contactLine strong, .daybreak .contactLine small { display: block; }
+.daybreak .contactLine strong, .daybreak .callNote strong { font-weight: 570; letter-spacing: -.028em; }
+.daybreak .contactLine small { font-size: .815rem; color: var(--muted); margin-top: 2px; }
+.daybreak .chatContent { min-height: 295px; display: grid; align-items: center; padding-block: 18px; }
+.daybreak .chatContent > div, .direction .storyText > div, .direction .bakeryScene > div:not(.switcher) { animation: arrive .35s var(--curve); }
+.daybreak .bubbles { display: flex; flex-direction: column; gap: 12px; }
+.daybreak .bubbles p { padding: 11px 14px; font-size: .95rem; line-height: 1.38; letter-spacing: -.013em; max-width: 87%; background: #efe9ef; border-radius: 18px 18px 18px 4px; }
+.daybreak .bubbles p:nth-child(2) { background: #613c82; color: white; align-self: flex-end; border-radius: 18px 18px 4px 18px; }
+.daybreak .callNote { display: grid; gap: 14px; }
+.daybreak .callNote strong { font-size: 1.38rem; }
+.daybreak .callNote .inline { color: var(--wine); font-size: .95rem; }
+.daybreak .chatNext { border-top: 1px solid var(--rule); display: flex; align-items: center; justify-content: center; width: 100%; min-height: 57px; gap: 10px; color: #583569; font-weight: 540; font-size: .92rem; }
+.daybreak .chatNext:hover { color: var(--wine); }
+
+/* Frequency */
+.frequency .mast .bound { gap: 58px; height: 86px; border-bottom: 1px solid var(--rule); }
+.frequency .mast nav { margin-right: auto; }
+.frequency .mast nav a { color: #d2cdd7; }
+.frequency .mast .action { background: #211f25; border: 1px solid #ffffff30; color: var(--ink); border-radius: 10px; }
+.frequency .mast .action:hover { background: #312d36; }
+.frequency .signalHero {
+  min-height: min(770px, max(680px, 49vw)); display: grid; grid-template-columns: .96fr 1.04fr;
+  align-items: center; column-gap: 44px; isolation: isolate; position: relative;
+  padding-block: 58px 72px;
+}
+.frequency .signalCopy { z-index: 1; }
+.frequency .signalCopy .miniLabel { color: #ddc7f4; margin-bottom: 31px; gap: 11px; }
+.frequency .signalDot { width: 7px; height: 7px; background: #dbbaff; border-radius: 100%; box-shadow: 0 0 10px #bc84ff9d; }
+.frequency .signalHero h1 { font-size: clamp(3.65rem, 5.95vw, 5.65rem); font-weight: 485; line-height: 1.01; white-space: nowrap; }
+.frequency .signalHero h1 span { color: #cabed9; }
+.frequency .signalCopy > p { max-width: 438px; margin-top: 27px; color: #c3bdcb; font-size: clamp(1.12rem, 1.4vw, 1.28rem); }
+.frequency .signalHero .heroChoices { margin-top: 35px; gap: 25px; }
+.frequency .signalCopy .action { box-shadow: inset 0 1px 1px #fff, 0 0 0 1px #fff8, 0 3px 14px #c7adfa15; }
+.frequency .signalCopy .demoNotice { color: #aba4b0; max-width: 387px; }
+.frequency .callStory { position: relative; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; min-height: 536px; }
+.frequency .ridge {
+  position: absolute; pointer-events: none; width: 140%; left: -18%; top: -8%; aspect-ratio: 2.12;
+  background: radial-gradient(ellipse 25% 33% at 68% 54%, #cd235432, transparent), radial-gradient(ellipse 37% 43% at 42% 53%, #7132e33d, transparent);
+}
+.frequency .ridge canvas { width: 100%; height: 100%; animation: ridgeReveal .65s var(--curve); }
+.frequency .callStory .ridge canvas { animation: ridgeReveal .65s var(--curve), resonance 3.6s ease-in-out .65s; }
+@keyframes resonance { 35% { transform: scaleY(.96); } 65% { transform: scaleY(1.025); } }
+@keyframes ridgeReveal { from { opacity: .45; transform: translateY(6px) scaleY(.88); } }
+.frequency .storyControls { width: min(87%, 457px); position: relative; margin-inline: auto; }
+.frequency .storyText { min-height: 155px; padding-block: 20px 20px; }
+.frequency .storyText .inline { color: #e3c4fb; font-size: .875rem; letter-spacing: -.015em; gap: 10px; }
+.frequency .storyText p { font-size: clamp(1.18rem, 1.56vw, 1.42rem); margin-top: 9px; letter-spacing: -.028em; line-height: 1.36; text-wrap: pretty; }
+.frequency .storyTrack { display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--rule); padding-top: 13px; }
+.frequency .storyTrack > span { font-size: .86rem; color: var(--muted); margin-right: auto; }
+.frequency .storySteps { display: flex; align-items: center; margin-right: 12px; }
+.frequency .storySteps button { display: grid; place-items: center; width: 34px; height: 44px; }
+.frequency .storySteps button span { border-radius: 20px; height: 3px; width: 28px; background: #48424e; }
+.frequency .storySteps button:hover span { background: #807387; }
+.frequency .storySteps button[aria-pressed="true"] span { background: #eee3fb; }
+.frequency .storyTrack .iconBtn { border: 1px solid #ffffff35; }
+.frequency .frequencyProcess { border-top: 1px solid var(--rule); align-items: start; }
+.frequency .featureCopy h2 { font-weight: 470; }
+.frequency .featureCopy h2 :is(span, em) { color: #ada5b7; font-style: normal; }
+.frequency .noteTile {
+  display: block; position: relative; padding: 27px 32px 30px; border-radius: 20px; background: radial-gradient(ellipse 80% 130% at 106% 1%, #833b6261, transparent 78%), linear-gradient(125deg, #282034c9, #18161d 69%);
+  border: 1px solid #ffffff1f; box-shadow: inset 0 1px 1px #ffffff10;
+}
+.frequency .noteTile:hover { transform: translateY(-3px); box-shadow: 0 16px 34px #0003, inset 0 0 0 1px #edd2ff30; }
+.frequency .noteTile > span { display: flex; align-items: center; gap: 6px; margin-top: 20px; color: #e4c9fc; font-size: .91rem; }
+.frequency .noteTile > div { color: var(--wine); font-size: .91rem; display: flex; align-items: center; gap: 10px; }
+.frequency .noteTile time { margin-left: auto; color: #cac4d4; font-size: .85rem; }
+.frequency .noteTile strong { display: block; font-size: 1.54rem; font-weight: 500; letter-spacing: -.04em; margin-top: 27px; }
+.frequency .noteTile p { color: #c4bccb; font-size: 1.04rem; margin-top: 4px; }
+.frequency .answers { border-top: none; margin-top: 14px; }
+
+/* Website sample and founder */
+.daybreak .webWork { background: #f7f2ee; }
+.direction .webWork .feature { grid-template-columns: 1.1fr 1fr; }
+.direction .bakeryScene { background: radial-gradient(ellipse at 80% 110%, #cc7c47, transparent 75%), linear-gradient(160deg, #ffebc9, #eeab83); border-radius: 26px; padding: 38px 38px 26px; gap: 32px; }
+.frequency .webWork .bound { border-block: 1px solid var(--rule); }
+.direction .bakeryPage, .direction .bakeryProfile { display: grid; grid-template-columns: 1fr 1fr; background: #fff4d8; color: #723217; width: 100%; border-radius: 13px; overflow: clip; box-shadow: 0 3px 8px #370e0018, 0 18px 55px #36150b35; height: clamp(280px, 23vw, 340px); }
+.direction .bakeryTitle { display: flex; flex-direction: column; justify-content: space-between; padding: 11% 10%; font-family: var(--serif); }
+.direction .bakeryTitle b { font-size: clamp(1rem, 1.7vw, 1.48rem); font-weight: 650; letter-spacing: -.05em; line-height: 1.1; }
+.direction .bakeryTitle span { font-size: clamp(1.8rem, 3.4vw, 3.3rem); line-height: .95; letter-spacing: -.065em; }
+.direction .bakeryTitle em { color: #b45227; }
+.direction .bakeryTitle small { font-family: var(--mono); font-size: .64rem; letter-spacing: .07em; }
+.direction .croissants { background: var(--study-bakery, none) center center / cover; }
+.direction .bakeryProfile { width: min(100%, 345px); background: #fff; color: #201d20; display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr auto; }
+.direction .bakeryProfile > div + div { display: grid; padding: 20px 24px 24px; }
+.direction .bakeryProfile strong { line-height: 1.3; font-size: 1.4rem; letter-spacing: -.04em; font-weight: 530; }
+.direction .bakeryProfile span { font-size: .92rem; color: #635957; margin-bottom: 8px; }
+.direction .bakeryProfile p { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: .94rem; }
+.direction .bakeryProfile svg { color: #2955a0; }
+.direction .bakeryScene figcaption { color: #52281b; font-size: .86rem; }
+.direction .founder { display: grid; grid-template-columns: minmax(290px, 365px) minmax(0, 600px); gap: clamp(52px, 8vw, 130px); justify-content: center; padding-block: clamp(76px, 8vw, 124px); align-items: center; }
+.direction .portrait img { width: 100%; border-radius: 24px; aspect-ratio: 1/1.08; object-fit: cover; }
+.daybreak .portrait { padding: 10px 10px 32px; border: 1px solid var(--rule); background: #fff; transform: rotate(-3deg); box-shadow: 0 18px 36px #3a1c2312, 0 3px 6px #3a1c230b; }
+.daybreak .portrait img { border-radius: 2px; }
+.frequency .portrait img { filter: grayscale(1); }
+.direction .founder .featureCopy { max-width: none; }
+.direction .founder .action { margin-top: 32px; }
+.direction .studyHome footer { border-top: 1px solid var(--rule); }
+.direction .studyHome footer .bound { display: flex; gap: 30px; align-items: center; padding-block: 40px; font-size: .91rem; color: var(--muted); }
+.direction .studyHome footer .wordmark { color: var(--ink); width: 115px; }
+.direction .studyHome footer a { display: flex; align-items: center; min-height: 44px; }
+.direction .studyHome footer a:first-of-type { margin-right: auto; }
+.direction .studyHome footer a:hover { color: var(--ink); }
+
+@media (max-width: 1100px) {
+  .daybreak .town { background-size: cover; }
+  .direction .feature, .direction .webWork .feature, .direction .frequencyProcess { gap: 44px; grid-template-columns: 1fr 1fr; }
+  .direction .bakeryScene, .daybreak .conversation { padding-inline: 22px; }
+  .direction .heroChoices { gap: 18px; }
+  .frequency .signalHero { min-height: 635px; column-gap: 20px; grid-template-columns: 1fr 1fr; }
+  .frequency .callStory { min-height: 470px; }
+  .frequency .ridge { top: -1%; width: 141%; left: -20%; }
+  .frequency .storyControls { width: 92%; }
+  .frequency .storySteps { margin-right: 3px; }
+  .frequency .signalCopy > p { max-width: 385px; }
+  .direction .featureCopy .heroChoices { gap: 14px; }
+}
+@media (max-width: 900px) {
+  .direction .mast .bound { gap: 16px; height: 74px; }
+  .direction .mast nav:not(.sheetLinks) { gap: 20px; }
+  .direction .mastActions { gap: 20px; }
+  .direction .feature, .direction .webWork .feature, .direction .frequencyProcess { grid-template-columns: 1fr; width: min(600px, 100% - 2 * var(--gutter)); gap: 40px; }
+  .direction .featureCopy { max-width: none; }
+  .direction .webWork .featureCopy { grid-row: 1; }
+  .direction .bakeryTitle span { font-size: clamp(1.9rem, 6.4vw, 3.5rem); }
+  .direction .bakeryPage, .direction .bakeryProfile { height: clamp(250px, 54vw, 350px); }
+  .direction .founder { grid-template-columns: .72fr 1.28fr; gap: 38px; }
+  .direction .studyHome footer .bound { flex-wrap: wrap; gap: 5px 22px; }
+  .direction .studyHome footer a:first-of-type { margin-right: 0; }
+  .frequency .signalHero { grid-template-columns: 1fr; width: min(600px, 100% - 2 * var(--gutter)); gap: 20px; padding-block: 62px 55px; }
+  .frequency .signalHero h1 { font-size: clamp(3rem, 10.6vw, 5.6rem); }
+  .frequency .signalCopy > p { max-width: 455px; }
+  .frequency .signalCopy .demoNotice { max-width: 415px; }
+  .frequency .callStory { min-height: 0; padding-top: min(48vw, 358px); }
+  .frequency .ridge { top: -4%; width: 134%; left: -17%; }
+  .frequency .storyControls { width: 100%; max-width: none; }
+  .frequency .storyText { min-height: 0; }
+  .frequency .storyText p { max-width: 490px; font-size: 1.36rem; }
+}
+@media (max-width: 740px) {
+  .direction .mast .bound { height: 68px; }
+  .direction .mast .mobileMenu { display: inline-grid; }
+  .direction .mast nav:not(.sheetLinks), .direction .mast .signIn { display: none; }
+  .direction .mastActions { gap: 7px; margin-right: -10px; }
+  .direction .mast .action { font-size: .84rem; min-height: 38px; padding-inline: 14px; gap: 5px; }
+  .direction .mast .action svg { width: 14px; }
+  .daybreak .skyline { padding-block: 56px 293px; }
+  .daybreak .skyCopy h1 { font-size: 8.45vw; }
+  .daybreak .skyCopy > p { max-width: 445px; font-size: 1.09rem; margin-top: 24px; }
+  .daybreak .town { height: 437px; background-position: 43% bottom; }
+  .daybreak .streetSigns a:first-child { left: 13%; bottom: 25%; }
+  .daybreak .streetSigns a:last-child { right: 15%; bottom: 30%; }
+  .daybreak .streetSigns b { display: none; }
+  .direction .feature,.direction .frequencyProcess { padding-block: 64px; }
+  .direction .founder { grid-template-columns: 1fr; width: min(600px, 100% - 2 * var(--gutter)); padding-block: 64px; }
+  .direction .founder .portrait { width: 174px; padding: 6px 6px 16px; margin-left: 6px; }
+  .frequency .founder .portrait { padding: 0; margin: 0; }
+  .direction .studyHome footer .bound { padding-block: 32px; }
+  .direction .studyHome footer a:first-of-type { width: calc(100% - 145px); }
+}
+@media (max-width: 540px) {
+  .daybreak .skyline { padding-top: 53px; padding-bottom: 255px; }
+  .daybreak .skyCopy h1 { font-size: clamp(2.8rem, 13.7vw, 4.5rem); line-height: .99; max-width: 8em; margin: auto; }
+  .daybreak .skyCopy h1 em { font-size: 1.15em; margin-top: .02em; }
+  .daybreak .skyCopy > p { text-wrap: balance; max-width: 370px; margin-top: 19px; font-size: 1.05rem; line-height: 1.45; }
+  .daybreak .skyCopy .heroChoices { margin-top: 25px; gap: 11px; }
+  .daybreak .town { height: 370px; background-position: 39% bottom; }
+  .daybreak .streetSigns a:last-child { display: none; }
+  .daybreak .streetSigns a:first-child { left: 11%; bottom: 19%; }
+  .direction .featureCopy > p { font-size: 1.05rem; }
+  .direction .featureCopy > .miniLabel { margin-bottom: 18px; }
+  .direction .studyHome h2 { font-size: clamp(2.17rem, 10.15vw, 3.2rem); }
+  .direction .studyHome .sheetTop h2 { font-size: 1.36rem; }
+  .direction .heroChoices { gap: 16px; margin-top: 22px; }
+  .direction .studyHome .demoNotice { font-size: .87rem; margin-top: 16px; }
+  .direction .answers { margin-top: 22px; }
+  .direction .answers summary { font-size: .96rem; }
+  .direction .conversation, .direction .bakeryScene { border-radius: 23px; padding: 25px 16px; gap: 22px; }
+  .direction .switcher button { font-size: .86rem; padding: 0 13px; gap: 5px; }
+  .daybreak .chatWindow { padding-inline: 14px; }
+  .daybreak .contactLine { gap: 10px; }
+  .daybreak .contactLine small { font-size: .8rem; }
+  .daybreak .bubbles p { max-width: 91%; font-size: .91rem; }
+  .direction .bakeryPage, .direction .bakeryProfile { height: 243px; }
+  .direction .bakeryTitle span { font-size: 7.5vw; }
+  .direction .bakeryProfile strong { font-size: 1.2rem; }
+  .direction .bakeryProfile > div + div { padding: 14px 18px 17px; }
+  .frequency .signalHero { padding-block: 38px 40px; gap: 0; }
+  .frequency .signalCopy .miniLabel { font-size: .72rem; margin-bottom: 20px; }
+  .frequency .signalCopy h1 { font-size: clamp(2.4rem, 12.95vw, 4.3rem); }
+  .frequency .signalCopy > p { margin-top: 20px; font-size: 1.04rem; line-height: 1.48; }
+  .frequency .signalCopy .heroChoices { margin-top: 24px; gap: 19px; }
+  .frequency .signalCopy .demoNotice { font-size: .84rem; line-height: 1.4; }
+  .frequency .ridge { top: 0; width: 140%; left: -20%; aspect-ratio: 2.35; }
+  .frequency .callStory { padding-top: 48vw; }
+  .frequency .storyText { min-height: 128px; padding-block: 9px 11px; }
+  .frequency .storyText p { font-size: 1.115rem; line-height: 1.37; }
+  .frequency .storyTrack { gap: 5px; padding-top: 10px; }
+  .frequency .storyTrack > span { font-size: .82rem; }
+  .frequency .noteTile { padding: 21px; }
+}
+@media (max-width: 374px) {
+  .direction .mast .action { padding-inline: 11px; }
+  .direction .mast .action svg { display: none; }
+  .direction .mast .wordmark { width: 103px; }
+  .direction .heroChoices .action { padding-inline: 14px; font-size: .86rem; }
+  .direction .heroChoices .textLink { font-size: .86rem; }
+  .direction .switcher button { padding-inline: 8px; font-size: .8rem; }
+  .direction .storySteps button { width: 24px; }
+  .direction .storySteps button span { width: 19px; }
+  .daybreak .skyCopy h1 { font-size: 13vw; }
+}
+
+/* One bakery shown on the two surfaces where a customer looks for it. */
+.frequency .webSpread { padding-block: clamp(72px, 7.5vw, 116px); }
+.frequency .webSpread .featureCopy { display: grid; grid-template-columns: 1fr .95fr; column-gap: 8vw; max-width: none; }
+.frequency .webSpread .miniLabel { grid-column: span 2; }
+.frequency .webDescription { max-width: 535px; }
+.frequency .webSpread .webDescription p { margin-top: 0; }
+.frequency .webDescription .textLink { margin-top: 12px; }
+.frequency .sitePair { margin-top: 47px; }
+.frequency .sitePair figcaption { margin-top: 16px; color: var(--muted); font-size: .9rem; }
+.frequency .webStage {
+  position: relative; overflow: hidden; aspect-ratio: 2.45; border-radius: 20px; isolation: isolate;
+  background: radial-gradient(ellipse at 84% 90%, #a3574e, transparent 50%), radial-gradient(ellipse at 25% 0%, #785c70, transparent 65%), linear-gradient(110deg,#2b1927,#392326);
+  box-shadow: inset 0 1px 1px #ffffff2b;
+  container-type: inline-size;
+}
+.frequency .webStage::before {
+  content: ""; position: absolute; inset: 0; opacity: .19;
+  background: repeating-linear-gradient(117deg, #ffffff18, transparent 1px, transparent 3px);
+}
+.frequency .desktopSite, .frequency .localListing {
+  position: absolute; overflow: hidden; box-shadow: 0 2px 5px #1a04102e, 0 20px 52px #180a0c59, 0 50px 120px #14040840;
+  transition: transform .65s var(--curve);
+}
+.frequency .desktopSite {
+  left: 9%; top: 11%; height: 106%; width: 67%; border: 1px solid #ffffff44; border-radius: 16px 16px 0 0;
+  padding: 0 4.4%; color: #fff4de;
+  background: linear-gradient(90deg,#1a0c07eb, #1b0b0885 45%, #21100308),var(--study-bakery, none) center 53% / cover;
+}
+.frequency .browserLine {
+  display: flex; align-items: center; position: absolute; inset: 0 0 auto; background: #fffaf5;
+  height: 3.1cqw; padding-inline: 1.45cqw; gap: .44cqw; color: #695f58;
+}
+.frequency .browserLine i { width: .65cqw; aspect-ratio: 1; border-radius: 50%; background: #d6c9bf; }
+.frequency .browserLine span { position: absolute; left: 50%; translate: -50%; font-size: 1cqw; }
+.frequency .bakeryBrand { display: flex; gap: .6cqw; align-items: center; font: 560 2.12cqw/1 var(--serif); margin-top: 6.8cqw; letter-spacing: -.05em; }
+.frequency .bakeryBrand svg { width: 2cqw; height: 2cqw; margin-top: -.25em; }
+.frequency .bakeHero { display: block; font: 450 5.7cqw/.96 var(--serif); letter-spacing: -.065em; margin-top: 7cqw; }
+.frequency .bakeHero em { letter-spacing: -.05em; }
+.frequency .bakeHours { display: block; margin-top: 1.7cqw; font-size: 1.3cqw; }
+.frequency .localListing { width: 26%; right: 9%; bottom: 10%; border-radius: 1.6cqw; color: #272623; background: #fff; }
+.frequency .mapSample { position: relative; height: 10.5cqw; background: #f0eee9; }
+.frequency .mapSample svg:first-child { width: 100%; height: 100%; }
+.frequency .mapSample .lucide { width: 3.25cqw; height: 3.25cqw; position: absolute; left: 50%; top: 50%; translate: -50% -81%; fill: #b8343a; color: white; filter: drop-shadow(0 2px 2px #5b221c30); }
+.frequency .localInfo { display: grid; padding: 1.9cqw 2.25cqw 2.1cqw; }
+.frequency .localInfo b { font-size: 1.95cqw; font-weight: 520; letter-spacing: -.045em; }
+.frequency .localInfo small { font-size: 1.2cqw; color: #5d5a58; margin-top: .1cqw; margin-bottom: 1.1cqw; }
+.frequency .localInfo span { display: flex; align-items: center; gap: .8cqw; font-size: 1.27cqw; margin-top: .75cqw; }
+.frequency .localInfo svg { height: 1.36cqw; width: 1.36cqw; color: #3b65ab; }
+@media (hover:hover) {
+  .frequency .webStage:hover .localListing { transform: translate(3px,-9px); }
+  .frequency .webStage:hover .desktopSite { transform: translate(-3px,3px); }
+}
+@media (min-width: 901px) {
+  .frequency .callStory .ridge { mask-image: linear-gradient(90deg, transparent 3%, #000 18%); }
+}
+@media (max-width: 900px) {
+  .frequency .webSpread { width: min(600px, 100% - 2 * var(--gutter)); }
+  .frequency .webSpread .featureCopy { display: block; }
+  .frequency .webSpread .webDescription p { margin-top: 20px; }
+  .frequency .sitePair { margin-top: 29px; }
+  .frequency .sitePair figcaption { font-size: .835rem; margin-top: 13px; }
+  .frequency .webStage { aspect-ratio: 1.09; }
+  .frequency .desktopSite { left: 6%; top: 9%; width: 84%; height: 66%; border-radius: 11px; }
+  .frequency .browserLine { height: 5.2cqw; padding-inline: 2.2cqw; gap: .8cqw; }
+  .frequency .browserLine span { font-size: 1.85cqw; }
+  .frequency .browserLine i { width: 1.3cqw; }
+  .frequency .bakeryBrand { font-size: 4cqw; margin-top: 10cqw; }
+  .frequency .bakeryBrand svg { width: 3.8cqw; height: 3.8cqw; }
+  .frequency .bakeHero { font-size: 7.7cqw; margin-top: 6cqw; }
+  .frequency .bakeHours { font-size: 2.3cqw; }
+  .frequency .localListing { width: 46%; right: 5%; bottom: 4%; border-radius: 12px; }
+  .frequency .mapSample { height: 16cqw; }
+  .frequency .mapSample .lucide { width: 6cqw; height: 6cqw; }
+  .frequency .localInfo { padding: 3cqw 4cqw 4cqw; }
+  .frequency .localInfo b { font-size: 4cqw; }
+  .frequency .localInfo small, .frequency .localInfo span { font-size: 2.75cqw; }
+  .frequency .localInfo svg { width: 3cqw; height: 3cqw; }
+}

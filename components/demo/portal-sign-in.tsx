@@ -1,20 +1,27 @@
 "use client"
 
+import { ConnectionStatus } from "@/components/auth/connection-status"
 import { SignIn } from "@clerk/nextjs"
 
 export function PortalSignIn({ redirectTo }: { redirectTo: string }) {
   const after = `/auth/redirect?redirect_url=${encodeURIComponent(redirectTo)}`
   return (
-    <div className="liquid-clerk">
+    <div className="portalClerk">
+      <ConnectionStatus />
       <SignIn
         routing="hash"
         forceRedirectUrl={after}
         fallbackRedirectUrl="/demo"
-        signUpUrl="/demo/sign-in"
+        withSignUp={false}
         appearance={{
           variables: {
             colorBackground: "transparent",
-            colorPrimary: "#163528",
+            colorPrimary: "var(--btn)",
+            colorPrimaryForeground: "var(--btn-text)",
+            colorForeground: "var(--ink)",
+            colorInputForeground: "var(--ink)",
+            colorInput: "var(--id-field)",
+            colorMutedForeground: "var(--muted)",
             borderRadius: "12px",
             fontFamily: "inherit",
           },

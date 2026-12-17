@@ -1,11 +1,8 @@
-import { Liquid } from "@/components/system/liquid"
-import { Container } from "@/components/system/layout"
+import { Mail } from "lucide-react"
 import { ContactForm } from "@/components/marketing/contact-form"
 import { PublicPage, pageMetadata } from "@/components/site/public-page"
 import { demoFixtureEnabled } from "@/lib/demo/fixture-mode"
 import { mailtoHref, site } from "@/content/site"
-
-const copy = site.contactPage
 
 export const metadata = pageMetadata("/contact", site.contact.title, site.contact.lead)
 
@@ -14,21 +11,17 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const preview = demoFixtureEnabled() ? query.preview : undefined
   const initialStatus = preview === "success" ? "success" : preview === "error" ? "error" : "idle"
   return (
-    <PublicPage fresh>
-      <section className="contact">
-        <Liquid variant="hero" />
-        <Container size="text">
-          <div className="contact-in">
-            <div className="contact-head">
-              <h1 className="t-title-1">{site.contact.title}</h1>
-              <p className="t-lead">{site.contact.lead}</p>
-            </div>
-            <ContactForm initialInterest={query.interest} initialStatus={initialStatus} initialName={initialStatus === "success" ? "Jordan" : ""} />
-            <p className="t-footnote tone-secondary">
-              {copy.prefer} <a className="text-link" href={mailtoHref}>{site.contact.email}</a>
-            </p>
+    <PublicPage>
+      <section className="contactWash">
+        <div className="inquiryLayout bound">
+          <div className="featureCopy">
+            <span className="miniLabel">Contact Luke · Keller, Texas</span>
+            <h1>{site.contact.title}</h1>
+            <p>{site.contact.lead}</p>
+            <a className="textLink" href={mailtoHref}><Mail size={17} />{site.contact.email}</a>
           </div>
-        </Container>
+          <ContactForm initialInterest={query.interest} initialStatus={initialStatus} initialName={initialStatus === "success" ? "Jordan" : ""} />
+        </div>
       </section>
     </PublicPage>
   )

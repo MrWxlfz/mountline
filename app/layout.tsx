@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import { Geist_Mono, Newsreader } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/next'
-import { SpeedInsights } from '@vercel/speed-insights/next'
+import { PublicTelemetry } from '@/components/mountline/telemetry'
 import { ThemeProvider } from '@/components/theme-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { site } from '@/content/site'
@@ -92,10 +91,7 @@ export default function RootLayout({
           <Toaster position="bottom-right" />
         </ThemeProvider>
         {process.env.NODE_ENV === 'production' && (
-          <>
-            <Analytics />
-            <SpeedInsights />
-          </>
+          <PublicTelemetry />
         )}
       </body>
     </html>

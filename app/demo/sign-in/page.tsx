@@ -1,7 +1,6 @@
 import { auth } from "@clerk/nextjs/server"
 import { redirect } from "next/navigation"
-import { Wordmark } from "@/components/brand/wordmark"
-import { LiquidBackdrop } from "@/components/sign-in/liquid"
+import { IdentityFrame } from "@/components/mountline/identity-frame"
 import { demoFixtureEnabled } from "@/lib/demo/fixture-mode"
 
 function safeDemoPath(value: string | undefined) {
@@ -20,26 +19,22 @@ export default async function DemoSignInPage({ searchParams }: { searchParams: P
   }
   const Clerk = demoFixtureEnabled() ? null : (await import("@/components/demo/portal-sign-in")).PortalSignIn
   return (
-    <div className="liquid-page">
-      <LiquidBackdrop />
-      <section className="liquid-card">
-        <Wordmark size={18} />
-        <h1>Demo portal</h1>
-        <p>Sign in with your Mountline account.</p>
-        {Clerk ? <Clerk redirectTo={next} /> : <FixtureSignIn />}
-      </section>
-    </div>
+    <IdentityFrame>
+      <h1>Demo portal</h1>
+      <p className="sub">Sign in with your Mountline team account.</p>
+      {Clerk ? <Clerk redirectTo={next} /> : <FixtureSignIn />}
+    </IdentityFrame>
   )
 }
 
 function FixtureSignIn() {
   return (
-    <form className="liquid-form" action="/demo" method="get">
+    <form className="fixtureEntry" action="/demo" method="get">
       <label>
         Email
-        <input className="liquid-email" type="email" name="email" autoComplete="username" aria-label="Email" />
+        <input className="fixtureEmail" type="email" autoComplete="username" aria-label="Email" />
       </label>
-      <button type="submit">Continue</button>
+      <button className="btn" type="submit">Continue</button>
     </form>
   )
 }

@@ -1,4 +1,6 @@
-# Preview artwork
+# Original Daybreak and Frequency artwork
+
+The [unified preview](./unified.md#photography) uses licensed photography. The generated images described here belong to the original explorations only.
 
 Generated with the built-in Imagegen tool. The two originals were encoded as WebP for the local previews. These are illustrations of a fictional town and bakery. Luke’s portrait and the Mountline mark come from the project.
 

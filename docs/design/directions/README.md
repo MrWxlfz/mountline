@@ -1,5 +1,9 @@
 # Mountline design review
 
+**Current preview** · [Review the unified direction](./unified.md) or [open the local homepage](http://localhost:3467/directions/unified). The two original explorations below remain available for comparison.
+
+## Original explorations
+
 Two development-only studies, based on production commit `83f9bc7`. Neither changes the current homepage, owner app, administration, sign-in or integrations.
 
 **My pick is Daybreak.** A new visitor can tell that Mountline builds websites and answers phones. The illustrated shops give the business a sense of place. On a phone, the owner can finish a callback from the first screen. Frequency is the stronger pitch if Sam should lead the business. Its inbox also makes it easier to read several calls in succession on a desktop.

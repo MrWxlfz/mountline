@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react"
 
 // A cross-section of two overlapping ridges. Each line is a different moment in
 // the wave. Keep the fibers continuous at mobile sizes and on high-DPI displays.
-function paint(canvas: HTMLCanvasElement, stage: number) {
+function paint(canvas: HTMLCanvasElement, stage: number, ink: boolean) {
   const rect = canvas.getBoundingClientRect()
   const scale = Math.min(2, window.devicePixelRatio)
   if (!rect.width || !rect.height) return
@@ -14,12 +14,16 @@ function paint(canvas: HTMLCanvasElement, stage: number) {
   if (!ctx) return
   ctx.scale(canvas.width / 960, canvas.height / 550)
   const gradient = ctx.createLinearGradient(0, 0, 960, 0)
-  for (const [stop, color] of [
+  const stops: [number, string][] = ink ? [
+    [0, "#6243be00"], [.15, "#7542cd"], [.31, "#6933bb"], [.46, "#9342c1"],
+    [.57, "#af4398"], [.67, "#b42164"], [.80, "#ee526e"], [1, "#eb673b00"],
+  ] : [
     [0, "#4d36af00"], [.15, "#8052ff"], [.31, "#bc89ff"], [.46, "#9a57fe"],
     [.57, "#f2acff"], [.67, "#fe97db"], [.80, "#fe477a"], [1, "#fe404900"],
-  ] as const) gradient.addColorStop(stop, color)
+  ]
+  for (const [stop, color] of stops) gradient.addColorStop(stop, color)
   ctx.strokeStyle = gradient
-  ctx.globalCompositeOperation = "lighter"
+  ctx.globalCompositeOperation = ink ? "source-over" : "lighter"
   const bump = (x: number, center: number, width: number) => Math.exp(-(((x - center) / width) ** 2))
   for (let layer = 0; layer < 3; layer++) {
     const count = layer === 0 ? 95 : 55
@@ -55,13 +59,13 @@ function paint(canvas: HTMLCanvasElement, stage: number) {
   }
 }
 
-export function Ridge({ stage = 1 }: { stage?: number }) {
+export function Ridge({ stage = 1, ink = false }: { stage?: number; ink?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const canvas = ref.current!
-    const observer = new ResizeObserver(() => paint(canvas, stage))
+    const observer = new ResizeObserver(() => paint(canvas, stage, ink))
     observer.observe(canvas)
     return () => observer.disconnect()
-  }, [stage])
+  }, [stage, ink])
   return <div className="ridge" aria-hidden="true"><canvas key={stage} ref={ref} /></div>
 }

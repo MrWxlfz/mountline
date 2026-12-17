@@ -14,17 +14,17 @@ import "./owner.css"
 
 type Overlay = "sam" | "account" | "detail" | null
 type InboxFilter = "all" | "pending" | "done"
-type CallActions = {
+export type CallActions = {
   pending: (call: Example) => boolean
   toggle: (call: Example) => void
   select: (call: Example) => void
 }
 
-function Initials({ call }: { call: Example }) {
+export function Initials({ call }: { call: Example }) {
   return <span className={`initials ${call.color}`} aria-hidden="true">{call.name.split(" ").map(part => part[0]).join("")}</span>
 }
 
-function Status({ paused, open }: { paused: boolean; open: () => void }) {
+export function Status({ paused, open }: { paused: boolean; open: () => void }) {
   return (
     <button className="samState" onClick={open} aria-haspopup="dialog">
       <span className="stateLight" data-paused={paused} />Sam is {paused ? "paused" : "answering"}<ChevronRight size={16} />
@@ -32,7 +32,7 @@ function Status({ paused, open }: { paused: boolean; open: () => void }) {
   )
 }
 
-function MarkDone({ call, pending, toggle }: { call: Example } & Pick<CallActions, "pending" | "toggle">) {
+export function MarkDone({ call, pending, toggle }: { call: Example } & Pick<CallActions, "pending" | "toggle">) {
   const label = pending(call) ? "Mark done" : "Reopen"
   return (
     <button className="finishCall" aria-label={`${label} · ${call.name}`} onClick={() => toggle(call)}>
@@ -57,7 +57,7 @@ function CallbackCard({ call, actions }: { call: Example; actions: CallActions }
   )
 }
 
-function CallItem({ call, actions, selected }: { call: Example; actions: CallActions; selected?: boolean }) {
+export function CallItem({ call, actions, selected }: { call: Example; actions: CallActions; selected?: boolean }) {
   const needsCall = actions.pending(call)
   return (
     <button className="callItem" aria-current={selected || undefined} onClick={() => actions.select(call)}>
@@ -108,7 +108,7 @@ function CallDetail({ call, actions, embedded = false }: { call: Example; action
   )
 }
 
-function DayQueue({ actions, goToCalls }: { actions: CallActions; goToCalls: () => void }) {
+export function DayQueue({ actions, goToCalls }: { actions: CallActions; goToCalls: () => void }) {
   const waiting = examples.filter(actions.pending)
   return (
     <div className="dayQueue">
@@ -126,7 +126,7 @@ function DayQueue({ actions, goToCalls }: { actions: CallActions; goToCalls: () 
   )
 }
 
-function ReceptionistSheet({ paused, onChange }: { paused: boolean; onChange: () => void }) {
+export function ReceptionistSheet({ paused, onChange }: { paused: boolean; onChange: () => void }) {
   const [checking, confirm] = useState(false)
   return <div className="ownerSheet">
     <Voice />

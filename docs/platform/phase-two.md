@@ -15,7 +15,7 @@ The owner application uses the existing signed sessions, scoped Supabase store a
 
 ## Isolated review
 
-The branch preview refuses production Clerk keys on protected routes. Scope a matching Clerk development publishable key and secret to this branch only in Vercel Preview. Keep the existing production settings untouched. Redeploy the preview after configuration, then verify ID, fallback sign-in, second factor if enrolled, sign-out and denied tool access with a development identity. No public sign-up. A development identity cannot use the ordinary team email fallback or admin allowlist.
+The branch preview refuses production Clerk keys on protected routes. The matching Clerk development publishable key and secret are scoped to `codex/mountline-client-workspace` in Vercel Preview. Production settings are unchanged. Rebuild after any key change. Check ID, fallback sign-in, second factor if enrolled, sign-out and denied tool access with a development identity. Recreate the overrides explicitly on any new review branch. No public sign-up. A development identity cannot use the ordinary team email fallback or admin allowlist.
 
 Hosted owner review needs a separate disposable Supabase project with synthetic data, the existing demo schema and branch-only `MOUNTLINE_PREVIEW_SUPABASE_URL`, `MOUNTLINE_PREVIEW_SUPABASE_SERVICE_ROLE_KEY` and `MOUNTLINE_PREVIEW_OWNER_SECRET`. Do not copy production credentials or records. No such project was verified or provisioned here. Preview API traffic, contact delivery and support mail are disabled. A missing dependency must stay unavailable. Never enable the local fixture switch in a hosted environment.
 

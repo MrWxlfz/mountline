@@ -1,6 +1,6 @@
 # Customer storage proposal · approval required
 
-No SQL has been applied or queued. Keep the demo schema and historic data intact. This design adds tables only after approval.
+The [Phase 3 staging prototype](../../supabase/staging/customer-workspaces.sql) was validated in disposable local PostgreSQL only. It is outside the migration queue. No production or hosted database has been changed. Keep the demo schema and historic data intact. See the [review and release checks](phase-three.md).
 
 | Proposed relation | Minimum constraints and purpose |
 | --- | --- |

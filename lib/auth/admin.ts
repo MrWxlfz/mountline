@@ -1,5 +1,5 @@
 import "server-only"
-import { databaseCredentials, isolatedRuntime } from "../auth/isolation.ts"
+import { databaseCredentials, consoleAllowlist } from "../auth/isolation.ts"
 
 import { notFound, redirect } from "next/navigation"
 import { NextResponse } from "next/server"
@@ -14,11 +14,6 @@ const FIXTURE_DECISION: DemoAdminDecision = {
   teamMemberId: "fixture-team",
 }
 
-function allowlist() {
-  const value = isolatedRuntime() ? undefined : process.env.MOUNTLINE_ADMIN_CLERK_USER_ID?.trim()
-  return value || null
-}
-
 function supabaseConfigured() {
   return Boolean(databaseCredentials())
 }
@@ -26,7 +21,7 @@ function supabaseConfigured() {
 export async function getDemoAdminAccess(identity?: AuthenticatedIdentity | null): Promise<DemoAdminDecision> {
   if (demoFixtureEnabled()) return FIXTURE_DECISION
   const resolved = identity === undefined ? await getServerIdentity() : identity
-  const allowlistUserId = allowlist()
+  const allowlistUserId = consoleAllowlist()
   if (!resolved) return decideDemoAdmin({ allowlistUserId, identity: null, teamMember: null })
   if (!allowlistUserId || resolved.userId !== allowlistUserId) {
     return decideDemoAdmin({ allowlistUserId, identity: { userId: resolved.userId }, teamMember: null })

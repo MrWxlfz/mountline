@@ -28,6 +28,7 @@ export type CallRow = {
 }
 
 export type WorkspaceView = {
+  previewExit?: string
   access: { kind: "demo"; ends: string; review: boolean } | { kind: "trial"; ends: string } | { kind: "production" }
   base: string
   calls: CallRow[]

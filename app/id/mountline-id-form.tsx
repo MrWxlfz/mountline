@@ -1,7 +1,7 @@
 "use client"
 
 import { FormEvent, useEffect, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react"
-import { SignIn } from "@clerk/nextjs"
+import { SignIn, useClerk } from "@clerk/nextjs"
 import { useSignIn } from "@clerk/nextjs/legacy"
 import type {
   OauthFactor,
@@ -11,6 +11,7 @@ import type {
 } from "@clerk/nextjs/types"
 import Link from "next/link"
 import { ConnectionStatus } from "@/components/auth/connection-status"
+import { TryAnotherAccountButton } from "../no-account/try-another-account-button"
 import { IdentityFrame } from "@/components/mountline/identity-frame"
 
 /*
@@ -44,6 +45,14 @@ const oauthLabels: Record<string, string> = {
 const signInSub = "Sign in to your team account."
 
 export function MountlineIdForm({ redirectUrl, useCustomFlow }: MountlineIdFormProps) {
+  // Presentation only. Protected routes continue to require a fully active session.
+  const { session } = useClerk()
+  if (session?.status === "pending") return (
+    <IdentityFrame>
+      <AuthHead title="Account setup required" sub="Your sign-in is verified. Contact your Mountline administrator to finish account setup." />
+      <TryAnotherAccountButton />
+    </IdentityFrame>
+  )
   return (
     <IdentityFrame>
       {useCustomFlow

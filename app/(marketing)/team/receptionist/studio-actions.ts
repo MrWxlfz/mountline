@@ -1,5 +1,7 @@
 "use server"
 
+import { buildStudioReceptionist } from "@/lib/receptionist/studio/prompt"
+import { validateStudioConfig } from "@/lib/receptionist/studio/schema"
 import { getNorthlineTeamAccess } from "@/lib/auth/team"
 import { RetellError, getCall, listCalls, retellApi, retellConfig, type CallDetail, type CallSummary } from "@/lib/receptionist/retell"
 import { asTeamMember, createRateLimit, type Result } from "@/lib/receptionist/studio/guard"
@@ -64,9 +66,18 @@ export async function openStudioAgent(agentId: string): Promise<Result<StudioAge
 export async function saveStudioAgent(config: unknown, agentId: string | null): Promise<Result<SaveResult>> {
   return team(async (userId) => {
     limit(saves, userId, "saves")
-    if (agentId) return updateStudioAgent(retellApi, String(agentId), config)
-    const { studio } = await listAgents(retellApi)
-    return createStudioAgent(retellApi, config, studio.length)
+    const input=validateStudioConfig(config)
+    if (!input.success) throw new StudioError(input.errors[0] || "Review the configuration.")
+    const saved = agentId ? await updateStudioAgent(retellApi,String(agentId),input.config)
+      : await createStudioAgent(retellApi,input.config,(await listAgents(retellApi)).studio.length)
+    const read=await loadStudioAgent(retellApi,saved.agentId).catch(()=>null)
+    const expected=buildStudioReceptionist(input.config)
+    if (!read || read.llmId!==saved.llmId || read.voiceId!==input.config.voiceId ||
+      read.prompt!==expected.prompt || read.firstMessage!==expected.firstMessage ||
+      JSON.stringify(read.config)!==JSON.stringify(input.config)) {
+      return {...saved,warning:"Retell accepted the write, but the saved configuration could not be verified. Reopen this agent and compare its settings before testing or assigning a number."}
+    }
+    return saved
   })
 }
 
@@ -107,11 +118,14 @@ export async function ownerRecentCalls(agentId: string): Promise<Result<CallSumm
   })
 }
 
-export async function setNumberAgent(number: string, agentId: string): Promise<Result<StudioNumber[]>> {
+export async function setNumberAgent(number: string, agentId: string, inbound:string|null, outbound:string|null): Promise<Result<StudioNumber[]>> {
   return team(async (userId) => {
     limit(lineChanges, userId, "number changes")
-    await assignNumber(retellApi, String(number), String(agentId))
-    return listNumbers(retellApi)
+    await assignNumber(retellApi, String(number), String(agentId),{inbound,outbound})
+    const rows=await listNumbers(retellApi).catch(()=>{throw new StudioError("Retell accepted the assignment but the check failed. Refresh the number list before retrying.")})
+    const line=rows.find(row=>row.number===number)
+    if (line?.splitRouting || line?.inboundAgentId!==agentId || line.outboundAgentId!==agentId) throw new StudioError("Retell did not confirm both call directions. Refresh the number before changing it again.")
+    return rows
   })
 }
 

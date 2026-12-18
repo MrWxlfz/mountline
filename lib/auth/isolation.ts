@@ -30,3 +30,12 @@ export function ownerSigningKey(env: Environment = process.env) {
   const key = env.MOUNTLINE_PREVIEW_OWNER_SECRET?.trim()
   return key && key !== env.DEMO_OWNER_SESSION_SECRET?.trim() && databaseCredentials(env) ? key : undefined
 }
+
+/** Clerk binding and active admin membership are still required by decideDemoAdmin. */
+export function consoleAllowlist(env: Environment = process.env) {
+  const primary = env.MOUNTLINE_ADMIN_CLERK_USER_ID?.trim()
+  if (!isolatedRuntime(env)) return primary || null
+  const staging = env.MOUNTLINE_STAGING_ADMIN_CLERK_USER_ID?.trim()
+  if (env.VERCEL_ENV === "production" || !developmentPair(env) || !databaseCredentials(env)) return null
+  return staging && staging !== primary && /^user_[A-Za-z0-9]+$/.test(staging) ? staging : null
+}

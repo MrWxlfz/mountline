@@ -32,7 +32,7 @@ export function DemoTabs({
         ),
       )}
       <Link href={`/demo/${id}/owner`} role="tab" aria-selected={active === "owner"} data-on={active === "owner"} aria-current={active === "owner" ? "page" : undefined}>
-        Owner view
+        Sample activity
       </Link>
     </div>
   )

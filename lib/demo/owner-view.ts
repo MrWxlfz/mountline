@@ -40,7 +40,7 @@ export function fixtureViewOptions(state: string | undefined) {
 }
 
 export async function loadOwnerView(
-  opened: SalesSession,
+  opened: SalesSession | { profile: SalesSession["profile"]; scope: {namespace:"sales";id:string}; access: null },
   now = new Date(),
   options: { empty?: boolean; fail?: boolean; long?: boolean } = {},
 ): Promise<OwnerView> {
@@ -127,7 +127,7 @@ export async function loadOwnerView(
   const personality = personalities[shop.personality]?.label.split("&")[0]?.trim().toLowerCase() ?? shop.personality
   const services = shop.services
   const app = profile.ownerApp
-  const ends = new Intl.DateTimeFormat("en-US", { timeZone: shop.timezone, month: "short", day: "numeric" }).format(new Date(opened.access.expiresAt))
+  const ends = !opened.access ? "" : new Intl.DateTimeFormat("en-US", { timeZone: shop.timezone, month: "short", day: "numeric" }).format(new Date(opened.access.expiresAt))
   return {
     access: { kind: "demo", ends, review },
     base: `/o/${profile.slug}`,
@@ -145,7 +145,7 @@ export async function loadOwnerView(
     examples: exampleRows,
     callsError: !calls.ok,
     revision: profile.updatedAt,
-    daysLeft: Math.max(0, Math.ceil((Date.parse(opened.access.expiresAt) - now.getTime()) / 86_400_000)),
+    daysLeft: !opened.access ? 0 : Math.max(0, Math.ceil((Date.parse(opened.access.expiresAt) - now.getTime()) / 86_400_000)),
     minutes: minutesUsed((calls.ok ? calls.data : []).map((call) => call.durationMs), Infinity),
     ends,
     settings: {

@@ -1,18 +1,4 @@
-import { Figtree } from "next/font/google"
 import localFont from "next/font/local"
-
-/**
- * Public-page faces. Geist and Geist Mono come from the root layout (app/layout.tsx), so the
- * dashboard and the public site share one copy of each.
- */
-
-/** Headings and the "mountline" wordmark. */
-export const figtree = Figtree({
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  variable: "--font-figtree",
-  display: "swap",
-})
 
 /**
  * Only inside the Oak & Ember example mockups. Self-hosted copies of Google's latin files with the

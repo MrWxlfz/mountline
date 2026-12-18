@@ -11,7 +11,7 @@ import { useCallbacks } from "./workspace-frame"
 
 export function CallReader({ call, dismiss, demo }: { call: CallRow; dismiss?: () => void; demo: boolean }) {
   const [transcript, show] = useState(false)
-  const { done, error } = useCallbacks()
+  const { done, error, readOnly } = useCallbacks()
   const pending = !call.simulated && call.needsCallback && !done(call)
   const label = call.simulated ? copy.example : pending ? copy.callBack : done(call) ? copy.done : call.outcome
   const Name = dismiss ? "h3" : "h2"
@@ -50,7 +50,8 @@ export function CallReader({ call, dismiss, demo }: { call: CallRow; dismiss?: (
       {tel && <a className="whenCall" href={tel}><Phone size={16} />{copy.callBack}</a>}
       <DoneControl call={call} after={dismiss} />
       {dismiss && error && <p className="tone-danger" role="alert">{error}</p>}
-      {!tel && <small>{call.fictional || call.simulated ? copy.fictionalCall : copy.numberMissing}</small>}
+      {readOnly && <small>Calls and callback changes are off in preview.</small>}
+      {!readOnly && !tel && <small>{call.fictional || call.simulated ? copy.fictionalCall : copy.numberMissing}</small>}
       {demo && !call.simulated && !call.fictional && <small>{copy.demoAudio}</small>}
     </div>
   </article>

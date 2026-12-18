@@ -45,7 +45,7 @@
   --s-c:rgba(0,0,0,.14);
   --ring:0 0 0 1px var(--line),0 1px 1px -.5px var(--s-a),0 3px 3px -1.5px var(--s-a),0 6px 6px -3px var(--s-a),0 12px 12px -6px var(--s-a);
   --lift:0 0 0 1px var(--line),0 2px 4px -1px var(--s-b),0 16px 32px -12px var(--s-c);
-  --head:var(--font-figtree), var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --head:var(--ml-sans), var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --sans:var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono:var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   --brand:var(--font-fraunces), Georgia, 'Times New Roman', serif;
@@ -886,3 +886,5 @@ textarea.pt-input{resize:vertical}
   .ip-switch,.ip-switch i{transition:none}
 }
 .ip-content>.ip-section+.ip-section,.ip-content>.ip-section{margin-bottom:22px}
+
+.mk-portal:not(.mc-studio) .mc-wave {display:none}

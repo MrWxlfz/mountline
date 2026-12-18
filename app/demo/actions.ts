@@ -1,5 +1,7 @@
 "use server"
 
+import { isolatedRuntime } from "@/lib/auth/isolation"
+import { demoFixtureEnabled } from "@/lib/demo/fixture-mode"
 import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { asDemoAdmin } from "@/lib/auth/admin"
@@ -92,6 +94,9 @@ export async function resetDemo(id: string) {
 export async function putOnDemoLine(profileId: string) {
   const admin = await actor()
   if (!admin.ok) return admin
+  if (process.env.DEMO_DIAL_IN_ENABLED !== "1") return { ok: false as const, error: "Enable demo routing before assigning the line." }
+  const profile = await getProfile(profileId)
+  if (!profile.ok || profile.data.profile.status === "archived") return { ok: false as const, error: "Choose a current demo before assigning the line." }
   const opened = await openSession(profileId, admin.userId)
   if (!opened.ok) return { ok: false as const, error: opened.error }
   const unpaused = await setPaused(profileId, false, admin.userId)
@@ -115,6 +120,8 @@ export async function deleteDemo(id: string) {
 export async function shareOwnerLink(profileId: string) {
   const admin = await actor()
   if (!admin.ok) return admin
+  const record = await getProfile(profileId)
+  if (!record.ok || record.data.profile.status === "archived") return {ok:false as const,error:"Select a current demo before issuing a link."}
   const issued = await issueOwnerAccess(profileId, admin.userId)
   if (!issued.ok) return { ok: false as const, error: issued.error }
   revalidatePath(`/demo/${profileId}`)
@@ -122,7 +129,7 @@ export async function shareOwnerLink(profileId: string) {
     ok: true as const,
     code: issued.data.code,
     path: `/o/${issued.data.slug}`,
-    link: `https://mountline.dev/o/${issued.data.slug}/i/${issued.data.token}`,
+    link: `${demoFixtureEnabled() || isolatedRuntime() ? "" : "https://mountline.dev"}/o/${issued.data.slug}/i/${issued.data.token}`,
     expiresAt: issued.data.expiresAt,
   }
 }
@@ -145,6 +152,7 @@ export async function activateDialIn(sessionId: string, active: boolean) {
   const updated = await setDialIn(sessionId, active, admin.userId)
   if (!updated.ok) return { ok: false as const, error: updated.error }
   revalidatePath("/demo")
+  revalidatePath(`/demo/${updated.data.profileId}`)
   return { ok: true as const, active: updated.data.dialInActive }
 }
 
@@ -160,6 +168,7 @@ export async function startDemoCall(profileId: string) {
   }
   const record = await getProfile(profileId)
   if (!record.ok) return { ok: false as const, error: record.error }
+  if (record.data.profile.status === "archived") return {ok:false as const,error:"Duplicate the archived demo before calling."}
   const session = await openSession(profileId, admin.userId)
   if (!session.ok) return { ok: false as const, error: session.error }
   const studio = buildDemoBrief(record.data.profile)

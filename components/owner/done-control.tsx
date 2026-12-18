@@ -6,8 +6,8 @@ import type { CallRow } from "@/lib/workspaces/model"
 import { useCallbacks } from "./workspace-frame"
 
 export function DoneControl({ call, after }: { call: CallRow; after?: () => void }) {
-  const { busy, toggle, done } = useCallbacks()
-  if (call.simulated || !call.needsCallback || call.inProgress) return null
+  const { busy, toggle, done, readOnly } = useCallbacks()
+  if (readOnly || call.simulated || !call.needsCallback || call.inProgress) return null
   const complete = done(call)
   const label = complete ? appCopy.reopen : appCopy.markDone
   return <button className="finishCall" disabled={busy} aria-busy={busy}

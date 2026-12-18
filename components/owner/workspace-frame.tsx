@@ -11,7 +11,7 @@ import type { CallRow, WorkspaceView } from "@/lib/workspaces/model"
 import { dismissOwnerTour, OwnerOnboarding, useOwnerTour } from "./onboarding"
 
 type Update = (id: string, done: boolean) => Promise<{ ok: true; doneIds: string[] } | { ok: false; error: string }>
-type Changes = { busy: boolean; toggle: (call: CallRow, after?: () => void) => void; done: (call: CallRow) => boolean; error: string }
+type Changes = { readOnly: boolean; busy: boolean; toggle: (call: CallRow, after?: () => void) => void; done: (call: CallRow) => boolean; error: string }
 const CallContext = createContext<Changes | null>(null)
 export function useCallbacks() {
   const actions = useContext(CallContext)
@@ -20,11 +20,12 @@ export function useCallbacks() {
 }
 
 export function workspaceLabel(view: WorkspaceView) {
+  if (view.previewExit) return "Demo · Read-only preview"
   if (view.access.kind === "demo") return view.access.review ? copy.review : copy.demoWorkspace
   return view.access.kind === "trial" ? copy.trialWorkspace : copy.productionWorkspace
 }
 
-export function WorkspaceFrame({ view, children, update }: { view: WorkspaceView; children: React.ReactNode; update: Update }) {
+export function WorkspaceFrame({ view, children, update }: { view: WorkspaceView; children: React.ReactNode; update?: Update }) {
   const path = usePathname()
   const { preference, dark } = useAppearance()
   const tour = useOwnerTour(view.slug)
@@ -49,7 +50,7 @@ export function WorkspaceFrame({ view, children, update }: { view: WorkspaceView
     return () => clearTimeout(timer)
   }, [notice])
   function toggle(call: CallRow, after?: () => void) {
-    if (busy || call.simulated || !call.needsCallback || call.inProgress) return
+    if (!update || busy || call.simulated || !call.needsCallback || call.inProgress) return
     setError("")
     notify(null)
     const completed = !done(call)
@@ -69,19 +70,19 @@ export function WorkspaceFrame({ view, children, update }: { view: WorkspaceView
         <Link className="brandLink" aria-label="Mountline" href={base}><Wordmark /></Link>
         <div className="workspaceName"><span><Headphones size={18} /></span><div><b>{view.shop}</b><small>{workspaceLabel(view)}</small></div></div>
         <nav className="ownerTabs" aria-label="Workspace">
-          {items.map(({ href, label, Icon, count }) => <Link key={href} href={href} prefetch={false}
-            aria-current={path === href || (href !== base && path.startsWith(href + "/")) ? "page" : undefined}>
+          {(view.previewExit ? [...items.slice(0, 2), { href:view.previewExit,label:"Exit preview",Icon:ChevronRight,count:0 }] : items).map(({ href, label, Icon, count }) => <Link key={href} href={href} prefetch={false}
+            aria-current={href!==view.previewExit && (path === href || (href !== base && path.startsWith(href + "/"))) ? "page" : undefined}>
             <Icon />{label}{Boolean(count) && <span aria-label={count + " callbacks"}>{count}</span>}
           </Link>)}
         </nav>
         <div className="accountZone"><span>{workspaceLabel(view)}</span>
-          <Link href={base + "/settings"} className="profileCircle" aria-label={copy.account}>{initials}</Link>
+          <Link href={view.previewExit ?? base + "/settings"} className="profileCircle" aria-label={view.previewExit ? "Exit preview" : copy.account}>{initials}</Link>
         </div>
         <div className="railEnd"><Appearance />
-          <Link href={base + "/settings"}><span className="profileCircle">{initials}</span>{name}<ChevronRight size={16} /></Link>
+          <Link href={view.previewExit ?? base + "/settings"}><span className="profileCircle">{initials}</span>{name}<ChevronRight size={16} /></Link>
         </div>
       </header>
-      <CallContext.Provider value={{ busy, toggle, done, error }}>
+      <CallContext.Provider value={{ readOnly: !update, busy, toggle, done, error }}>
         <main id="workspace" tabIndex={-1}>
           {preferences ? <div className="clientPreferences">{children}</div> : children}
         </main>
@@ -91,7 +92,7 @@ export function WorkspaceFrame({ view, children, update }: { view: WorkspaceView
           <button aria-label={copy.dismiss} onClick={() => { notify(null); setError("") }}><X size={17} /></button>
         </div>}
       </CallContext.Provider>
-      {tour && view.access.kind === "demo" && <OwnerOnboarding slug={view.slug} owner={view.owner} shop={view.shop} onDone={() => dismissOwnerTour(view.slug)} />}
+      {update && tour && view.access.kind === "demo" && <OwnerOnboarding slug={view.slug} owner={view.owner} shop={view.shop} onDone={() => dismissOwnerTour(view.slug)} />}
     </div>
   </div>
 }

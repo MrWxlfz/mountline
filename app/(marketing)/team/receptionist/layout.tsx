@@ -1,5 +1,5 @@
 import { ClerkBoundary } from "@/components/auth/clerk-boundary"
-import { figtree, fraunces } from "@/app/fonts/fonts"
+import { fraunces } from "@/app/fonts/fonts"
 import "@/components/surface/surface.css"
 import "../../marketing.css"
 import "@/components/surface/site.css"
@@ -13,5 +13,5 @@ export const viewport = { colorScheme: "light dark", themeColor: [{ media: "(pre
  * about a minute after the page loads, even though page loads still work.
  */
 export default function ReceptionistLayout({ children }: { children: React.ReactNode }) {
-  return <ClerkBoundary><div className={`mk ${figtree.variable} ${fraunces.variable}`}>{children}</div></ClerkBoundary>
+  return <ClerkBoundary><div className={`mk ${fraunces.variable}`}>{children}</div></ClerkBoundary>
 }

@@ -11,7 +11,7 @@ export default async function NewDemoPage() {
       <div className="dp-pagehead">
         <div>
           <h1>New demo</h1>
-          <p>The shop, the hours, and what Sam should ask.</p>
+          <p>Set up the business profile, hours and services Sam will use.</p>
         </div>
       </div>
       <NewDemo industries={options} />

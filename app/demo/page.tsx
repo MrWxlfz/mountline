@@ -1,32 +1,65 @@
 import { requireDemoAdmin } from "@/lib/auth/admin"
 import { DemoList } from "@/components/demo/list"
 import { DemoShell } from "@/components/demo/shell"
-import { lineState, type LineState } from "@/lib/demo/line"
-import { listLineSessions, listProfiles } from "@/lib/demo/store"
+import { lineState } from "@/lib/demo/line"
+import { demoPortalNumber, displayPhone } from "@/lib/demo/phones"
+import { listLineSessions, listProfiles, consoleInvitations } from "@/lib/demo/store"
 import { industries } from "@/lib/receptionist/studio/industries"
+import { demoFixtureEnabled } from "@/lib/demo/fixture-mode"
 
 export default async function DemoHomePage() {
   await requireDemoAdmin("/demo")
-  const result = await listProfiles()
-  const sessions = await listLineSessions()
+  const [result, sessions] = await Promise.all([listProfiles(), listLineSessions()])
+  const access = result.ok ? await consoleInvitations() : null
   const now = new Date().getTime()
-  const lines: Record<string, LineState> = {}
-  if (result.ok) {
-    for (const demo of result.data) {
-      const session = sessions.ok ? sessions.data.find((item) => item.profileId === demo.id) ?? null : null
-      lines[demo.id] = lineState({ paused: demo.paused, status: demo.profile.status, session, now })
-    }
-  }
-  const labels = Object.fromEntries(industries.map((industry) => [industry.id, industry.label]))
+  const number = demoPortalNumber()
+  const enabled = process.env.DEMO_DIAL_IN_ENABLED === "1" && !!number
+  const rows = result.ok
+    ? result.data.map((demo) => {
+        const session = sessions.ok
+          ? (sessions.data.find((item) => item.profileId === demo.id && !item.endedAt) ?? null)
+          : null
+        const invite = access?.find((item) => item.profile_id === demo.id)
+        const { businessName, status, brandColor, city, industry } = demo.profile
+        const line = lineState({ paused: demo.paused, status, session, now })
+        return {
+          id: demo.id,
+          businessName,
+          brandColor,
+          city,
+          industry: industries.find((i) => i.id === industry)?.label ?? industry,
+          status,
+          line,
+          until: session?.dialInExpiresAt ?? null,
+          lastUsed: demo.lastUsedAt,
+          updated: demo.updatedAt,
+          invite: !access
+            ? "Unavailable"
+            : !invite
+              ? "No active link"
+              : Date.parse(invite.expires_at) <= now
+                ? "Expired"
+                : invite.first_seen_at
+                  ? "Opened"
+                  : "Invited",
+          expires: invite?.expires_at ?? null,
+        }
+      })
+    : []
   return (
-    <DemoShell crumbs={[{ label: "Demos" }]}>
+    <DemoShell crumbs={[{ label: "Sales demos" }]}>
       {result.ok ? (
-        <DemoList demos={result.data} industries={labels} lines={lines} />
+        <DemoList
+          demos={rows}
+          enabled={enabled}
+          local={demoFixtureEnabled()}
+          failed={!sessions.ok}
+          number={number ? displayPhone(number) : null}
+        />
       ) : (
-        <>
-          <div className="dp-pagehead"><h1>Demos</h1></div>
-          <p className="dp-note">{result.error}</p>
-        </>
+        <p role="alert" className="dp-note">
+          {result.error}
+        </p>
       )}
     </DemoShell>
   )

@@ -384,11 +384,9 @@ export async function setDialIn(sessionId: string, active: boolean, actor: strin
   const expires = active ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() : null
   if (demoFixtureEnabled()) {
     const store = memory()
-    if (active) {
-      for (const session of store.sessions) session.dialInActive = false
-    }
     const session = store.sessions.find((item) => item.id === sessionId && !item.endedAt)
     if (!session) return { ok: false, reason: "not_found", error: "That session doesn't exist." }
+    if (active) for (const other of store.sessions) other.dialInActive = false
     session.dialInActive = active
     session.dialInExpiresAt = expires
     return { ok: true, data: session }
@@ -396,7 +394,10 @@ export async function setDialIn(sessionId: string, active: boolean, actor: strin
   if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
   const supabase = client()
   if (active) {
-    await supabase.from("demo_sessions").update({ dial_in_active: false, dial_in_expires_at: null }).eq("dial_in_active", true)
+    const target = await supabase.from("demo_sessions").select("id").eq("id",sessionId).is("ended_at",null).maybeSingle()
+    if (target.error || !target.data) return {ok:false,reason:"not_found",error:"That session is closed. Reopen the demo before assigning it."}
+    const cleared = await supabase.from("demo_sessions").update({ dial_in_active: false, dial_in_expires_at: null }).eq("dial_in_active", true).neq("id",sessionId)
+    if (cleared.error) return failure(cleared.error,"Couldn’t release the previous assignment. Refresh the shared line and try again.")
   }
   const { data, error } = await supabase
     .from("demo_sessions")
@@ -405,7 +406,7 @@ export async function setDialIn(sessionId: string, active: boolean, actor: strin
     .is("ended_at", null)
     .select("*")
     .maybeSingle()
-  if (error) return failure(error, "Couldn't update dial-in.")
+  if (error) return failure(error, active ? "Assignment could not be confirmed. Refresh the directory and reassign the previous demo if the line is empty." : "Could not release the line. Refresh and try again.")
   if (!data) return { ok: false, reason: "not_found", error: "That session doesn't exist." }
   void audit(actor, active ? "dial_in.on" : "dial_in.off", data.profile_id as string, null)
   return { ok: true, data: rowToSession(data) }
@@ -1101,4 +1102,38 @@ function rowToCall(row: Record<string, unknown>): StoredCall {
     startedAt: row.started_at ? String(row.started_at) : null,
     endedAt: row.ended_at ? String(row.ended_at) : null,
   }
+}
+
+/** Administrator feeds use stored activity only. No generated callers or owner credentials. */
+export async function consoleActivity(kind: "calls" | "requests", profile: string | null, page: number) {
+  const size = 25
+  const start = (page - 1) * size
+  if (demoFixtureEnabled()) {
+    if (process.env.DEMO_FIXTURE_FAIL === "calls") throw new Error("Fixture activity unavailable")
+    const matches = (row: { profileId: string | null }) => !profile || row.profileId === profile
+    const slice = <T,>(rows: T[]) => rows.slice(start,start + size + 1)
+    return {
+      calls: kind === "calls" ? slice(memory().calls.filter(matches).sort((a,b) => (b.startedAt ?? "").localeCompare(a.startedAt ?? ""))) : [],
+      requests: kind === "requests" ? slice(memory().support.filter(matches)) : [],
+    }
+  }
+  const db = client()
+  if (kind === "calls") {
+    let query = db.from("demo_calls").select("*").order("created_at",{ascending:false}).order("id",{ascending:false})
+    if (profile) query = query.eq("profile_id",profile)
+    const { data,error } = await query.range(start,start+size)
+    if (error) throw new Error("Demo calls unavailable")
+    return { calls: data.map(rowToCall), requests: [] }
+  }
+  let query = db.from("demo_support_messages").select("id,profile_id,created_at,message").order("created_at",{ascending:false}).order("id",{ascending:false})
+  if (profile) query = query.eq("profile_id",profile)
+  const {data,error} = await query.range(start,start+size)
+  if (error) throw new Error("Support messages unavailable")
+  return { calls: [], requests: data.map(row=>({id:String(row.id),profileId:String(row.profile_id),createdAt:String(row.created_at),message:String(row.message)})) }
+}
+
+export async function consoleInvitations() {
+  if (demoFixtureEnabled()) return memory().access.filter(a=>!a.revokedAt).map(a=>({profile_id:a.profileId,expires_at:a.expiresAt,first_seen_at:a.firstSeenAt}))
+  const {data,error}=await client().from("demo_owner_access").select("profile_id,expires_at,first_seen_at").is("revoked_at",null)
+  return error ? null : data
 }

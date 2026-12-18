@@ -50,7 +50,7 @@ export function Overview({ view }: { view: WorkspaceView }) {
         </div>
       </section>}
     </div>}
-    <p className="demoLine">{workspaceLabel(view)}{view.access.kind === "demo" && " · " + copy.demoFooter.replace("{date}", view.access.ends)}</p>
+    <p className="demoLine">{workspaceLabel(view)}{!view.previewExit && view.access.kind === "demo" && " · " + copy.demoFooter.replace("{date}", view.access.ends)}</p>
     {sheet}
   </div>
 }

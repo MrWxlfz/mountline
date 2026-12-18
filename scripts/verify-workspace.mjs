@@ -159,6 +159,7 @@ async function workspace() {
   const admin = await page(1440, true)
   await admin.goto(localAdmin)
   await button("Revoke", admin).click()
+  await button("Revoke link", admin).click()
   await button("Create link", admin).waitFor()
   assert.equal((await p.request.get(origin + owner + "/live")).status(), 401)
   await goto("/calls")

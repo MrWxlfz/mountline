@@ -88,12 +88,11 @@ export function TunePanel({
   llm,
   lineVersion,
   publish,
-  onUseLatest,
 }: {
   agent: Agent
   llm: Llm | null
   lineVersion: number | string | null
-  publish: (changes: { prompt: string; greeting: string }) => Promise<Result<{ version: number | null }>>
+  publish: (changes: { prompt: string; greeting: string; agentId:string; llmId:string; version:number|null }) => Promise<Result<{ version: number | null }>>
   onUseLatest: () => Promise<Result<null>>
 }) {
   const [tab, setTab] = useState<"business" | "prompt">("business")
@@ -110,7 +109,7 @@ export function TunePanel({
   const [greeting, setGreeting] = useState(llm?.greeting ?? "")
   const [saved, setSaved] = useState({ prompt: llm?.prompt ?? "", greeting: llm?.greeting ?? "", version: llm?.version ?? null })
   const [status, setStatus] = useState<{ tone: "ok" | "error" | "busy"; text: string } | null>(null)
-  const [onLatest, setOnLatest] = useState(lineVersion === "latest")
+  const onLatest = lineVersion === "latest"
 
   function update<K extends keyof Business>(key: K, value: Business[K]) {
     setForm((current) => {
@@ -132,27 +131,24 @@ export function TunePanel({
     setPrompt(buildReceptionistPrompt(validation.profile))
     setGreeting(receptionistGreeting(validation.profile))
     setTab("prompt")
-    setStatus({ tone: "ok", text: "Prompt written from the business facts. Review it, then publish." })
+    setStatus({ tone: "ok", text: "Prompt written from the business facts. Review it before saving to Retell." })
   }
 
   async function save() {
-    setStatus({ tone: "busy", text: "Publishing to the demo agent…" })
-    const result = await publish({ prompt, greeting })
+    if (!llm || !window.confirm(`Save these instructions to ${agent.name} in Retell? This can affect numbers using the latest version.`)) return
+    setStatus({ tone: "busy", text: "Saving and checking the Retell draft…" })
+    const result = await publish({ prompt, greeting, agentId:agent.id, llmId:llm.id, version:saved.version }).catch(()=>({
+      ok:false as const,error:"Save not confirmed. Refresh and compare the Retell draft before retrying."
+    }))
     if (!result.ok) return setStatus({ tone: "error", text: result.error })
     setSaved({ prompt, greeting, version: result.data.version })
     setStatus({
       tone: "ok",
-      text: onLatest ? "Published. The next call to the demo line uses it." : "Published to the agent. Point the demo line at the latest version for calls to use it.",
+      text: "Retell returned the saved instructions. Verify the line with a test call before relying on this change.",
     })
   }
 
-  async function useLatest() {
-    setStatus({ tone: "busy", text: "Pointing the demo line at the latest version…" })
-    const result = await onUseLatest()
-    if (!result.ok) return setStatus({ tone: "error", text: result.error })
-    setOnLatest(true)
-    setStatus({ tone: "ok", text: "The demo line now answers with the latest version." })
-  }
+
 
   const dirty = prompt !== saved.prompt || greeting !== saved.greeting
 
@@ -173,11 +169,8 @@ export function TunePanel({
       </div>
       <p className={onLatest ? "pt-note" : "pt-note warn"}>
         {onLatest
-          ? "The demo line answers with the agent's latest version, so a publish reaches the next call."
-          : `The demo line is set to version ${lineVersion ?? "unknown"}, so new publishes won't reach calls until it uses the latest version.`}
-        {onLatest ? null : (
-          <button type="button" className="pt-linkbtn" onClick={useLatest} disabled={status?.tone === "busy"}>Use the latest version</button>
-        )}
+          ? "This line uses the latest version. Draft edits may affect callers immediately."
+          : `The demo line is set to version ${lineVersion ?? "unknown"}, so check the assigned version before testing.`}
       </p>
 
       <div className="pt-tabs" role="tablist" aria-label="Tuning">
@@ -255,7 +248,7 @@ export function TunePanel({
           </Field>
           <div className="pt-actions">
             <button type="button" className="pt-btn" onClick={save} disabled={!dirty || status?.tone === "busy"}>
-              {status?.tone === "busy" ? <><span className="pt-spin" aria-hidden="true" />Publishing</> : "Publish to the demo agent"}
+              {status?.tone === "busy" ? <><span className="pt-spin" aria-hidden="true" />Saving</> : "Save to Retell"}
             </button>
             <button type="button" className="pt-btn light" onClick={() => { setPrompt(saved.prompt); setGreeting(saved.greeting) }} disabled={!dirty}>Undo changes</button>
           </div>

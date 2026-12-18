@@ -20,7 +20,7 @@ export default async function DemoSignInPage({ searchParams }: { searchParams: P
   const Clerk = demoFixtureEnabled() ? null : (await import("@/components/demo/portal-sign-in")).PortalSignIn
   return (
     <IdentityFrame>
-      <h1>Demo portal</h1>
+      <h1>Mountline Console</h1>
       <p className="sub">Sign in with your Mountline team account.</p>
       {Clerk ? <Clerk redirectTo={next} /> : <FixtureSignIn />}
     </IdentityFrame>

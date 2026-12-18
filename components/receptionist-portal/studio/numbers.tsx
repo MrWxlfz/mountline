@@ -29,19 +29,24 @@ export function NumbersPanel({
 
   async function assign(line: StudioNumber, agentId: string) {
     if (!agentId || agentId === line.inboundAgentId) return
+    if (!window.confirm(`Reassign inbound and outbound calls on ${formatPhone(line.pretty)} from ${nameOf(line.inboundAgentId)} to ${nameOf(agentId)}?`)) return
     setBusy(line.number)
     setStatus(null)
-    const result = await setNumberAgent(line.number, agentId)
+    const result = await setNumberAgent(line.number, agentId, line.inboundAgentId, line.outboundAgentId).catch(()=>({
+      ok:false as const,error:"Assignment not confirmed. Refresh the numbers before trying again."
+    }))
     setBusy(null)
     if (!result.ok) return setStatus({ tone: "error", text: result.error })
     onNumbers(result.data)
-    setStatus({ tone: "ok", text: `${formatPhone(line.pretty)} now rings ${nameOf(agentId)}. The next call uses it.` })
+    setStatus({ tone: "ok", text: `${formatPhone(line.pretty)} is assigned to ${nameOf(agentId)} in Retell. Test the line to verify routing.` })
   }
 
   async function rename(line: StudioNumber) {
     setBusy(line.number)
     setStatus(null)
-    const result = await setNumberNickname(line.number, nickname)
+    const result = await setNumberNickname(line.number, nickname).catch(() => ({
+      ok: false as const, error: "Nickname change not confirmed. Refresh the number list before retrying."
+    }))
     setBusy(null)
     if (!result.ok) return setStatus({ tone: "error", text: result.error })
     onNumbers(result.data)
@@ -87,7 +92,9 @@ export function NumbersPanel({
                     </button>
                   )}
                 </div>
-                <div className="st-line-row">
+                {line.splitRouting ? (
+                  <p className="pt-muted small">Multiple agents share this number. Review routing in Retell.</p>
+                ) : <div className="st-line-row">
                   <label className="pt-muted small" htmlFor={`line-${line.number}`}>Answered by</label>
                   <select
                     id={`line-${line.number}`}
@@ -110,7 +117,7 @@ export function NumbersPanel({
                       {busy === line.number ? <><span className="pt-spin dark" aria-hidden="true" />Moving</> : `Use ${current.name}`}
                     </button>
                   ) : here ? <span className="pt-chip good">On this number</span> : null}
-                </div>
+                </div>}
               </li>
             )
           })}

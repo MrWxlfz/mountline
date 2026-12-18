@@ -15,6 +15,7 @@ export function StatusCard({ view, compact = false }: { view: WorkspaceView; com
   const { dark } = useAppearance()
   const url = view.base + "/live"
   useEffect(() => {
+    if (view.previewExit) return
     const controller = new AbortController()
     let timer: ReturnType<typeof setTimeout>
     async function tick() {
@@ -34,10 +35,10 @@ export function StatusCard({ view, compact = false }: { view: WorkspaceView; com
     }
     void tick()
     return () => { controller.abort(); clearTimeout(timer) }
-  }, [url, view.live, view.base, router])
+  }, [url, view.live, view.base, view.previewExit, router])
   const active = presence?.state === "answering" || presence?.state === "call"
   const label = <><span className="stateLight" data-paused={!active} />{presence?.label || appCopy.statusError}</>
-  return <Link href={view.base + "/receptionist"} className={compact ? "lineStatus" : "samState"} aria-live="polite" title={presence?.detail}>
+  return <Link href={view.previewExit ?? view.base + "/receptionist"} className={compact ? "lineStatus" : "samState"} aria-live="polite" title={presence?.detail}>
     {compact ? <><Ridge ink={!dark} stage={active ? 1 : 2} /><span>{label}</span><small>{appCopy.tabs.receptionist}<ChevronRight size={14} /></small></> : <>{label}<ChevronRight size={16} /></>}
   </Link>
 }

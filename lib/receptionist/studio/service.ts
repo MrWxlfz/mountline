@@ -1,4 +1,4 @@
-import { DEMO_PORTAL_NUMBER, PUBLIC_SAM_NUMBER } from "../../demo/phones.ts"
+import { DEMO_PORTAL_NUMBER, PUBLIC_SAM_AGENT_ID, PUBLIC_SAM_NUMBER } from "../../demo/phones.ts"
 import { getIndustry } from "./industries.ts"
 import { personalities } from "./personalities.ts"
 import { buildStudioReceptionist, type GeneratedReceptionist } from "./prompt.ts"
@@ -120,6 +120,7 @@ export type StudioAgentSummary = { id: string; businessName: string; updatedAt: 
 
 export type StudioAgentDetail = {
   id: string
+  voiceId: string | null
   llmId: string
   businessName: string
   config: StudioConfig | null
@@ -139,7 +140,8 @@ async function listRawAgents(api: RetellApi) {
     if (key) query.set("pagination_key", key)
     const data = await api<{ items?: RawAgent[]; has_more?: boolean; pagination_key?: string }>(`/v2/list-agents?${query}`, { method: "POST", body: {} })
     items.push(...(data.items ?? []))
-    if (!data.has_more || !data.pagination_key) break
+    if (!data.has_more) break
+    if (!data.pagination_key || page===4) throw new StudioError("The Retell inventory was incomplete. Reload before making changes.")
     key = data.pagination_key
   }
   return items
@@ -166,9 +168,25 @@ export async function listAgents(api: RetellApi): Promise<{ studio: StudioAgentS
 }
 
 /** Loads a Studio agent. Refuses agents Studio didn't make, so it can never edit the main demo agent. */
+function assertMutableAgent(agentId:string) {
+  if (agentId === PUBLIC_SAM_AGENT_ID || agentId === process.env.RETELL_DEMO_PORTAL_AGENT_ID?.trim() ||
+      process.env.MOUNTLINE_RESERVED_RETELL_AGENTS?.split(",").map(id=>id.trim()).includes(agentId)) {
+    throw new StudioError("This agent is reserved. Choose a dedicated Studio receptionist.")
+  }
+}
+
+export async function assertExclusiveEngine(api:RetellApi,agentId:string,llmId:string) {
+  assertMutableAgent(agentId)
+  const agents=await listRawAgents(api)
+  const owners=agents.filter(agent=>agent.response_engine?.llm_id===llmId)
+  if (owners.length!==1 || owners[0].agent_id!==agentId) throw new StudioError("Cannot verify exclusive ownership of this prompt. Check the agent’s response engine before saving.")
+}
+
 async function getStudioAgent(api: RetellApi, agentId: string) {
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(agentId)) throw new StudioError("That agent ID doesn't look right.")
   const agent = await api<RawAgent>(`/get-agent/${encodeURIComponent(agentId)}`)
+  assertMutableAgent(agentId)
+  if (agent.agent_id !== agentId) throw new StudioError("Retell returned another agent. Refresh the list.")
   if (!isStudioName(agent.agent_name)) throw new StudioError("That agent wasn't made in Studio, so Studio won't change it.")
   const llmId = agent.response_engine?.type === "retell-llm" ? agent.response_engine.llm_id : undefined
   if (!llmId) throw new StudioError("That Studio agent has no Retell LLM attached. Delete it and create it again.")
@@ -185,6 +203,7 @@ export async function loadStudioAgent(api: RetellApi, agentId: string): Promise<
   } catch {}
   return {
     id: agent.agent_id,
+    voiceId: agent.voice_id ?? null,
     llmId,
     businessName: agent.agent_name!.slice(STUDIO_PREFIX.length),
     config,
@@ -282,7 +301,11 @@ export async function createStudioAgent(api: RetellApi, input: unknown, existing
     ])
     return { agentId: agent.agent_id, llmId: llm.llm_id, created: true, warning }
   } catch (error) {
-    // Don't leave an orphaned LLM behind when the agent couldn't be made.
+    // A network error can mean Retell created the agent but the response was lost.
+    // Only clean up after a definitive client rejection, never after an ambiguous write.
+    if (!(error instanceof Error) || !("status" in error) || ![400,401,403,404,422].includes(Number(error.status))) {
+      throw new StudioError("Retell did not confirm agent creation. Refresh Studio and check Retell for a partial draft before creating another.")
+    }
     await api(`/delete-retell-llm/${encodeURIComponent(llm.llm_id)}`, { method: "DELETE" }).catch(() => {})
     throw error
   }
@@ -295,22 +318,26 @@ export async function updateStudioAgent(api: RetellApi, agentId: string, input: 
   const generated = buildStudioReceptionist(config)
   const voice = await findVoice(api, config.voiceId)
   if (!voice) throw new StudioError("Retell doesn't have that voice. Pick another one.")
+  await assertExclusiveEngine(api, agentId, llmId)
   await api(`/update-retell-llm/${encodeURIComponent(llmId)}`, { method: "PATCH", body: llmRequestBody(config, generated) })
   const path = `/update-agent/${encodeURIComponent(agentId)}`
   const { warning } = await writeAgent(api, path, "PATCH", [
     agentRequestBody(config, generated, llmId, voice, true),
     agentRequestBody(config, generated, llmId, voice, false),
-  ])
+  ]).catch(()=>{throw new StudioError("The prompt reached Retell, but the agent update was not confirmed. Keep your edits, check the voice and retry this same draft.")})
   return { agentId, llmId, created: false, warning }
 }
 
 export async function deleteStudioAgent(api: RetellApi, agentId: string) {
   const { llmId } = await getStudioAgent(api, agentId)
   const numbers = await listNumbers(api)
-  const busy = numbers.find((line) => line.inboundAgentId === agentId || line.outboundAgentId === agentId)
+  const busy = numbers.find((line) => line.assignedAgentIds?.includes(agentId))
   if (busy) throw new StudioError(`${busy.pretty} still uses this receptionist. Put another agent on that number first.`)
+  await assertExclusiveEngine(api, agentId, llmId)
   await api(`/delete-agent/${encodeURIComponent(agentId)}`, { method: "DELETE" })
-  await api(`/delete-retell-llm/${encodeURIComponent(llmId)}`, { method: "DELETE" }).catch(() => {})
+  await api(`/delete-retell-llm/${encodeURIComponent(llmId)}`, { method: "DELETE" }).catch(() => {
+    throw new StudioError("The agent was removed. Prompt removal was not confirmed. Check the Retell prompt inventory before making more changes.")
+  })
 }
 
 /* Browser test calls -------------------------------------------------------------------- */
@@ -368,12 +395,25 @@ export type StudioNumber = {
   inboundAgentId: string | null
   outboundAgentId: string | null
   inboundVersion: string | null
+  assignedAgentIds?: string[]
+  splitRouting?: boolean
 }
 
 export async function listNumbers(api: RetellApi): Promise<StudioNumber[]> {
-  const data = await api<{ items?: RawNumber[] } | RawNumber[]>("/v2/list-phone-numbers?limit=100")
-  const items = Array.isArray(data) ? data : data.items ?? []
+  const items: RawNumber[] = []
+  const query = new URLSearchParams({ limit: "100" })
+  for (let page = 0; page < 10; page++) {
+    const data = await api<{ items?: RawNumber[]; has_more?: boolean; pagination_key?: string } | RawNumber[]>(`/v2/list-phone-numbers?${query}`)
+    const batch = Array.isArray(data) ? data : data.items
+    if (!Array.isArray(batch)) throw new StudioError("Could not verify the number list. Refresh before making changes.")
+    items.push(...batch)
+    if (Array.isArray(data) || !data.has_more) break
+    if (!data.pagination_key || page === 9) throw new StudioError("The number list is incomplete. Review routing in Retell before making changes.")
+    query.set("pagination_key", data.pagination_key)
+  }
   return items.map((line) => ({
+    assignedAgentIds: [...(line.inbound_agents ?? []), ...(line.outbound_agents ?? [])].map(ref => ref.agent_id),
+    splitRouting: (line.inbound_agents?.length ?? 0) > 1 || (line.outbound_agents?.length ?? 0) > 1,
     number: line.phone_number,
     pretty: line.phone_number_pretty || line.phone_number,
     nickname: line.nickname ?? "",
@@ -394,22 +434,31 @@ const LOCKED_LINES = new Set([DEMO_PORTAL_NUMBER, PUBLIC_SAM_NUMBER])
 
 function refuseLockedLine(number: string) {
   const clean = number.replace(/[\s()-]/g, "")
-  if (LOCKED_LINES.has(clean)) {
+  const reserved = [process.env.RETELL_DEMO_PORTAL_NUMBER, ...(process.env.MOUNTLINE_RESERVED_RETELL_NUMBERS?.split(",") ?? [])]
+  if (LOCKED_LINES.has(clean) || reserved.some(value=>value?.trim()===clean)) {
     throw new StudioError("That number stays on the demo portal agent. It can't be reassigned from here.")
   }
 }
 
-export async function assignNumber(api: RetellApi, number: string, agentId: string) {
+export async function assignNumber(api: RetellApi, number: string, agentId: string, expected?: {inbound:string|null;outbound:string|null}) {
+  assertMutableAgent(agentId)
   refuseLockedLine(number)
   if (!E164.test(number)) throw new StudioError("That phone number doesn't look right.")
   if (!/^[A-Za-z0-9_-]{1,128}$/.test(agentId)) throw new StudioError("Pick an agent.")
   const numbers = await listNumbers(api)
   if (!numbers.some((line) => line.number === number)) throw new StudioError("That number isn't on the Retell account.")
+  const line=numbers.find(item=>item.number===number)
+  if (line?.splitRouting) throw new StudioError("Multiple agents share this number. Review split routing in Retell before reassigning it.")
+  if (expected && (line?.inboundAgentId!==expected.inbound || line?.outboundAgentId!==expected.outbound)) throw new StudioError("The number assignment changed. Refresh before trying again.")
+  if (line?.inboundAgentId) assertMutableAgent(line.inboundAgentId)
+  if (line?.outboundAgentId) assertMutableAgent(line.outboundAgentId)
   const agent = await api<RawAgent>(`/get-agent/${encodeURIComponent(agentId)}`)
+  if (agent.agent_id!==agentId) throw new StudioError("Retell returned a different agent. Refresh before assigning.")
   let version: string | number = "latest"
   if (!isStudioName(agent.agent_name)) {
-    const published = await api<{ version?: number }>(`/get-agent/${encodeURIComponent(agentId)}?version=latest_published`).catch(() => null)
-    if (published && typeof published.version === "number") version = "latest_published"
+    const published = await api<{ version?: number }>(`/get-agent/${encodeURIComponent(agentId)}?version=latest_published`)
+    if (typeof published?.version !== "number") throw new StudioError("No published version could be verified. The line has not changed.")
+    version = "latest_published"
   }
   const binding = [{ agent_id: agentId, agent_version: version, weight: 1 }]
   await api(`/update-phone-number/${encodeURIComponent(number)}`, { method: "PATCH", body: { inbound_agents: binding, outbound_agents: binding } })

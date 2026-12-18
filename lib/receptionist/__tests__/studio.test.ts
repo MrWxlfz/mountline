@@ -13,6 +13,7 @@ import {
   MAX_STUDIO_AGENTS,
   StudioError,
   assignNumber,
+  assertExclusiveEngine,
   createStudioAgent,
   deleteStudioAgent,
   startStudioWebCall,
@@ -234,12 +235,12 @@ test("non-platform voices don't get expressive mode, and rejected extras fall ba
   assert.ok(!("handbook_config" in second))
 })
 
-test("a failed agent creation cleans up its LLM, and the cap stops runaway creation", async () => {
+test("a rejected agent creation cleans up its LLM, and the cap stops runaway creation", async () => {
   const { api, calls } = fakeRetell({
     "/get-voice/": () => ({ voice_id: "retell-Cimo", provider: "platform" }),
     "/create-retell-llm": () => ({ llm_id: "llm_3" }),
     "/create-agent": () => {
-      throw new FakeHttpError(500, "boom")
+      throw new FakeHttpError(403, "rejected")
     },
     "/delete-retell-llm/": () => undefined,
   })
@@ -277,6 +278,7 @@ test("updating edits the same agent in place; deleting refuses while a number st
   const studioAgent = { agent_id: "agent_s", agent_name: "Studio · Southlake Barber Co.", response_engine: { type: "retell-llm", llm_id: "llm_s" } }
   const { api, calls } = fakeRetell({
     "/get-agent/agent_s": () => studioAgent,
+    "/v2/list-agents": () => ({ items: [studioAgent] }),
     "/get-voice/": () => ({ voice_id: "retell-Cimo", provider: "platform" }),
     "/update-retell-llm/llm_s": () => ({}),
     "/update-agent/agent_s": () => ({ agent_id: "agent_s" }),
@@ -452,4 +454,66 @@ test("demo integrations never reach the voice prompt, and say they're demos", as
     assert.ok(integration.permissions.length > 0 && integration.options.length > 0)
     assert.match(integration.effect, /^Would /, "linked effects are phrased as what would happen")
   }
+})
+
+test("a stale assignment or reserved agent stops before any routing write",async()=>{
+  const {api,calls}=fakeRetell({
+    "/v2/list-phone-numbers":()=>({items:[{phone_number:"+18175550197",inbound_agents:[{agent_id:"agent_changed"}]}]}),
+  })
+  await assert.rejects(assignNumber(api,"+18175550197","agent_new",{inbound:"agent_old",outbound:null}),/assignment changed/)
+  await assert.rejects(assignNumber(api,"+18175550197","agent_7ebef79f8d802353cf5fbe5395"),/reserved/)
+  assert.equal(calls.some(row=>row.method==="PATCH"),false)
+})
+
+test("missing or shared response engines block writes",async()=>{
+  const {api}=fakeRetell({
+    "/v2/list-agents":()=>({items:["one","two"].map(agent_id=>({agent_id,response_engine:{llm_id:"shared"}}))}),
+  })
+  await assert.rejects(assertExclusiveEngine(api,"one","shared"),/exclusive ownership/)
+  await assert.rejects(assertExclusiveEngine(api,"one","missing"),/exclusive ownership/)
+})
+
+test("Studio rejects a changed prompt binding before saving or deleting", async () => {
+  const { api, calls } = fakeRetell({
+    "/get-agent/": () => ({ agent_id: "agent_s", agent_name: "Studio · Test", response_engine: { type: "retell-llm", llm_id: "llm_s" } }),
+    "/get-voice/": () => ({ voice_id: "retell-Cimo", provider: "platform", voice_name: "Cimo" }),
+    "/v2/list-phone-numbers": () => ({ items: [] }),
+    "/v2/list-agents": () => ({ items: [{ agent_id: "agent_other", response_engine: { llm_id: "llm_s" } }] }),
+  })
+  await assert.rejects(updateStudioAgent(api, "agent_s", barber), /exclusive ownership/)
+  await assert.rejects(deleteStudioAgent(api, "agent_s"), /exclusive ownership/)
+  assert.ok(!calls.some(call => call.method === "PATCH" || call.method === "DELETE"))
+})
+
+test("a partial Retell save tells the operator which write reached the provider",async()=>{
+  const {api}=fakeRetell({
+    "/v2/list-agents": () => ({ items: [{ agent_id: "agent_s", response_engine: { llm_id: "llm_s" } }] }),
+    "/get-agent/":()=>({agent_id:"agent_s",agent_name:"Studio · Test",response_engine:{type:"retell-llm",llm_id:"llm_s"}}),
+    "/get-voice/":()=>({voice_id:"retell-Cimo",provider:"platform",voice_name:"Cimo"}),
+    "/update-retell-llm/":()=>({}),
+    "/update-agent/":()=>{throw new FakeHttpError(500,"unavailable")},
+  })
+  await assert.rejects(updateStudioAgent(api,"agent_s",barber),/prompt reached Retell/)
+})
+
+test("ambiguous creation leaves the prompt intact for reconciliation", async()=>{
+  const {api,calls}=fakeRetell({
+    "/get-voice/":()=>({voice_id:"retell-Cimo",provider:"platform"}),
+    "/create-retell-llm":()=>({llm_id:"llm_unknown"}),
+    "/create-agent":()=>{throw new FakeHttpError(500,"provider response lost")},
+  })
+  await assert.rejects(createStudioAgent(api,barber,0),/did not confirm agent creation/)
+  assert.ok(!calls.some(call=>call.method==="DELETE"))
+})
+
+test("secondary agents on later number pages cannot be orphaned by deletion or reassignment", async () => {
+  const { api, calls } = fakeRetell({
+    "/get-agent/": () => ({ agent_id: "agent_s", agent_name: "Studio · Test", response_engine: { type: "retell-llm", llm_id: "llm_s" } }),
+    "/v2/list-phone-numbers": ({ path }) => path.includes("pagination_key=next")
+      ? { items: [{ phone_number: "+18175550197", inbound_agents: [{ agent_id: "agent_primary" }, { agent_id: "agent_s" }] }] }
+      : { items: [], has_more: true, pagination_key: "next" },
+  })
+  await assert.rejects(deleteStudioAgent(api, "agent_s"), /still uses this receptionist/)
+  await assert.rejects(assignNumber(api, "+18175550197", "agent_new"), /Multiple agents/)
+  assert.ok(!calls.some(call => call.method === "PATCH" || call.method === "DELETE"))
 })

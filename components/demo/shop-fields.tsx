@@ -1,5 +1,7 @@
 "use client"
 
+import { Ridge } from "@/components/mountline/ridge"
+import { useAppearance } from "@/components/mountline/appearance"
 import { useState } from "react"
 import { composeBusinessBrief, shopGreeting } from "@/lib/demo/brief"
 import { dayIds, dayLabels, type DayHours } from "@/lib/demo/hours"
@@ -90,11 +92,13 @@ export function ShopFields({
 
 export function LinePreview({ draft }: { draft: DemoProfile }) {
   const [open, setOpen] = useState(false)
+  const { dark } = useAppearance()
   const greeting = shopGreeting(draft.spokenName || draft.businessName)
   const brief = composeBusinessBrief(draft)
   return (
     <section className="dp-preview" aria-label="What the line will say">
-      <h2>Greeting</h2>
+      <div className="mc-wave"><Ridge ink={!dark} /></div>
+      <h2>Demo greeting</h2>
       <p>{greeting}</p>
       <h2>Brief</h2>
       {open ? <p className="dp-mono dp-brief">{brief}</p> : null}

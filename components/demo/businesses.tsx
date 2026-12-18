@@ -163,6 +163,7 @@ export function Businesses({
             )}
             {editable ? (
               <form
+                method="post"
                 key={selected ?? "new"}
                 id="business-draft"
                 onSubmit={(event) => {

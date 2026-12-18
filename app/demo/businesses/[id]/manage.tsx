@@ -140,6 +140,7 @@ export function Manage({ row, detail, staging }: { row: Customer; detail: Detail
       </div>
       <div className="dp-work customer-setup">
         <form
+          method="post"
           onChange={() => mark(true)}
           className="dp-card mc-detail dp-stack"
           onSubmit={(e) => {

@@ -28,6 +28,7 @@ export function Entry({ slug }: { slug: string }) {
           : "Use your private invitation or enter the backup code from Mountline."}
       </p>
       <form
+        method="post"
         className="fixtureEntry"
         onSubmit={(e) => {
           e.preventDefault()
@@ -96,6 +97,7 @@ export function Preferences({ slug, data, sam }: { slug: string; data: Snapshot;
             </Button>
           </section>
           <form
+            method="post"
             className="form-grid"
             key={data.version}
             onSubmit={(e) => {
@@ -148,6 +150,7 @@ export function Preferences({ slug, data, sam }: { slug: string; data: Snapshot;
             </Button>
           </section>
           <form
+            method="post"
             className="form-grid"
             onSubmit={(e) => {
               e.preventDefault()

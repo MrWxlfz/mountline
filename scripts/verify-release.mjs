@@ -128,7 +128,17 @@ try {
   step = "owner exchange"
   const o = await browser.newPage({ baseURL: origin, serviceWorkers: "block", reducedMotion: "reduce" })
   await isolate(o)
-  await o.goto(url)
+  const landing = await o.goto(url)
+  assert.match(landing.headers()["cache-control"], /no-store/)
+  assert.equal(landing.headers()["referrer-policy"], "no-referrer")
+  assert.equal(landing.headers()["x-frame-options"], "DENY")
+  assert.equal(await o.locator("form.fixtureEntry").getAttribute("method"), "post")
+  assert.equal(
+    (await o.context().cookies()).some((c) => c.name === "ml_customer"),
+    false,
+  )
+  await btn("Accept invitation", o).waitFor()
+  assert.equal(new URL(o.url()).hash.length, 0)
   await btn("Accept invitation", o).click()
   await o.getByRole("heading", { name: "Welcome back" }).waitFor()
   await take("empty", o)
@@ -222,14 +232,14 @@ try {
   step = "revocation and backup code"
   await o.reload()
   await o.getByLabel("Backup code").waitFor()
-  step="display backup code"
+  step = "display backup code"
   await p.getByText("Show backup code").click()
-  const backup=await p.locator("details code").innerText()
-  assert.equal(backup.length,16)
-  step="submit backup code"
+  const backup = await p.locator("details code").innerText()
+  assert.equal(backup.length, 16)
+  step = "submit backup code"
   await o.getByLabel("Backup code").fill(backup)
   await btn("Continue", o).click()
-  step="authenticated dashboard after code"
+  step = "authenticated dashboard after code"
   await o.getByRole("heading", { name: "Welcome back" }).waitFor()
   await confirm("Suspend", /Workspace updated/)
   step = "suspended"

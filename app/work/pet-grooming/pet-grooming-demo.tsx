@@ -2,11 +2,11 @@
 
 import { useRef, useState } from "react"
 import Link from "next/link"
+import Image from "next/image"
 import { motion, useInView, type Variants } from "framer-motion"
 import {
   ArrowRight,
   Bath,
-  Camera,
   Check,
   Clock3,
   Heart,
@@ -119,7 +119,7 @@ const faqs = [
 ]
 
 function scrollTo(href: string) {
-  document.querySelector(href)?.scrollIntoView({ behavior: "smooth" })
+  document.querySelector(href)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })
 }
 
 function ConceptNotice() {
@@ -131,14 +131,14 @@ function ConceptNotice() {
           href="/"
           className="font-medium text-[#DDBB91] underline underline-offset-2 transition-colors hover:text-[#F8F1E5]"
         >
-          Mountline Studio
+          Mountline
         </Link>
         . This is not Diamonds &apos;n the Ruff&apos;s current official website.{" "}
         <Link
-          href="/"
-          className="ml-2 text-[#F8F1E5]/40 underline underline-offset-2 transition-colors hover:text-[#F8F1E5]/70"
+          href="/work"
+          className="ml-2 text-[#F8F1E5]/85 underline underline-offset-2 transition-colors hover:text-[#F8F1E5]/70"
         >
-          Back to Mountline
+          Back to my work
         </Link>
       </p>
     </div>
@@ -155,7 +155,7 @@ function Header() {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-[#DFCDB7] bg-[#F8F1E5]/95 backdrop-blur-md">
+      <header className="sticky inset-x-0 top-0 z-50 border-b border-[#DFCDB7] bg-[#F8F1E5]/95 backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex h-16 items-center justify-between sm:h-18">
             <button
@@ -287,7 +287,7 @@ function HeroSection() {
             transition={{ delay: 0.35, duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
             className="max-w-3xl text-5xl font-semibold leading-[0.98] tracking-tight text-[#3A2A22] sm:text-6xl lg:text-7xl"
           >
-            Tagline placeholder for happy dogs and easier grooming days.
+            A fresh cut for your best friend.
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
@@ -327,7 +327,7 @@ function HeroSection() {
             transition={{ delay: 0.8, duration: 0.5 }}
             className="mt-5 text-xs text-[#A66F45]"
           >
-            Service details and booking links shown as concept placeholders.
+            Independent design concept. Bookings are simulated.
           </motion.p>
         </div>
 
@@ -337,11 +337,7 @@ function HeroSection() {
           transition={{ delay: 0.3, duration: 0.75 }}
           className="relative"
         >
-          <PhotoPlaceholder
-            label="Hero photo placeholder"
-            detail="Replace with a warm, high-quality photo of a freshly groomed dog."
-            className="aspect-[4/5] min-h-[460px]"
-          />
+          <DogPortrait index={0} className="aspect-[4/5]" />
           <div className="absolute -bottom-5 -left-3 rounded-2xl border border-[#DFCDB7] bg-[#FFF9F0] p-4 shadow-xl sm:-left-7">
             <div className="flex items-center gap-3">
               <span className="flex size-10 items-center justify-center rounded-full bg-[#DDBB91] text-[#3A2A22]">
@@ -349,7 +345,7 @@ function HeroSection() {
               </span>
               <div>
                 <p className="text-sm font-semibold text-[#3A2A22]">Comfort-first care</p>
-                <p className="text-xs text-[#3A2A22]/55">Business message placeholder</p>
+                <p className="text-xs text-[#3A2A22]/55">A calm start for first-time visitors</p>
               </div>
             </div>
           </div>
@@ -412,11 +408,7 @@ function AboutSection() {
           </div>
 
           <motion.div variants={fadeUp}>
-            <PhotoPlaceholder
-              label="About photo placeholder"
-              detail="A real grooming-table, shop, or owner photo can make this section personal."
-              className="aspect-[4/5]"
-            />
+            <DogPortrait index={1} className="aspect-[4/5]" />
           </motion.div>
         </motion.div>
       </div>
@@ -500,14 +492,13 @@ function PhotosSection() {
         >
           <motion.div variants={fadeUp} className="mb-10 sm:mb-12">
             <p className="mb-4 text-xs font-medium uppercase tracking-[0.25em] text-[#DDBB91]">
-              Recent grooms
+              Coat inspiration
             </p>
             <h2 className="max-w-2xl text-3xl font-semibold leading-[1.1] tracking-tight text-[#F8F1E5] sm:text-4xl lg:text-5xl">
-              Real photos can do the trust-building.
+              From wispy ears to curly coats.
             </h2>
             <p className="mt-4 max-w-xl text-base leading-7 text-[#F8F1E5]/55">
-              This gallery is intentionally left as placeholders for approved
-              before-and-after work, happy clients, and shop details.
+              Sample portraits from Unsplash. These are examples of coat types, not photos of the groomer’s work.
             </p>
           </motion.div>
 
@@ -515,20 +506,7 @@ function PhotosSection() {
             variants={fadeUp}
             className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
           >
-            {[
-              ["Before & after placeholder", "A transformation pair"],
-              ["Fresh groom placeholder", "A finished client portrait"],
-              ["Shop detail placeholder", "A clean workspace or product shot"],
-              ["Happy dog placeholder", "A warm pickup-day photo"],
-            ].map(([label, detail], index) => (
-              <PhotoPlaceholder
-                key={label}
-                label={label}
-                detail={detail}
-                dark
-                className={index === 0 ? "aspect-[4/5] sm:col-span-2 lg:col-span-1" : "aspect-[4/5]"}
-              />
-            ))}
+            {[2, 3, 4, 5].map(index => <DogPortrait key={index} index={index} className="aspect-[4/5]" />)}
           </motion.div>
         </motion.div>
       </div>
@@ -565,22 +543,22 @@ function LocationSection() {
               <InfoCard
                 icon={MapPin}
                 label="Address"
-                value="Business address placeholder"
+                value="Confirm before traveling"
               />
               <InfoCard
                 icon={Clock3}
                 label="Hours"
-                value="Current hours placeholder"
+                value="Check before your visit"
               />
               <InfoCard
                 icon={Phone}
                 label="Contact"
-                value="Phone or text placeholder"
+                value="Use the official listing"
               />
               <InfoCard
                 icon={PawPrint}
                 label="Service area"
-                value="Local area placeholder"
+                value="Local pickup and drop-off details pending"
               />
             </div>
           </motion.div>
@@ -594,11 +572,10 @@ function LocationSection() {
                 <MapPin className="size-6" />
               </span>
               <p className="mt-5 text-sm font-semibold text-[#3A2A22]">
-                Map placeholder
+                Directions
               </p>
               <p className="mx-auto mt-2 max-w-xs text-xs leading-5 text-[#3A2A22]/55">
-                Replace with an embedded map or a branded directions panel after
-                the location is confirmed.
+                Please check the official listing for the current address.
               </p>
             </div>
           </motion.div>
@@ -720,11 +697,11 @@ function FinalCTASection() {
           phone number, request form, or appointment platform.
         </motion.p>
         <motion.div variants={fadeUp} className="mt-8 flex flex-wrap justify-center gap-3">
-          <button
+          <button data-concept-action
             type="button"
             className="group flex items-center gap-2 rounded-full bg-[#F8F1E5] px-7 py-3.5 text-sm font-medium text-[#3A2A22] transition-colors hover:bg-white"
           >
-            Booking link placeholder
+            Preview booking
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
           </button>
           <button
@@ -740,60 +717,16 @@ function FinalCTASection() {
   )
 }
 
-function PhotoPlaceholder({
-  label,
-  detail,
-  className = "",
-  dark = false,
-}: {
-  label: string
-  detail: string
-  className?: string
-  dark?: boolean
-}) {
-  return (
-    <div
-      className={`relative flex min-h-64 items-center justify-center overflow-hidden rounded-3xl border ${
-        dark
-          ? "border-[#F8F1E5]/15 bg-[#F8F1E5]/5"
-          : "border-[#DFCDB7] bg-[#EAD8C1]"
-      } ${className}`}
-    >
-      <div
-        aria-hidden
-        className={`absolute inset-0 opacity-35 ${
-          dark
-            ? "bg-[radial-gradient(circle_at_top_left,#DDBB91_0,transparent_42%)]"
-            : "bg-[radial-gradient(circle_at_top_left,#FFF9F0_0,transparent_48%)]"
-        }`}
-      />
-      <div className="relative max-w-xs px-6 text-center">
-        <span
-          className={`mx-auto flex size-12 items-center justify-center rounded-full border ${
-            dark
-              ? "border-[#F8F1E5]/20 bg-[#F8F1E5]/10 text-[#DDBB91]"
-              : "border-[#A66F45]/25 bg-[#FFF9F0]/60 text-[#3A2A22]"
-          }`}
-        >
-          <Camera className="size-5" />
-        </span>
-        <p
-          className={`mt-5 text-sm font-semibold ${
-            dark ? "text-[#F8F1E5]" : "text-[#3A2A22]"
-          }`}
-        >
-          {label}
-        </p>
-        <p
-          className={`mt-2 text-xs leading-5 ${
-            dark ? "text-[#F8F1E5]/45" : "text-[#3A2A22]/55"
-          }`}
-        >
-          {detail}
-        </p>
-      </div>
-    </div>
-  )
+const portraits = [
+  "1552053831-71594a27632d", "1587300003388-59208cc962cb", "1537151608828-ea2b11777ee8",
+  "1543466835-00a7907e9de1", "1583511655857-d19b40a7a54e", "1517849845537-4d257902454a",
+]
+
+function DogPortrait({ index, className }: { index: number; className: string }) {
+  return <div className={`relative overflow-hidden rounded-3xl bg-[#EAD8C1] ${className}`}>
+    <Image src={`https://images.unsplash.com/photo-${portraits[index]}?auto=format&fit=crop&w=${index < 2 ? 1050 : 620}&q=84`}
+      unoptimized fill alt="" loading={index === 0 ? "eager" : "lazy"} className="object-cover" />
+  </div>
 }
 
 function Footer() {
@@ -839,7 +772,7 @@ function Footer() {
               Created by
             </p>
             <p className="mb-4 text-sm leading-6 text-[#F8F1E5]/55">
-              Concept preview created by Mountline Studio.
+              Concept preview created by Mountline.
             </p>
             <Link
               href="/"
@@ -856,7 +789,7 @@ function Footer() {
             Concept only. This is not Diamonds &apos;n the Ruff&apos;s current
             official website.
           </p>
-          <p>© {new Date().getFullYear()} Mountline Studio</p>
+          <p>© {new Date().getFullYear()} Mountline</p>
         </div>
       </div>
     </footer>
@@ -890,7 +823,7 @@ export function PetGroomingDemo() {
       <ConceptNotice />
       <Header />
 
-      <main className="pt-16 sm:pt-18">
+      <main>
         <HeroSection />
         <AboutSection />
         <ServicesSection />

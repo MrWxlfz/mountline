@@ -1,11 +1,14 @@
 import "server-only"
+import { bindWorkspace, type BoundWorkspace } from "../workspaces/scope.ts"
 
 import { accessAllows, canReadProfile, isOwnerSlug } from "./owner-access.ts"
 import { readOwnerCookie } from "./owner-session.ts"
 import { currentOwnerAccess, getProfileBySlug, type OwnerAccessRecord } from "./store.ts"
 import type { DemoProfileRecord } from "./fixture.ts"
 
-export async function openOwner(slug: string): Promise<{ profile: DemoProfileRecord; access: OwnerAccessRecord } | null> {
+export type SalesSession = { profile: DemoProfileRecord; access: OwnerAccessRecord; scope: BoundWorkspace }
+
+export async function openOwner(slug: string): Promise<SalesSession | null> {
   if (!isOwnerSlug(slug)) return null
   const profile = await getProfileBySlug(slug)
   if (!profile.ok || !profile.data.slug) return null
@@ -16,5 +19,11 @@ export async function openOwner(slug: string): Promise<{ profile: DemoProfileRec
   if (!session || !row || session.accessId !== row.id) return null
   if (accessAllows(row, now) !== "ok") return null
   if (!canReadProfile(session, { id: profile.data.id, slug: profile.data.slug }, now)) return null
-  return { profile: profile.data, access: row }
+  if (profile.data.profile.status === "archived") return null
+  const scope = bindWorkspace(
+    { namespace: "sales", kind: "demo", id: profile.data.id },
+    { namespace: "sales", workspaceId: row.profileId, id: row.id, revokedAt: row.revokedAt, expiresAt: row.expiresAt },
+    session.accessId, now,
+  )
+  return scope ? { profile: profile.data, access: row, scope } : null
 }

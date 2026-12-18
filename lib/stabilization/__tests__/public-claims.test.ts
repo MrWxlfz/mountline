@@ -7,34 +7,38 @@ const root = fileURLToPath(new URL("../../../", import.meta.url))
 const read = (path: string) => readFile(new URL(path, `file://${root}/`), "utf8")
 
 test("the homepage describes the whole offer, labels its example, and claims nothing it can't back up", async () => {
-  const [content, page, hero, footer, css] = await Promise.all([
+  const [content, page, hero, widgets, demo, css] = await Promise.all([
     read("content/site.ts"),
     read("app/(marketing)/page.tsx"),
-    read("components/site/home/hero.tsx"),
-    read("components/site/footer.tsx"),
-    read("app/(marketing)/marketing.css"),
+    read("components/mountline/marketing.tsx"),
+    read("components/mountline/widgets.tsx"),
+    read("components/mountline/demonstration.tsx"),
+    read("components/mountline/base.css"),
   ])
-  // Copy is Luke's to change (content/site.ts); this checks structure and claims, not wording.
   assert.match(content, /tel:\s*"tel:\+18174820677"/)
   assert.match(content, /Talk to Luke/)
-  assert.match(page, /home\.primaryHref/)
-  assert.match(page, /id="services"/)
-  assert.match(page, /id="how"/)
-  assert.match(page, /id="about"/)
-  assert.doesNotMatch(page, /<Problem|<Offers|<Keller|<FinalCta/)
-  const receptionist = await read("app/(marketing)/(public-receptionist)/receptionist/page.tsx")
-  for (const section of ["Hero", "HowSamWorks", "Trial", "RequestSection", "Faq"]) {
-    assert.ok(receptionist.includes(`<${section}`), section)
+  assert.match(page, /<Marketing sam=\{false\}/)
+  assert.match(hero, /site\.homePage\.primaryHref/)
+  for (const anchor of ["services", "how", "about", "sam", "websites", "contact", "faq"]) {
+    assert.ok(hero.includes(`id="${anchor}"`), anchor)
   }
-  const websites = await read("app/(marketing)/websites/page.tsx")
-  assert.match(websites, /<Pricing/)
-  assert.doesNotMatch(hero, /note\[0\]/)
+  assert.doesNotMatch(hero, /<Problem|<Offers|<Keller|<FinalCta/)
+  const receptionist = await read("app/(marketing)/(public-receptionist)/receptionist/page.tsx")
+  assert.match(receptionist, /<Marketing sam \/>/)
+  for (const section of ["SamPitch full", "Setup", "CallDemo", "Details", "ContactForm"]) {
+    assert.ok(hero.includes(`<${section}`), section)
+  }
+  assert.match(widgets, /AI receptionist for a fictional HVAC business/)
+  assert.match(widgets, /record demo calls/)
+  assert.match(demo, /Fictional call/)
+  assert.match(await read("app/(marketing)/websites/page.tsx"), /<Services/)
+  assert.match(await read("components/mountline/services.tsx"), /pricing\.plans/)
   assert.doesNotMatch(content, /never miss|24\/7|around the clock|saturday|text me|book a (?:free )?call|school|817[- ]?880/i)
   assert.match(content, /Example call, not a real customer/)
   assert.match(content, /\(817\) \*{3}-\*{2}42/)
-  // The example business is labeled in the footer, and each service mockup carries an "Example …" chip.
+  // The current demonstration carries its own visible disclosure.
   assert.match(content, /disclaimer: "Oak & Ember is an example business\."/)
-  assert.match(footer, /site\.example\.disclaimer/)
+  assert.match(widgets, /<figcaption>Oak &amp; Ember is a fictional bakery\./)
   assert.ok((content.match(/\{ label: "Example (?:client|business)" \}/g) ?? []).length >= 3)
   // No stats, ratings, reviews, or client logos.
   assert.doesNotMatch(content, /\d\s?%|★|\brated\b|\breviews?\b|testimonial|trusted by|clients served/i)
@@ -43,7 +47,7 @@ test("the homepage describes the whole offer, labels its example, and claims not
   assert.match(hero, /<h1>/)
   assert.doesNotMatch(hero, /"use client"|className="hero-copy rv"/)
   assert.doesNotMatch(css, /\.hero-copy[^{}]*\{[^}]*opacity:0/)
-  assert.match(css, /prefers-reduced-motion:reduce/)
+  assert.match(css, /prefers-reduced-motion:\s*reduce/)
 })
 
 test("the example business is labeled, made up, and makes no claims", async () => {
@@ -65,6 +69,9 @@ test("the example business is labeled, made up, and makes no claims", async () =
 
 test("the private notification address stays out of shared content and public components", async () => {
   const files = [
+    "components/mountline/marketing.tsx",
+    "components/mountline/widgets.tsx",
+    "components/marketing/contact-form.tsx",
     "content/site.ts",
     "app/(marketing)/page.tsx",
     "components/site/sam-form.tsx",
@@ -83,7 +90,7 @@ test("the retired triangle logo is not on the public site", async () => {
   const [wordmark, luke, hero] = await Promise.all([
     read("components/brand/wordmark.tsx"),
     read("app/(marketing)/luke/page.tsx"),
-    read("components/site/home/hero.tsx"),
+    read("components/mountline/marketing.tsx"),
   ])
   assert.doesNotMatch(wordmark, /0 0 180 180/)
   assert.match(wordmark, /M1\.5 16 6\.8 7\.6 9\.6 11\.2 14 2\.6 20\.5 16/)

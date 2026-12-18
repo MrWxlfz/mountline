@@ -5,7 +5,7 @@ import { OwnerPasscode } from "@/components/owner/passcode"
 import { isOwnerSlug } from "@/lib/demo/owner-access"
 import { openOwner } from "@/lib/demo/owner-gate"
 import { demoFixtureEnabled } from "@/lib/demo/fixture-mode"
-import { fixtureViewOptions, loadOwnerView } from "@/lib/demo/owner-view"
+import { fixtureViewOptions, loadWorkspaceView } from "@/lib/demo/owner-view"
 import { getProfileBySlug } from "@/lib/demo/store"
 
 export const dynamic = "force-dynamic"
@@ -34,7 +34,7 @@ export default async function OwnerPage({
     const named = await getProfileBySlug(slug)
     return <OwnerPasscode slug={slug} shopName={named.ok ? named.data.profile.businessName : ""} />
   }
-  const view = await loadOwnerView(opened, new Date(), fixtureViewOptions(query.state))
+  const view = await loadWorkspaceView(opened, new Date(), fixtureViewOptions(query.state))
   return (
     <OwnerFrame view={view}>
       <Overview view={view} />

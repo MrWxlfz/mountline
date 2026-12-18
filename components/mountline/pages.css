@@ -1,0 +1,118 @@
+/* Marketing extensions share the approved home page’s type, buttons and illustrations. */
+.unified .founder .heroChoices .action { margin: 0; }
+.unified .founder .heroChoices { justify-content: flex-start; }
+.unified .studyHome footer .bound { flex-wrap: wrap; gap: 8px 24px; }
+.unified .studyHome :is(.serviceHero,.inquiryLayout,.profileIntro,.documentPage,.journal) h1 {
+  font-size: clamp(2.9rem, 5vw, 4.9rem); text-wrap: balance; line-height: 1.025;
+}
+.unified .studyHome :is(.inquiryLayout,.serviceDetail,.journal) h2 { font-size: clamp(2.25rem, 3.8vw, 3.55rem); }
+.unified .webWork.serviceHero, .unified .profileWash, .unified .contactWash {
+  background: radial-gradient(ellipse at 82% 85%, #fbe1dccc, transparent 53%),
+    radial-gradient(ellipse at 15% 75%, #f1e8fa, transparent 55%), linear-gradient(var(--paper), #fff6f1);
+}
+.unified .webWork.serviceHero .feature { grid-template-columns: 1fr 1.04fr; gap: 7%; padding-block: clamp(58px,7vw,112px) clamp(75px,9vw,144px); }
+.unified .serviceHero .featureCopy .heroChoices, .unified .serviceDetail .heroChoices { justify-content: flex-start; }
+.unified .serviceDetail { align-items: start; }
+.unified .serviceDetail ul { display: grid; gap: 14px; margin: 30px 0; padding: 0; }
+.unified .serviceDetail li { display: flex; align-items: center; gap: 13px; font-weight: 500; }
+.unified .serviceDetail li svg { color: var(--wine); }
+.unified .serviceDetail .answers { margin-top: 0; }
+.unified .secondService, .unified .secondService > div { display: flex; align-items: center; gap: 18px; }
+.unified .secondService { justify-content: space-between; padding: clamp(26px,4vw,58px); border-radius: 28px; background: linear-gradient(120deg,#f1e8fa,#f9e9eb 72%,#fae3d4); margin-bottom: clamp(55px,8vw,120px); }
+.unified .studyHome .secondService h2 { font-size: clamp(1.65rem,2.7vw,2.55rem); letter-spacing: -.045em; }
+.unified .secondService .action { flex-shrink: 0; }
+.unified .moreConcepts { display: flex; flex-wrap: wrap; column-gap: 24px; margin-top: 24px; }
+.unified .moreConcepts a { color: var(--wine); }
+.unified .moreConcepts a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.unified .inquiryLayout {
+  display: grid; align-items: start; grid-template-columns: .82fr 1.18fr; gap: 9%;
+  padding-block: clamp(56px,7vw,110px) clamp(76px,9vw,145px);
+}
+.unified .inquiryLayout .featureCopy { padding-top: 25px; }
+.unified .inquiryCard {
+  --surface: #fff; --fg: var(--ink); --fg-2: var(--muted); --border-control: #b9adb9;
+  background: white; padding: clamp(24px,3.2vw,42px); border: 1px solid #42234016; border-radius: 27px;
+  box-shadow: 0 2px 5px #2c092209, 0 12px 26px -10px #2f072217, 0 35px 80px -24px #6323581a;
+}
+.unified .inquiryCard.form-grid, .unified .inquiryCard .choice-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 19px 16px; }
+.unified .inquiryCard > :not(.field), .unified .inquiryCard .field:has(:is(select,textarea,#other)) { grid-column: 1 / -1; }
+.unified .inquiryCard .choice-list { gap: 8px; margin-top: 10px; }
+.unified .inquiryCard .choice {
+  background: #fff; color: var(--ink);
+  display: flex; align-items: center; text-align: left; gap: 10px; border-radius: 13px;
+  padding: 12px; min-height: 49px; border: 1px solid var(--rule); transition: border-color .2s,background .2s;
+}
+.unified .inquiryCard .choice:hover { background: #fbf7fc; border-color: #d2b9ca; }
+.unified .inquiryCard .choice[data-on=true] { background: #f9f1f8; color: var(--wine); border-color: #c891b5; }
+.unified .choice-mark { height: 18px; width: 18px; border: 1px solid #b9adb9; border-radius: 6px; display: grid; place-items: center; flex: none; }
+.unified [data-on=true] .choice-mark { background: var(--wine); border-color: transparent; color: white; }
+.unified .choice-mark svg { stroke-width: 2.4; width: 14px; height: 14px; }
+.unified .inquiryCard .field { display: grid; gap: 7px; align-content: start; min-width: 0; }
+.unified .inquiryCard .t-label { font-size: .9rem; line-height: 1.35; letter-spacing: -.017em; font-weight: 530; }
+.unified .inquiryCard :is(.control,.select,.area) {
+  display: block; width: 100%; min-width: 0; min-height: 46px; font-size: 1rem; letter-spacing: -.012em;
+  padding: 11px 13px; border: 1px solid #32122e30; border-radius: 12px; background-color: #fdfcfc;
+  box-shadow: inset 0 1px 3px #1b092305; transition: background .2s, box-shadow .2s;
+}
+.unified .inquiryCard .area { min-height: 98px; resize: vertical; }
+.unified .inquiryCard :is(.control,.select,.area):focus { background: white; border-color: #8551de; outline: none; box-shadow: 0 0 0 3px #8551de26; }
+.unified .inquiryCard .t-footnote { font-size: .86rem; line-height: 1.5; }
+.unified .inquiryCard .tone-secondary { color: var(--muted); font-weight: 400; }
+.unified .inquiryCard .tone-danger { color: #a72144; font-weight: 530; }
+.unified .inquiryCard .text-link, .unified .documentPage a { color: var(--wine); text-decoration: underline; text-underline-offset: 3px; }
+.unified .inquiryCard .hp { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); pointer-events: none; }
+.unified .inquiryCard .btn { height: auto; padding: 12px 16px; display: flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; min-height: 51px; background: linear-gradient(#47324a,#26192b); color: white; font-weight: 520; box-shadow: 0 3px 7px #270c2d1a; }
+.unified .inquiryCard .btn:hover { background: var(--wine); }
+.unified .inquiryCard .btn:disabled { opacity: .68; cursor: progress; }
+.unified .inquiryCard .btn + p { text-align: center; }
+.unified .inquirySuccess { display: grid; justify-items: start; gap: 22px; font-size: 1.3rem; overflow-wrap: anywhere; }
+.unified .documentPage { padding-block: clamp(64px,8vw,120px); }
+.unified .documentContent { max-width: 700px; margin: auto; }
+.unified .documentContent section { margin-top: 40px; }
+.unified .documentContent section h2 { font-size: 1.45rem; letter-spacing: -.036em; }
+.unified .documentContent p { font-size: 1.085rem; color: var(--muted); line-height: 1.66; margin-top: 14px; }
+.unified .documentContent form { margin-top: 24px; }
+.unified .journal { padding-block: clamp(56px,6vw,100px) clamp(76px,9vw,140px); }
+.unified .journal > .featureCopy { max-width: 790px; }
+.unified .journal > .featureCopy p { max-width: 580px; }
+.unified .portfolioPair, .unified .conceptGrid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 42px 26px; margin-top: 42px; }
+.unified .portfolioImage { display: block; overflow: clip; aspect-ratio: 1.56; background: #f6f1ec; border-radius: 21px; border: 1px solid var(--rule); }
+.unified .portfolioImage img { width: 100%; height: 100%; object-fit: cover; object-position: center top; transition: transform .55s var(--curve); }
+.unified .portfolioPair .portfolioImage { display: flex; align-items: flex-end; padding: 6% 6% 0; background: linear-gradient(140deg,#e3d8f5,#fbd5d1); }
+.unified .portfolioPair a:nth-child(2) .portfolioImage { background: linear-gradient(140deg,#603568,#281d38); }
+.unified .portfolioPair img { border-radius: 13px 13px 0 0; box-shadow: 0 4px 28px #371a3838; }
+.unified .projectLink:hover img { transform: scale(1.03); }
+.unified .projectLink strong { display: flex; align-items: center; gap: 12px; justify-content: space-between; font-size: clamp(1.2rem,1.8vw,1.5rem); letter-spacing: -.04em; font-weight: 535; margin-top: 16px; }
+.unified .projectLink small { display: block; font-size: .965rem; margin-top: 3px; color: var(--muted); }
+.unified .journal .chapter { border-top: 1px solid var(--rule); margin-top: clamp(64px,8vw,125px); padding-top: clamp(48px,6vw,92px); }
+@media (max-width: 980px) {
+  .unified .inquiryLayout, .unified .webWork.serviceHero .feature { grid-template-columns: 1fr; gap: 46px; }
+  .unified .inquiryLayout, .unified .webWork.serviceHero .feature { max-width: 660px; }
+  .unified .inquiryLayout .featureCopy { padding-top: 0; }
+  .unified .serviceHero .bakeryScene { width: 100%; }
+  .unified .secondService { flex-direction: column; align-items: start; }
+  .unified .studyHome footer .bound { justify-content: flex-start; }
+}
+@media (max-width: 690px) {
+  .unified .conceptGrid, .unified .portfolioPair { grid-template-columns: 1fr; gap: 32px; }
+  .unified .portfolioImage { border-radius: 15px; }
+  .unified .inquiryCard { margin-inline: -8px; padding: 21px; border-radius: 20px; }
+  .unified .inquiryCard.form-grid,.unified .inquiryCard .choice-list { grid-template-columns: 1fr; }
+  .unified .secondService > div > svg { display: none; }
+  .unified .studyHome footer .bound { align-items: start; gap: 2px 20px; }
+  .unified .studyHome footer .bound > a:first-child { width: 100%; }
+  .unified .studyHome footer #credits { gap: 12px; }
+}
+
+.unified .homeAnswers { border-top: 1px solid var(--rule); align-items: start; }
+.unified .homeAnswers .answers { margin: 0; }
+.unified .homeAnswers .answers a { color: var(--wine); text-decoration: underline; text-underline-offset: 3px; }
+.unified .serviceDetail .answers, .unified .homeAnswers .answers { width: 100%; }
+.unified .webWork.profileService .feature { grid-template-columns: 1.04fr 1fr; }
+.unified .profileService .bakeryScene { grid-column: 1; grid-row: 1; }
+.unified .profileService .featureCopy { grid-column: 2; }
+.unified .webWork.profileService { background: radial-gradient(ellipse 65% 85% at 12% 88%,#fbe4d3,transparent),linear-gradient(var(--paper),#f5eff8); }
+@media (max-width: 980px) {
+  .unified .webWork.profileService .feature { grid-template-columns: 1fr; }
+  .unified .profileService .bakeryScene, .unified .profileService .featureCopy { grid-area: auto; }
+}

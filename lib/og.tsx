@@ -22,7 +22,7 @@ export async function ogFonts() {
 }
 
 /** The logo lockup: the ridge mark plus "mountline". */
-export function OgLogo({ size = 28, color = "#fafafa" }: { size?: number; color?: string }) {
+export function OgLogo({ size = 28, color = "#281d2d" }: { size?: number; color?: string }) {
   const scale = size / 19
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8 * scale, fontFamily: "Figtree", fontSize: size, fontWeight: 600, letterSpacing: "-0.03em", color }}>
@@ -34,19 +34,19 @@ export function OgLogo({ size = 28, color = "#fafafa" }: { size?: number; color?
   )
 }
 
-/** Black field, one purple wash and one red wash, then the line. */
+/** Warm paper with soft violet and rose washes. */
 export function OgFrame({ kicker, title, detail = "mountline.dev" }: { kicker: string; title: ReactNode; detail?: string }) {
   return (
-    <div style={{ display: "flex", width: "100%", height: "100%", background: "#000", color: "#fafafa", fontFamily: "Geist", position: "relative", overflow: "hidden" }}>
-      <div style={{ position: "absolute", top: -220, left: -180, width: 820, height: 820, borderRadius: 820, background: "radial-gradient(circle, rgba(108,58,176,0.72) 0%, rgba(72,32,128,0.28) 42%, rgba(0,0,0,0) 70%)" }} />
-      <div style={{ position: "absolute", right: -240, bottom: -280, width: 860, height: 860, borderRadius: 860, background: "radial-gradient(circle, rgba(176,48,72,0.55) 0%, rgba(120,28,48,0.2) 46%, rgba(0,0,0,0) 72%)" }} />
+    <div style={{ display: "flex", width: "100%", height: "100%", background: "#fffaf8", color: "#281d2d", fontFamily: "Geist", position: "relative", overflow: "hidden" }}>
+      <div style={{ position: "absolute", top: -220, left: -180, width: 820, height: 820, borderRadius: 820, background: "radial-gradient(circle, rgba(186,153,235,0.48) 0%, rgba(185,150,237,0.18) 42%, rgba(0,0,0,0) 70%)" }} />
+      <div style={{ position: "absolute", right: -240, bottom: -280, width: 860, height: 860, borderRadius: 860, background: "radial-gradient(circle, rgba(249,152,157,0.54) 0%, rgba(244,153,181,0.26) 46%, rgba(0,0,0,0) 72%)" }} />
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: "100%", height: "100%", padding: "68px 76px 60px", position: "relative" }}>
         <OgLogo />
         <div style={{ display: "flex", flexDirection: "column", maxWidth: 980 }}>
-          <div style={{ display: "flex", fontSize: 24, color: "#a3a3a3" }}>{kicker}</div>
+          <div style={{ display: "flex", fontSize: 24, color: "#6e3457" }}>{kicker}</div>
           <div style={{ display: "flex", marginTop: 14, maxWidth: 980, fontSize: 64, fontWeight: 500, lineHeight: 1.02, letterSpacing: "-0.045em" }}>{title}</div>
         </div>
-        <div style={{ display: "flex", fontSize: 22, color: "#a3a3a3" }}>{detail}</div>
+        <div style={{ display: "flex", fontSize: 22, color: "#6e3457" }}>{detail}</div>
       </div>
     </div>
   )

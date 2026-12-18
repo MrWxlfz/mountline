@@ -3,7 +3,7 @@ import { requireDemoAdmin } from "@/lib/auth/admin"
 import { OwnerView } from "@/components/demo/owner-view"
 import { DemoShell } from "@/components/demo/shell"
 import { demoFixtureEnabled } from "@/lib/demo/fixture-mode"
-import { getProfile, listCalls, openSession } from "@/lib/demo/store"
+import { getProfile, listCalls, listProfileCalls, openSession } from "@/lib/demo/store"
 
 export default async function OwnerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -17,8 +17,8 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
       </DemoShell>
     )
   }
-  const session = await openSession(id, admin.userId)
-  const calls = session.ok ? await listCalls(session.data.id) : { ok: true as const, data: [] }
+  const session = record.data.profile.status === "archived" ? null : await openSession(id, admin.userId)
+  const calls = !session ? await listProfileCalls(id) : session.ok ? await listCalls(session.data.id) : { ok: true as const, data: [] }
   const now = demoFixtureEnabled() ? "2026-12-15T18:00:00.000Z" : new Date().toISOString()
   return (
     <OwnerView
@@ -28,6 +28,8 @@ export default async function OwnerPage({ params }: { params: Promise<{ id: stri
       live={(calls.ok ? calls.data : []).map((call) => ({
         id: call.id,
         startedAt: call.startedAt,
+        status: call.status,
+        durationMs: call.durationMs,
         callerLast4: call.callerLast4,
         summary: call.summary,
         transcript: call.transcript,

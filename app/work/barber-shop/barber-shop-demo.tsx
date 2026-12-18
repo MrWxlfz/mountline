@@ -154,7 +154,7 @@ const galleryImages = [
     span: "",
   },
   {
-    src: "https://images.unsplash.com/photo-1635273051151-c5cb29916e10?w=700&q=85",
+    src: "https://images.unsplash.com/photo-1567894340315-735d7c361db0?w=700&q=85",
     alt: "Clean fade finish",
     label: "Fade Finish",
     span: "",
@@ -186,7 +186,7 @@ const products = [
   {
     name: "Scalp Shampoo",
     description: "Strengthening cleanse formulated for short cuts and fades.",
-    img: "https://images.unsplash.com/photo-1585232351009-aa87e72f57a3?w=600&q=85",
+    img: "https://images.unsplash.com/photo-1608248597279-f99d160bfcbc?w=600&q=85",
   },
 ]
 
@@ -200,12 +200,12 @@ function Header() {
   function scrollTo(href: string) {
     setOpen(false)
     const el = document.querySelector(href)
-    el?.scrollIntoView({ behavior: "smooth" })
+    el?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })
   }
 
   return (
     <>
-      <header className="fixed top-0 inset-x-0 z-50 bg-[#F5F0E8]/95 backdrop-blur-md border-b border-[#D9D0C0]">
+      <header className="sticky top-0 inset-x-0 z-50 bg-[#F5F0E8]/95 backdrop-blur-md border-b border-[#D9D0C0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16 sm:h-18">
             {/* Wordmark */}
@@ -237,7 +237,7 @@ function Header() {
             {/* Right actions */}
             <div className="flex items-center gap-3">
               <a
-                href="tel:+18175550164"
+                href="#concept-info"
                 className="hidden sm:flex items-center gap-1.5 text-sm text-[#8B7355] font-medium hover:text-[#1C1915] transition-colors"
               >
                 <Phone className="w-3.5 h-3.5" />
@@ -298,7 +298,7 @@ function Header() {
                 Book Appointment
               </button>
               <a
-                href="tel:+18175550164"
+                href="#concept-info"
                 className="flex items-center justify-center gap-2 mt-3 text-sm text-[#8B7355] font-medium"
               >
                 <Phone className="w-3.5 h-3.5" />
@@ -538,7 +538,7 @@ function ServicesSection() {
                   <span className="text-[#1C1915] font-semibold text-base">{s.price}</span>
                   <button
                     className="text-xs font-medium text-[#8B7355] border border-[#8B7355]/40 hover:border-[#8B7355] hover:bg-[#8B7355] hover:text-[#F5F0E8] px-4 py-2 rounded-sm transition-all"
-                    onClick={() => document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" })}
+                    onClick={() => document.querySelector("#contact")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}
                   >
                     Book
                   </button>
@@ -750,7 +750,7 @@ function BarbersSection() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#1C1915]/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                   <a
-                    href={b.instagram}
+                    href="#concept-info"
                     className="absolute bottom-4 right-4 w-8 h-8 bg-[#F5F0E8]/90 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-white"
                     aria-label={`${b.name} Instagram`}
                   >
@@ -760,7 +760,7 @@ function BarbersSection() {
                 <h3 className="text-[#1C1915] font-semibold text-base mb-0.5">{b.name}</h3>
                 <p className="text-[#8B7355] text-sm mb-3">{b.specialty}</p>
                 <button
-                  onClick={() => document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" })}
+                  onClick={() => document.querySelector("#contact")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}
                   className="text-xs font-medium text-[#1C1915] border border-[#D9D0C0] hover:border-[#1C1915] px-4 py-2 rounded-sm transition-all"
                 >
                   Book with {b.name.split(" ")[0]}
@@ -843,7 +843,7 @@ function LocationsSection() {
                         <Phone className="w-3.5 h-3.5" />
                         <span className="text-xs font-medium uppercase tracking-wider">Phone</span>
                       </div>
-                      <a href={`tel:${loc.phone}`} className="text-[#1C1915] text-sm font-medium hover:text-[#8B7355] transition-colors">
+                      <a href="#concept-info" className="text-[#1C1915] text-sm font-medium hover:text-[#8B7355] transition-colors">
                         {loc.phone}
                       </a>
                     </div>
@@ -868,13 +868,13 @@ function LocationsSection() {
                   {/* Actions */}
                   <div className="flex gap-3">
                     <a
-                      href="#"
+                      href="#concept-info"
                       className="flex-1 text-center text-xs font-medium text-[#1C1915] border border-[#D9D0C0] hover:border-[#1C1915] py-2.5 rounded-sm transition-all"
                     >
                       Get Directions
                     </a>
                     <button
-                      onClick={() => document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" })}
+                      onClick={() => document.querySelector("#contact")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}
                       className="flex-1 text-center text-xs font-medium bg-[#1C1915] text-[#F5F0E8] hover:bg-[#2e2a24] py-2.5 rounded-sm transition-colors"
                     >
                       Book Here
@@ -1065,10 +1065,10 @@ function ProductsSection() {
               </p>
             </div>
             <div className="flex gap-3 shrink-0">
-              <button className="text-sm font-medium text-[#1C1915] border border-[#D9D0C0] hover:border-[#1C1915] px-5 py-2.5 rounded-sm transition-all">
+              <button data-concept-action className="text-sm font-medium text-[#1C1915] border border-[#D9D0C0] hover:border-[#1C1915] px-5 py-2.5 rounded-sm transition-all">
                 Ask Your Barber
               </button>
-              <button className="text-sm font-medium bg-[#1C1915] text-[#F5F0E8] hover:bg-[#2e2a24] px-5 py-2.5 rounded-sm transition-colors">
+              <button data-concept-action className="text-sm font-medium bg-[#1C1915] text-[#F5F0E8] hover:bg-[#2e2a24] px-5 py-2.5 rounded-sm transition-colors">
                 Browse Products
               </button>
             </div>
@@ -1146,7 +1146,7 @@ function ContactSection() {
                 <Phone className="w-4 h-4 text-[#8B7355] mt-0.5 shrink-0" />
                 <div>
                   <p className="text-xs text-[#8B7355] font-medium uppercase tracking-wider mb-0.5">Call or Text</p>
-                  <a href="tel:+18175550164" className="text-[#1C1915] text-sm hover:text-[#8B7355] transition-colors">
+                  <a href="#concept-info" className="text-[#1C1915] text-sm hover:text-[#8B7355] transition-colors">
                     (817) 555-0164
                   </a>
                 </div>
@@ -1276,14 +1276,14 @@ function FinalCTASection() {
           </motion.h2>
           <motion.div variants={fadeUp} className="flex flex-wrap justify-center gap-3">
             <button
-              onClick={() => document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" })}
+              onClick={() => document.querySelector("#contact")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}
               className="bg-[#F5F0E8] text-[#1C1915] font-medium text-sm px-7 py-3.5 rounded-sm hover:bg-white transition-colors flex items-center gap-2 group"
             >
               Book Appointment
               <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </button>
             <button
-              onClick={() => document.querySelector("#services")?.scrollIntoView({ behavior: "smooth" })}
+              onClick={() => document.querySelector("#services")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}
               className="border border-[#F5F0E8]/30 text-[#F5F0E8]/85 font-medium text-sm px-7 py-3.5 rounded-sm hover:border-[#F5F0E8]/60 hover:text-[#F5F0E8] transition-colors"
             >
               View Services
@@ -1329,7 +1329,7 @@ function Footer() {
               {["Services", "Barbers", "Locations", "Products", "Contact"].map((l) => (
                 <button
                   key={l}
-                  onClick={() => document.querySelector(`#${l.toLowerCase()}`)?.scrollIntoView({ behavior: "smooth" })}
+                  onClick={() => document.querySelector(`#${l.toLowerCase()}`)?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}
                   className="block text-sm text-[#F5F0E8]/55 hover:text-[#F5F0E8] transition-colors"
                 >
                   {l}
@@ -1342,7 +1342,7 @@ function Footer() {
           <div>
             <p className="text-[#F5F0E8]/50 text-xs font-medium uppercase tracking-wider mb-4">Created by</p>
             <p className="text-[#F5F0E8]/55 text-sm leading-relaxed mb-4">
-              Concept website created by Mountline Studio.
+              Concept website created by Mountline.
             </p>
             <Link
               href="/"
@@ -1359,7 +1359,7 @@ function Footer() {
             Ironwood Barber Co. is a fictional concept. Not a real business.
           </p>
           <p className="text-[#F5F0E8]/25 text-xs">
-            © {new Date().getFullYear()} Mountline Studio
+            © {new Date().getFullYear()} Mountline
           </p>
         </div>
       </div>
@@ -1375,14 +1375,14 @@ function MobileStickyBooking() {
   return (
     <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-[#1C1915]/95 backdrop-blur-sm border-t border-white/10 px-4 py-3 flex gap-3">
       <a
-        href="tel:+18175550164"
+        href="#concept-info"
         className="flex-1 border border-white/20 text-[#F5F0E8]/80 text-sm font-medium py-3 rounded-sm text-center hover:border-white/40 transition-colors flex items-center justify-center gap-1.5"
       >
         <Phone className="w-3.5 h-3.5" />
         Call
       </a>
       <button
-        onClick={() => document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" })}
+        onClick={() => document.querySelector("#contact")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}
         className="flex-[2] bg-[#F5F0E8] text-[#1C1915] text-sm font-medium py-3 rounded-sm hover:bg-white transition-colors"
       >
         Book Appointment
@@ -1403,18 +1403,18 @@ export function BarberShopDemo() {
         <p className="text-[#F5F0E8]/55 text-xs">
           Concept website by{" "}
           <Link href="/" className="text-[#8B7355] hover:text-[#9a8060] underline underline-offset-2 transition-colors font-medium">
-            Mountline Studio
+            Mountline
           </Link>
           {" "}— created as a sample direction for barbershops.{" "}
-          <Link href="/" className="text-[#F5F0E8]/35 hover:text-[#F5F0E8]/60 underline underline-offset-2 transition-colors text-xs ml-2">
-            Back to Mountline
+          <Link href="/work" className="text-[#F5F0E8]/85 hover:text-[#F5F0E8] underline underline-offset-2 transition-colors text-xs ml-2">
+            Back to my work
           </Link>
         </p>
       </div>
 
       <Header />
 
-      <main className="pt-16 sm:pt-18">
+      <main>
         <HeroSection />
         <AboutSection />
         <ServicesSection />

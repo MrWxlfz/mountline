@@ -220,10 +220,18 @@ export function liveCallFromRecord(call: {
   transcript: { role: string; text: string }[]
   extracted: { label: string; value: string }[]
 }): OwnerCall {
-  const caller = call.extracted.find((item) => /caller/i.test(item.label))?.value || (call.callerLast4 ? `Caller ···${call.callerLast4}` : "Caller")
-  const issue = call.extracted.find((item) => /request|issue/i.test(item.label))?.value || "A request for the owner"
-  const urgency = call.extracted.find((item) => /urgency/i.test(item.label))?.value
+  const field = (match: RegExp) => call.extracted.find(item => match.test(item.label.trim().replaceAll("_", " ")))?.value.trim()
+  const caller = field(/^(caller( name)?|name)$/i) || (call.callerLast4 ? `Caller ···${call.callerLast4}` : "Caller")
+  const issue = field(/^(reason( for calling)?|request|issue|service request|caller request)$/i) || call.summary || "Call to Sam"
+  const urgency = field(/^urgency$/i)
   const ended = call.status === "ended" || call.status === "analyzed"
+  const outcome = field(/^(call )?outcome$/i)?.replaceAll("_", " ").toLowerCase()
+  const requested = field(/^call ?back (requested|needed|required)$/i)
+  const explicit = /^(true|yes)$/i.test(requested ?? "") || outcome === "callback requested"
+  // Preserve legacy follow-up behavior for older records without structured analysis.
+  const resolved = !explicit && (/^(false|no)$/i.test(requested ?? "") ||
+    /^(question answered|no outcome|booked|rescheduled|cancelled|urgent referred)$/.test(outcome ?? ""))
+  const result = outcome ? outcome.charAt(0).toUpperCase() + outcome.slice(1) : explicit ? "Callback requested" : "Call ended"
   return {
     id: call.id,
     source: ended ? "line" : "live",
@@ -231,13 +239,13 @@ export function liveCallFromRecord(call: {
     caller,
     issue,
     urgency: urgency === "urgent" || urgency === "soon" || urgency === "routine" ? urgency : "routine",
-    outcome: "Took a message",
-    kind: "message",
+    outcome: ended ? result : "In progress",
+    kind: resolved ? "answered" : outcome === "transferred" ? "transferred" : "message",
     afterHours: false,
     missedSaved: true,
     callbackLast4: call.callerLast4,
     durationMs: call.durationMs ?? null,
-    summary: call.summary || `${caller} called. Sam took the request and sent the details to the owner.`,
+    summary: call.summary ?? "",
     transcript: call.transcript
       .filter((turn) => turn.text)
       .map((turn) => ({ role: turn.role === "agent" ? "agent" as const : "caller" as const, text: turn.text })),

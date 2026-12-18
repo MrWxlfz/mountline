@@ -1,0 +1,11 @@
+# Dedicated Sam provisioning · approval required
+
+No agent, line, webhook or prompt changes are authorized by this proposal. Current public and sales demonstrations keep their existing routing. A customer configuration save alone cannot establish live service.
+
+1. An authorized operator records the business, allowed forwarding destination, time zone, disclosures and fallback. Reserve a dedicated number and dedicated agent with its own editable prompt resources. Confirm any additional cost before provisioning. Resolve ownership server-side and deny public, shared, duplicate, unassigned or mismatched resources before any edit.
+2. Save a validated revision. Keep owner facts separate from protected instructions, recording disclosure, transfer policy and vendor controls. Compare the remote revision and resource IDs with the expected binding before deployment. Use a per-workspace lock. Never update a shared prompt or choose a default agent on lookup failure.
+3. Track saved, deploying, verified and failed independently. Read the effective published configuration back from Retell, compare the expected version and content, and record a redacted error and last confirmed revision on failure. Recheck ambiguous timeouts before retrying. Retain the previous verified version for operator rollback.
+4. For inbound calls verify the existing webhook signature and require a matching dedicated destination and agent. Bind the vendor call ID to the resolved workspace once. Reject unknown, conflicting, inactive or expired mappings. Never fall back to the public or shared demo. Subsequent events use that immutable binding even after reassignment. Deduplicate retries and tolerate out-of-order completion and analysis.
+5. Test with isolated resources and consent before activation. Verify AI and recording disclosure, business hours, fallback, transfer, pause, reactivation, callback, duplicate events and the absence of events in every other workspace. Usage must be counted once. On suspension or trial expiry use the agreed fallback. Confirm routing is detached before releasing a number.
+
+Activation depends on the [customer tables](customer-data-proposal.md), operator approval, a controlled test and a separately authorized production change. No live receptionist tests or customer calls are part of this branch.

@@ -126,7 +126,7 @@ export function WebCall({
       <div className="dp-run-head">
         <h2>Call from this screen</h2>
         {phase === "live" ? (
-          <span className="dp-live"><i aria-hidden="true" />Live <span className="dp-mono">{clock(elapsed)}</span></span>
+          <span className="dp-live"><i aria-hidden="true" />{preview ? "Fictional preview" : "Live"} <span className="dp-mono">{clock(elapsed)}</span></span>
         ) : phase === "connecting" ? (
           <span className="dp-status"><i className="dp-dot" data-tone="idle" aria-hidden="true" />Connecting</span>
         ) : null}
@@ -137,7 +137,8 @@ export function WebCall({
         {live ? (
           <button type="button" className="dp-btn-line" onClick={() => { void hangUp().then(() => setPhase("ended")) }}>Hang up</button>
         ) : (
-          <button type="button" className="dp-btn dp-btn-go" onClick={() => { void begin() }}>{phase === "ended" ? "Call again" : "Start call"}</button>
+          !configured ? <p role="status">Browser calling is unavailable. Check the demo agent in Connections.</p> :
+          <button type="button" className="dp-btn" onClick={() => { void begin() }}>{phase === "ended" ? "Call again" : "Start call"}</button>
         )}
       </div>
       {error ? <p className="dp-error">{error}</p> : null}

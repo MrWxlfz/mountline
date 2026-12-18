@@ -78,7 +78,7 @@ function NotReady({ state }: { state: Exclude<PortalState, { status: "ready" }> 
   )
 }
 
-function ReadyPortal({ state }: { state: Extract<PortalState, { status: "ready" }> }) {
+export function ReadyPortal({ state }: { state: Extract<PortalState, { status: "ready" }> }) {
   const [selected, setSelected] = useState<string | null>(state.recent[0]?.status === "ongoing" ? state.recent[0].id : null)
   const [recent, setRecent] = useState(state.recent)
 
@@ -93,7 +93,7 @@ function ReadyPortal({ state }: { state: Extract<PortalState, { status: "ready" 
   }, [refreshRecent])
 
   return (
-    <main className="pt-main">
+    <div className="pt-main">
       <div className="pt-grid">
         <div className="pt-col">
           <StartPanel
@@ -113,7 +113,7 @@ function ReadyPortal({ state }: { state: Extract<PortalState, { status: "ready" 
           <RecentCalls calls={recent} selected={selected} onSelect={setSelected} />
         </div>
       </div>
-    </main>
+    </div>
   )
 }
 

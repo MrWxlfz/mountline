@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type FormEvent } from "react"
 import { submitSamRequest } from "@/app/actions/submit-sam-request"
+import { CallDemo } from "@/components/mountline/widgets"
 import { SourceFields } from "@/components/site/first-touch"
 import { Button } from "@/components/system/button"
 import { ChoiceList } from "@/components/system/choice"
@@ -13,10 +14,12 @@ const interests = copy.interests.map(([value, label]) => ({ value, label }))
 
 export function ContactForm({
   initialInterest,
+  samOnly = false,
   initialStatus = "idle",
   initialName = "",
 }: {
   initialInterest?: string
+  samOnly?: boolean
   initialStatus?: "idle" | "success" | "error"
   initialName?: string
 }) {
@@ -53,11 +56,11 @@ export function ContactForm({
 
   if (status === "success") {
     return (
-      <div role="status" tabIndex={-1}>
+      <div className="inquiryCard inquirySuccess" role="status" tabIndex={-1}>
         <p className="t-body">{copy.success.replace("{first}", first)}</p>
         {selected.includes("sam") ? (
           <>
-            <p className="t-body">{copy.successSam}</p>
+            <CallDemo label="Call Sam" />
             <p className="t-footnote tone-secondary">{site.homePage.disclosure}</p>
           </>
         ) : null}
@@ -66,11 +69,11 @@ export function ContactForm({
   }
 
   return (
-    <form id="sam-request" className="form-grid" method="post" onSubmit={submit} aria-busy={status === "sending"}>
-      <fieldset className="form-grid">
+    <form id="sam-request" className="inquiryCard form-grid" method="post" onSubmit={submit} aria-busy={status === "sending"}>
+      {!samOnly && <fieldset className="form-grid">
         <legend className="t-label">{copy.interestsLabel}</legend>
         <ChoiceList type="multi" label={copy.interestsLabel} value={selected} onChange={setSelected} options={interests} />
-      </fieldset>
+      </fieldset>}
       <Field label={copy.name} htmlFor="name">
         <Input id="name" name="name" autoComplete="name" required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />
       </Field>
@@ -94,16 +97,16 @@ export function ContactForm({
         </Field>
       ) : null}
       <Field label={copy.message} hint={otherOnly ? undefined : copy.messageHint} htmlFor="message">
-        <Textarea id="message" name="message" required={otherOnly} maxLength={2000} />
+        <Textarea aria-describedby={otherOnly ? undefined : "message-hint"} id="message" name="message" required={otherOnly} maxLength={2000} />
       </Field>
       <Field label={copy.heard} htmlFor="heard" optional>
         <Select id="heard" name="heard" defaultValue="" options={site.form.sources.map((value) => ({ value, label: value }))} placeholder=" " />
       </Field>
-      <p className="t-footnote tone-secondary">{copy.pricing}</p>
+      <p className="t-footnote tone-secondary">{samOnly ? "Submitting this request won’t start your trial." : copy.pricing}</p>
       <input className="hp" type="text" name="company_website" tabIndex={-1} aria-hidden="true" autoComplete="off" />
       <SourceFields />
       {error ? <p className="t-footnote tone-danger" role="alert">{error}</p> : null}
-      <Button type="submit" variant="primary" size="lg" loading={status === "sending"}>{status === "sending" ? copy.sending : copy.send}</Button>
+      <Button type="submit" variant="primary" size="lg" loading={status === "sending"}>{status === "sending" ? copy.sending : samOnly ? site.sam.try : copy.send}</Button>
       <p className="t-footnote tone-secondary">{copy.privacy} <a className="text-link" href="/privacy">{copy.privacyLink}</a></p>
     </form>
   )

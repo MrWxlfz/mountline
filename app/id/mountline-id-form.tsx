@@ -1,7 +1,7 @@
 "use client"
 
 import { FormEvent, useEffect, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react"
-import { SignIn } from "@clerk/nextjs"
+import { SignIn, useClerk } from "@clerk/nextjs"
 import { useSignIn } from "@clerk/nextjs/legacy"
 import type {
   OauthFactor,
@@ -10,8 +10,9 @@ import type {
   SignInSecondFactor,
 } from "@clerk/nextjs/types"
 import Link from "next/link"
-import { Aurora } from "@/components/surface/aurora"
-import { Wordmark } from "@/components/brand/wordmark"
+import { ConnectionStatus } from "@/components/auth/connection-status"
+import { TryAnotherAccountButton } from "../no-account/try-another-account-button"
+import { IdentityFrame } from "@/components/mountline/identity-frame"
 
 /*
   Mountline ID sign-in. The flow is unchanged: email first, then the account's password or a
@@ -41,36 +42,23 @@ const oauthLabels: Record<string, string> = {
   oauth_x: "X",
 }
 
-const signInSub = "For the Mountline team."
+const signInSub = "Sign in to your team account."
 
 export function MountlineIdForm({ redirectUrl, useCustomFlow }: MountlineIdFormProps) {
+  // Presentation only. Protected routes continue to require a fully active session.
+  const { session } = useClerk()
+  if (session?.status === "pending") return (
+    <IdentityFrame>
+      <AuthHead title="Account setup required" sub="Your sign-in is verified. Contact your Mountline administrator to finish account setup." />
+      <TryAnotherAccountButton />
+    </IdentityFrame>
+  )
   return (
-    <div className="mk-id ml-surface ml-id">
-      <Aurora />
-      <div className="page">
-        <header className="top">
-          <Link href="/" aria-label="Mountline home" className="logo hit">
-            <Wordmark size={22} />
-          </Link>
-          <Link href="/" className="top-link hit">
-            mountline.dev
-            <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path d="M4.5 9.5l5-5M5.5 4.5h4v4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </Link>
-        </header>
-        <main>
-          <div className="col">
-            {useCustomFlow ? (
-              <CustomMountlineSignIn redirectUrl={redirectUrl} />
-            ) : (
-              <StableClerkSignIn redirectUrl={redirectUrl} />
-            )}
-          </div>
-        </main>
-        <AuthFooter />
-      </div>
-    </div>
+    <IdentityFrame>
+      {useCustomFlow
+        ? <CustomMountlineSignIn redirectUrl={redirectUrl} />
+        : <StableClerkSignIn redirectUrl={redirectUrl} />}
+    </IdentityFrame>
   )
 }
 
@@ -177,7 +165,7 @@ function CustomMountlineSignIn({ redirectUrl }: { redirectUrl: string }) {
 
   async function handleIdentifierSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!isLoaded || isSubmitting) return
+    if (isSubmitting) return
 
     const identifier = email.trim()
     if (!identifier) {
@@ -185,6 +173,10 @@ function CustomMountlineSignIn({ redirectUrl }: { redirectUrl: string }) {
       return
     }
 
+    if (!isLoaded) {
+      setError("Wait for sign-in to connect, then try again.")
+      return
+    }
     setIsSubmitting(true)
     setError("")
     try {
@@ -333,17 +325,6 @@ function CustomMountlineSignIn({ redirectUrl }: { redirectUrl: string }) {
     setStep("identifier")
   }
 
-  if (!isLoaded) {
-    return (
-      <>
-        <AuthHead title="Sign in to Mountline" sub={signInSub} />
-        <div className="card" aria-busy="true">
-          <div className="loading"><span className="spin dark" aria-hidden="true" />Loading Mountline ID</div>
-        </div>
-      </>
-    )
-  }
-
   if (done) {
     return (
       <>
@@ -365,7 +346,7 @@ function CustomMountlineSignIn({ redirectUrl }: { redirectUrl: string }) {
 
   const sentTo = safeIdentifier || email
   const heads: Record<AuthStep, { title: string; sub: ReactNode }> = {
-    identifier: { title: "Sign in to Mountline", sub: signInSub },
+    identifier: { title: "Mountline ID", sub: signInSub },
     password: { title: "Enter your password", sub: "Use the password for your Mountline account." },
     code: {
       title: codeStrategy === "phone_code" ? "Check your phone" : "Check your email",
@@ -387,8 +368,8 @@ function CustomMountlineSignIn({ redirectUrl }: { redirectUrl: string }) {
       <AuthHead {...heads[step]} />
 
       {step === "identifier" && (
-        <form className="card" key="identifier" onSubmit={handleIdentifierSubmit} noValidate>
-          <label htmlFor="mountline-id-email">Email</label>
+        <form className="card" method="post" key="identifier" onSubmit={handleIdentifierSubmit} noValidate>
+          <label htmlFor="mountline-id-email">Email address</label>
           <div className={error ? "field bad" : "field"}>
             <MailIcon />
             <input
@@ -407,10 +388,10 @@ function CustomMountlineSignIn({ redirectUrl }: { redirectUrl: string }) {
           </div>
           <ErrorMessage message={error} />
           <SubmitButton loading={isSubmitting} loadingLabel="Checking">Continue</SubmitButton>
-          <p className="hint">Next, you&apos;ll use your password or a one-time code.</p>
+          <ConnectionStatus />
           <OauthButtons factors={oauthFactors} disabled={isSubmitting} onSelect={handleOauth} />
           <p className="alt">
-            Not on the team? Head back to <Link href="/" className="linkish">mountline.dev</Link>
+            Business owners, use your workspace link.
           </p>
         </form>
       )}
@@ -491,8 +472,9 @@ function CustomMountlineSignIn({ redirectUrl }: { redirectUrl: string }) {
 function StableClerkSignIn({ redirectUrl }: { redirectUrl: string }) {
   return (
     <>
-      <AuthHead title="Sign in to Mountline" sub={signInSub} />
+      <AuthHead title="Mountline ID" sub={signInSub} />
       <div className="card clerk-card">
+        <ConnectionStatus />
         <SignIn
           path="/id"
           routing="path"
@@ -539,20 +521,6 @@ function StableClerkSignIn({ redirectUrl }: { redirectUrl: string }) {
         />
       </div>
     </>
-  )
-}
-
-function AuthFooter() {
-  return (
-    <footer className="quiet">
-      <nav aria-label="Help">
-        <a className="hit" href="mailto:hello@mountline.dev?subject=Mountline%20ID%20support">Support</a>
-        <span aria-hidden="true">·</span>
-        <a className="hit" href="mailto:hello@mountline.dev?subject=Privacy%20request">Privacy</a>
-        <span aria-hidden="true">·</span>
-        <span>© {new Date().getFullYear()} Mountline</span>
-      </nav>
-    </footer>
   )
 }
 

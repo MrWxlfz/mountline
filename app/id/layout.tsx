@@ -1,8 +1,5 @@
 import type { Viewport } from "next"
 import { ClerkBoundary } from "@/components/auth/clerk-boundary"
-import "@/app/(marketing)/marketing.css"
-import "@/components/surface/surface.css"
-import "@/components/surface/site.css"
 
 export const viewport: Viewport = {
   themeColor: [

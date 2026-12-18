@@ -1,5 +1,8 @@
 "use client"
 
+import { Ridge } from "@/components/mountline/ridge"
+import { useAppearance } from "@/components/mountline/appearance"
+
 import Link from "next/link"
 import { useMemo, useRef, useState } from "react"
 import { loadStudio, openStudioAgent, removeStudioAgent, saveStudioAgent } from "@/app/(marketing)/team/receptionist/studio-actions"
@@ -50,24 +53,32 @@ function defaultVoice(voices: StudioVoice[]) {
  * and create a real Retell receptionist to test in the browser or put on a phone number. Nothing is
  * created until "Create receptionist" is clicked; saving an existing one updates it in place.
  */
-export function Studio({ initial }: { initial: Initial }) {
+export function Studio({ initial, review = false }: { initial: Initial; review?:boolean }) {
   if (!initial.ok) {
     return (
-      <main className="pt-main pt-narrow">
+      <div className="pt-main pt-narrow">
         <section className="pt-card">
           <h1>Studio can&apos;t reach Retell</h1>
           <p className="pt-error">{initial.error}</p>
-          <p className="pt-muted">Studio uses <code>RETELL_API_KEY</code> on the server. Nothing else needs configuring.</p>
+          <p className="pt-muted">Check the connection and reload Studio before trying again.</p>
         </section>
-      </main>
+      </div>
     )
   }
-  return <StudioReady initial={initial.data} />
+  return <StudioReady initial={initial.data} review={review} />
 }
 
-function StudioReady({ initial }: { initial: StudioOverview }) {
+function StudioReady({ initial, review }: { initial: StudioOverview; review:boolean }) {
+  const { dark } = useAppearance()
   const [overview, setOverview] = useState(initial)
-  const [form, setForm] = useState<Form>(() => blankForm(defaultVoice(initial.voices)))
+  const [form, setForm] = useState<Form>(() => {
+    const form = blankForm(defaultVoice(initial.voices))
+    if (!review) return form
+    const dental=getIndustry("dental")
+    return {...form, industry:"dental",businessName:"Keller Family Dental",location:"Keller, Texas",
+      hours:"Monday through Friday, 8 AM to 5 PM",description:"Dental care for adults and children.",
+      capabilities:[...dental.defaults]}
+  })
   const [saved, setSaved] = useState<Saved | null>(null)
   const [personalityTouched, setPersonalityTouched] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
@@ -137,14 +148,19 @@ function StudioReady({ initial }: { initial: StudioOverview }) {
   }
 
   async function save() {
+    if (review) return
     const check = validateStudioConfig(form)
     if (!check.success) {
       setErrors(check.errors)
       return
     }
+    const question = saved ? `Update the Retell draft for ${saved.name}? Numbers using the latest draft may pick up these changes immediately.` : `Create a new Retell agent for ${check.config.businessName}? This creates resources in the connected account.`
+    if (!window.confirm(question)) return
     setBusy("save")
     setStatus(null)
-    const result = await saveStudioAgent(check.config, saved?.id ?? null)
+    const result = await saveStudioAgent(check.config, saved?.id ?? null).catch(() => ({
+      ok: false as const, error: "Retell did not confirm the change. Refresh the agent list before trying again."
+    }))
     setBusy(null)
     if (!result.ok) return setStatus({ tone: "error", text: result.error })
     const { agentId, created, warning } = result.data
@@ -161,7 +177,7 @@ function StudioReady({ initial }: { initial: StudioOverview }) {
     })
     setStatus({
       tone: warning ? "warn" : "ok",
-      text: `${created ? "Created" : "Saved"}. ${warning ?? "Hit Test call to talk to it."}`,
+      text: `${created ? "Agent created" : "Retell draft saved"}. ${warning ?? "Configuration verified. Check the number assignment and test before relying on it."}`,
     })
   }
 
@@ -210,13 +226,13 @@ function StudioReady({ initial }: { initial: StudioOverview }) {
       : null
 
   return (
-    <main className="pt-main">
+    <div className="pt-main">
       <div className="pt-grid st-grid">
         {/* Builder ------------------------------------------------------------------- */}
         <section className="pt-card st-builder" aria-labelledby="st-title">
           <div className="pt-card-h">
             <h2 id="st-title">Receptionist Studio</h2>
-            <div className="st-open">
+            {!review && <div className="st-open">
               <label className="sr-only" htmlFor="st-saved">Open a saved receptionist</label>
               <select id="st-saved" className="pt-input st-small-input" value={saved?.id ?? ""} onChange={(event) => open(event.target.value)} disabled={busy !== null}>
                 <option value="">New receptionist</option>
@@ -226,7 +242,7 @@ function StudioReady({ initial }: { initial: StudioOverview }) {
                   </optgroup>
                 ) : null}
               </select>
-            </div>
+            </div>}
           </div>
 
           <div className="pt-form">
@@ -351,7 +367,7 @@ function StudioReady({ initial }: { initial: StudioOverview }) {
             {errors.length ? <ul className="pt-issues" role="alert">{errors.map((error) => <li key={error}>{error}</li>)}</ul> : null}
 
             <div className="pt-actions st-actions">
-              <button type="button" className="pt-btn" onClick={save} disabled={busy !== null || (Boolean(saved) && !dirty)}>
+              <button type="button" className="pt-btn" onClick={save} disabled={review || busy !== null || (Boolean(saved) && !dirty)}>
                 {busy === "save" ? <><span className="pt-spin" aria-hidden="true" />{saved ? "Saving" : "Creating"}</> : saved ? (dirty ? "Save changes" : "Saved") : "Create receptionist"}
               </button>
               {saved ? (
@@ -372,7 +388,7 @@ function StudioReady({ initial }: { initial: StudioOverview }) {
         <div className="pt-col">
           <section className="pt-card">
             <div className="pt-card-h">
-              <h2>{saved ? saved.name : "Test it"}</h2>
+              <h2>{saved ? saved.name : review ? "Greeting preview" : "Test the receptionist"}</h2>
               {saved ? <code className="st-id" title="Retell agent ID">{saved.id}</code> : null}
             </div>
             {saved ? (
@@ -381,10 +397,11 @@ function StudioReady({ initial }: { initial: StudioOverview }) {
                 <Link href={staffHref(saved.id)} className="pt-linkbtn st-owner-link">Open the staff app</Link>
               </>
             ) : (
-              <p className="pt-muted">Create a receptionist and you can call it right here from the browser, then put it on a number for the owner to call.</p>
+              <p className="pt-muted">{review ? "Change the profile to review Sam’s instructions. Confirm AI and recording disclosures before testing." : "Save a draft in Retell to test it in your browser. Number assignment is a separate step."}</p>
             )}
             {preview ? (
               <div className="st-preview">
+                <div className="mc-wave"><Ridge ink={!dark} /></div>
                 <p className="st-first"><span className="pt-muted small">It answers</span>&ldquo;{preview.firstMessage}&rdquo;</p>
                 <button type="button" className="pt-linkbtn st-prompt-toggle" aria-expanded={showPrompt} onClick={() => setShowPrompt(!showPrompt)}>
                   {showPrompt ? "Hide the instructions" : "See the full instructions"}
@@ -394,16 +411,16 @@ function StudioReady({ initial }: { initial: StudioOverview }) {
             ) : null}
           </section>
 
-          <NumbersPanel
+          {!review && <NumbersPanel
             numbers={overview.numbers}
             agents={overview.agentOptions}
             current={saved ? { id: saved.id, name: saved.name } : null}
             onNumbers={(numbers) => setOverview((current) => ({ ...current, numbers }))}
-          />
-          <button type="button" className="pt-linkbtn st-refresh" onClick={refresh}>Refresh from Retell</button>
+          />}
+          {!review && <button type="button" className="pt-linkbtn st-refresh" onClick={refresh}>Refresh from Retell</button>}
         </div>
       </div>
-    </main>
+    </div>
   )
 }
 

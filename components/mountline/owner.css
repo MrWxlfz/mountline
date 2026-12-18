@@ -1,0 +1,329 @@
+/* Client-only controls and call detail */
+.ownerApp {
+  --soft: #f6f4f3;
+  --sheet: #fff;
+  --faint: #716b74;
+  --active: #5c346b;
+  --rowHover: #f9f6fa;
+  --stroke: #24183216;
+  background: #f8f7f5;
+  min-height: 100svh;
+}
+.frequency .ownerApp {
+  --soft: #211f26;
+  --sheet: #18171b;
+  --faint: #a19da9;
+  --active: #d8bbff;
+  --rowHover: #201f25;
+  --stroke: #faf0ff18;
+  background: #101013;
+}
+.ownerApp .brandLink { display: flex; align-items: center; min-height: 44px; }
+.ownerApp .brandLink .wordmark { width: 123px; }
+.ownerApp main:focus { outline: none; }
+.ownerApp .ownerHead { display: flex; align-items: center; padding-top: env(safe-area-inset-top); }
+.ownerApp .ownerTabs, .ownerApp .ownerTabs :is(button,a), .ownerApp .accountZone { display: flex; align-items: center; }
+.ownerApp .ownerTabs { gap: 5px; }
+.ownerApp .ownerTabs :is(button,a) { min-height: 44px; font-weight: 495; font-size: .91rem; letter-spacing: -.012em; gap: 9px; padding: 0 16px; border-radius: 12px; color: var(--muted); }
+.ownerApp .ownerTabs :is(button,a):hover { background: var(--soft); color: var(--ink); }
+.ownerApp .ownerTabs :is(button,a)[aria-current="page"] { color: var(--active); background: #f2ecf5; }
+.ownerApp .ownerTabs svg { width: 18px; height: 18px; }
+.ownerApp .ownerTabs :is(button,a) span, .ownerApp .groupTitle span, .ownerApp .callFilters span {
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 7px; min-width: 21px; height: 21px; padding: 0 5px; background: #f1e7f5;
+  color: #643e78; font-weight: 580; font-size: .78rem; font-variant-numeric: tabular-nums;
+}
+.ownerApp .accountZone { gap: 20px; }
+.ownerApp .accountZone > span { font-size: .85rem; color: var(--muted); }
+.ownerApp .profileCircle, .ownerApp .initials {
+  width: 44px; height: 44px; display: grid; place-items: center; flex: none;
+  background: #36263d; color: #fff; border-radius: 50%; font-size: .9rem;
+  font-weight: 550; letter-spacing: -.015em;
+}
+.ownerApp :is(button,a).profileCircle:hover { box-shadow: 0 0 0 4px var(--rule); }
+.ownerApp .lilac { background: #eee5ff; color: #604096; }
+.ownerApp .peach { background: #fde5d5; color: #8b462b; }
+.ownerApp .sage { background: #dff0e8; color: #336b54; }
+.ownerApp .sky { background: #e1edf9; color: #345b85; }
+.ownerApp .rose { background: #f8dfea; color: #89476b; }
+.ownerApp .sand { background: #f3ebd7; color: #775627; }
+.ownerApp .stateLight { display: inline-block; border-radius: 50%; width: 8px; height: 8px; background: #178958; box-shadow: 0 0 0 4px #31976a19; }
+.ownerApp .stateLight[data-paused=true] { background: transparent; box-shadow: 0 0 0 2px currentColor; }
+.ownerApp .caller { display: grid; align-content: center; min-width: 0; text-align: left; gap: 3px; }
+.ownerApp .caller strong, .ownerApp .detailIdentity :is(h2,h3) { font-weight: 555; font-size: 1.05rem; line-height: 1.34; letter-spacing: -.026em; }
+.ownerApp .caller > span, .ownerApp .detailIdentity p { color: var(--muted); font-size: .917rem; line-height: 1.43; letter-spacing: -.013em; }
+.ownerApp .callTime { color: var(--faint); font-size: .817rem; font-variant-numeric: tabular-nums; margin-left: auto; white-space: nowrap; flex-shrink: 0; line-height: 1.4; }
+.ownerApp .callItem, .ownerApp .callbackMain { width: 100%; display: flex; align-items: center; gap: 14px; padding: 18px 20px; position: relative; text-align: left; }
+.ownerApp .callItem + .callItem::before { content: ''; position: absolute; inset: 0 0 auto 76px; height: 1px; background: var(--stroke); }
+.ownerApp .callItem:hover, .ownerApp .callbackMain:hover { background: var(--rowHover); }
+.ownerApp .callItem:focus-visible, .ownerApp .callbackMain:focus-visible { outline-offset: -3px; border-radius: 10px; }
+.ownerApp .callItem .rowArrow { color: var(--faint); }
+.ownerApp .caller .callFlag { color: var(--active); display: flex; align-items: center; gap: 6px; font-size: .83rem; margin-top: 3px; font-weight: 490; }
+.ownerApp .finishCall, .ownerApp .whenCall, .ownerApp .samState { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: .89rem; letter-spacing: -.015em; font-weight: 510; }
+.ownerApp .finishCall { padding: 0 15px; background: var(--soft); border-radius: 99px; color: var(--ink); }
+.ownerApp .finishCall:hover { background: #eee7f4; color: #563163; }
+.ownerApp .whenCall { color: var(--active); }
+.ownerApp .whenCall:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ownerApp .callFilters { display: flex; align-items: center; gap: 4px; border-radius: 14px; padding: 4px; background: #ebe8ed; }
+.ownerApp .callFilters button { display: flex; flex: 1 0 auto; min-height: 44px; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; font-size: .92rem; font-weight: 525; color: var(--muted); }
+.ownerApp .callFilters button[aria-pressed=true] { background: white; color: var(--ink); box-shadow: 0 2px 4px #0f07141a; }
+.ownerApp .callFilters button:hover { color: var(--ink); }
+.ownerApp .allDone { min-height: 160px; padding: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 15px; color: var(--muted); font-size: 1rem; }
+.ownerApp .detailIdentity { display: flex; gap: 14px; align-items: center; }
+.ownerApp .detailIdentity :is(h2,h3) { font-size: 1.24rem; }
+.ownerApp .detailIdentity p { font-size: .87rem; color: var(--faint); margin-top: 2px; }
+.ownerApp .callOutcome { margin-left: auto; font-size: .81rem; font-weight: 510; color: var(--muted); border-radius: 18px; padding: 5px 11px; background: var(--soft); white-space: nowrap; }
+.ownerApp .callOutcome[data-need=true] { background: #f1e9fa; color: var(--active); }
+.ownerApp .detailSwitch { margin-top: 18px; display: flex; gap: 24px; border-bottom: 1px solid var(--rule); }
+.ownerApp .detailSwitch button { min-height: 47px; font-size: .935rem; font-weight: 490; color: var(--muted); position: relative; }
+.ownerApp .detailSwitch button:is(:hover,[aria-pressed=true]) { color: var(--ink); }
+.ownerApp .detailSwitch button[aria-pressed=true]::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--active); }
+.ownerApp .callSummary, .ownerApp .sampleTranscript { animation: arrive .23s var(--curve); }
+.ownerApp .callSummary { padding-top: 25px; }
+.ownerApp .callSummary :is(h3,h4), .ownerApp .ownerSheet h4 { font-weight: 550; font-size: 1.07rem; letter-spacing: -.02em; margin-bottom: 8px; }
+.ownerApp .callSummary > p, .ownerApp .sampleTranscript p, .ownerApp .ownerSheet p { color: var(--muted); font-size: 1rem; line-height: 1.52; letter-spacing: -.014em; }
+.ownerApp .callSummary dl { margin-top: 18px; }
+.ownerApp .callSummary dl div { border-top: 1px solid var(--stroke); min-height: 48px; display: flex; align-items: center; gap: 12px; justify-content: space-between; font-size: .925rem; }
+.ownerApp .callSummary dt { color: var(--muted); display: flex; align-items: center; gap: 9px; }
+.ownerApp .callSummary dd { text-align: right; font-weight: 485; font-variant-numeric: tabular-nums; }
+.ownerApp .detailEnd { display: flex; align-items: center; flex-direction: column; gap: 14px; margin-top: 22px; }
+.ownerApp .detailEnd small { color: var(--muted); font-size: .83rem; text-align: center; }
+.ownerApp .detailEnd .finishCall { background: var(--ink); color: var(--paper); justify-content: center; font-size: .98rem; width: 100%; min-height: 48px; }
+.ownerApp .detailEnd .finishCall:hover { opacity: .9; }
+.ownerApp .sampleTranscript div { margin-top: 16px; }
+.ownerApp .sampleTranscript strong { color: var(--active); font-weight: 540; font-size: .86rem; }
+.ownerApp .sampleTranscript p { font-size: .95rem; margin-top: 3px; }
+.ownerApp .ownerSheet { display: flex; flex-direction: column; align-items: flex-start; }
+.ownerApp .ownerSheet h3 { font-size: 1.5rem; letter-spacing: -.04em; font-weight: 545; margin-top: 12px; }
+.ownerApp .ownerSheet p { margin-top: 10px; }
+.ownerApp .ownerSheet h4 { margin: 17px 0 -5px; }
+.ownerApp .ownerSheet .action { margin: 24px 0 12px; width: 100%; }
+.ownerApp .updateToast { position: fixed; display: flex; align-items: center; gap: 18px; min-width: min(340px, calc(100% - 24px)); padding: 4px 12px 4px 20px; border-radius: 16px; left: 50%; translate: -50%; bottom: 24px; z-index: 6; background: var(--ink); color: var(--paper); box-shadow: 0 8px 18px #1e0c2823; font-size: .935rem; animation: arrive .24s var(--curve); }
+.ownerApp .updateToast span { margin-right: auto; }
+.ownerApp .updateToast button { display: grid; place-items: center; font-weight: 590; min-height: 44px; min-width: 36px; }
+
+/* Daybreak · an overview organized by the owner's next action. */
+.daybreak .ownerHead { background: #fffefc; justify-content: space-between; padding-inline: max(var(--gutter), (100% - 1216px)/2); height: calc(80px + env(safe-area-inset-top)); border-bottom: 1px solid var(--stroke); }
+.daybreak .ownerApp main { width: min(1104px, 100% - var(--gutter) * 2); margin: 0 auto; padding-block: 40px 76px; }
+.daybreak .dayWelcome {
+  position: relative; isolation: isolate; padding: 36px 42px; overflow: clip; border-radius: 26px;
+  background: linear-gradient(110deg, #f5effa, #fbdfdc);
+  box-shadow: inset 0 0 0 1px #280e4306;
+}
+.daybreak .dayWelcome::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 0 auto; width: 70%;
+  background: var(--study-town, none) right 75% / cover;
+  mask-image: linear-gradient(104deg, transparent 15%, #0002 32%, #000 65%);
+}
+.daybreak .dayWelcome p { font-size: .92rem; font-weight: 490; color: #524759; }
+.daybreak .dayWelcome p span { margin-inline: 3px; }
+.daybreak .dayWelcome h1 { font-size: clamp(2.2rem, 3.5vw, 3.1rem); font-weight: 530; letter-spacing: -.047em; line-height: 1.1; margin: 8px 0 19px; }
+.daybreak .dayWelcome em { font: italic 475 1.1em/1.1 var(--serif); letter-spacing: -.035em; color: var(--wine); }
+.daybreak .samState { background: #fffdfcee; border-radius: 30px; padding: 0 13px 0 18px; box-shadow: 0 0 0 1px #2a0c3c10, 0 2px 4px #32162f0a; gap: 11px; }
+.daybreak .samState:hover { background: white; box-shadow: 0 0 0 1px #2a0c3c18, 0 3px 10px #32162f15; }
+.daybreak .samState svg { color: #7a707d; }
+.daybreak .dayQueue { display: grid; grid-template-columns: 1fr 1.12fr; gap: 36px; margin-top: 33px; }
+.daybreak .groupTitle { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-bottom: 12px; }
+.daybreak .groupTitle h2 { font-size: 1.42rem; font-weight: 550; line-height: 1.24; letter-spacing: -.04em; }
+.daybreak .groupTitle span { border-radius: 50%; width: 25px; height: 25px; font-size: .85rem; }
+.daybreak .groupTitle :is(button,a) { margin-left: auto; color: var(--active); font-size: .924rem; font-weight: 515; display: flex; align-items: center; gap: 6px; min-height: 44px; }
+.daybreak .groupTitle :is(button,a):hover { color: var(--wine); }
+.daybreak .callbackCard, .daybreak .callList, .daybreak .dayQueue .allDone {
+  background: var(--sheet); border: 1px solid var(--stroke); border-radius: 20px;
+  overflow: hidden; box-shadow: 0 1px 2px #2e132405, 0 3px 8px #2e132406;
+}
+.daybreak .callbackCard + .callbackCard { margin-top: 15px; }
+.daybreak .callbackCard > div { display: flex; align-items: center; justify-content: space-between; padding-block: 10px 13px; margin-inline: 20px; border-top: 1px solid var(--stroke); }
+.daybreak .callbackMain { padding: 21px 20px 18px; }
+.daybreak .callbackMain .callTime { align-self: flex-start; margin-top: 3px; }
+.daybreak .callbackMain .caller strong { font-size: 1.1rem; }
+.daybreak .callbackCard .initials { width: 48px; height: 48px; font-size: .99rem; }
+.daybreak .callList .callItem { min-height: 84px; }
+.daybreak .inboxColumn { margin: 30px auto 0; max-width: 720px; }
+.daybreak .inboxColumn .callList { margin-top: 16px; }
+
+/* Frequency · the list and selected call share one workspace. */
+.frequency .ownerApp { --rail: clamp(212px,18vw,260px); }
+.frequency .ownerHead { position: fixed; overflow-y: auto; inset: 0 auto 0 0; flex-direction: column; align-items: stretch; width: var(--rail); padding: 31px 18px 22px; border-right: 1px solid var(--stroke); background: #141417; }
+.frequency .brandLink { margin-inline: 10px; }
+.frequency .mast .brandLink { margin: 0; }
+.frequency .businessId { display: flex; align-items: center; gap: 12px; padding: 20px 9px; border-block: 1px solid var(--stroke); margin-block: 28px; }
+.frequency .businessId b { font-weight: 550; font-size: .94rem; letter-spacing: -.02em; }
+.frequency .businessId small { display: block; font-size: .8rem; color: var(--faint); margin-top: 1px; }
+.frequency .businessIcon { display: grid; place-items: center; width: 34px; height: 34px; background: #2e2d35; border: 1px solid #ffffff0e; border-radius: 10px; color: #e9d7ff; }
+.frequency .ownerTabs { flex-direction: column; align-items: stretch; }
+.frequency .ownerTabs :is(button,a) { padding: 0 13px; border-radius: 9px; gap: 13px; font-size: .94rem; font-weight: 460; }
+.frequency .ownerTabs :is(button,a) span { margin-left: auto; }
+.frequency .ownerTabs :is(button,a)[aria-current=page] { background: #30273e; color: #edddff; }
+.frequency .ownerTabs :is(button,a) span, .frequency .callFilters span { background: #413451; color: #edd7ff; }
+.frequency .asideBottom { margin-top: auto; display: grid; gap: 14px; }
+.frequency .asideBottom > * { display: flex; gap: 10px; align-items: center; min-height: 44px; color: #dbd6df; font-size: .94rem; padding-inline: 10px; }
+.frequency .asideBottom > a { color: var(--faint); font-size: .87rem; }
+.frequency .asideBottom > :hover { color: white; }
+.frequency .asideBottom button { padding-top: 18px; border-top: 1px solid var(--stroke); }
+.frequency .profileCircle { background: linear-gradient(145deg, #59354b, #4d3770); width: 37px; height: 37px; font-size: .81rem; }
+.frequency .ownerApp main { margin-left: var(--rail); width: calc(100% - var(--rail)); padding: clamp(26px,2.65vw,48px) clamp(28px,4vw,68px) 65px; }
+.frequency .nightHead, .frequency .inboxLayout { max-width: 1190px; margin: 0 auto; }
+.frequency .nightHead { display: flex; justify-content: space-between; align-items: center; gap: 22px; margin-bottom: 33px; }
+.frequency .nightHead h1 { font-size: clamp(2.3rem, 3vw, 3rem); font-weight: 505; letter-spacing: -.057em; line-height: 1.14; }
+.frequency .nightHead p { display: none; color: var(--muted); font-size: .95rem; margin-bottom: 6px; }
+.frequency .ownerHead .accountZone { display: none; }
+.frequency .nightHead .workspaceTag { display: block; margin-bottom: 7px; font-size: .86rem; letter-spacing: -.005em; }
+.frequency .accountZone .profileCircle { display: none; }
+.frequency .statusPanel {
+  position: relative; isolation: isolate; display: grid; justify-items: start; align-content: center; gap: 3px; width: 285px; padding: 13px 18px; overflow: clip;
+  border: 1px solid #ffffff1b; background: linear-gradient(115deg,#201d27,#19171e); border-radius: 16px;
+}
+.frequency .statusPanel:hover { box-shadow: 0 0 0 2px #d8bcff32; }
+.frequency .statusPanel .ridge { right: -49px; left: auto; top: -11px; width: 186px; mask-image: linear-gradient(90deg,transparent 5%, #000 39%); z-index: -1; }
+.frequency .statusPanel > span { font-size: .925rem; font-weight: 510; letter-spacing: -.018em; display: flex; align-items: center; gap: 9px; }
+.frequency .statusPanel .stateLight:not([data-paused=true]) { background: #74dcb2; box-shadow: 0 0 0 3px #72ffc419; }
+.frequency .statusPanel small { color: var(--muted); font-size: .8125rem; display: flex; align-items: center; gap: 3px; }
+.frequency .inboxLayout { display: grid; grid-template-columns: minmax(335px, .9fr) minmax(375px, 1.1fr); gap: clamp(22px,2.55vw,48px); align-items: start; }
+.frequency .inboxColumn { min-width: 0; }
+.frequency .callFilters { background: #1b1a1f; padding: 4px; border-radius: 12px; border: 1px solid #ffffff09; }
+.frequency .callFilters button { border-radius: 9px; font-size: .89rem; font-weight: 505; }
+.frequency .callFilters button[aria-pressed=true] { background: #34323c; box-shadow: 0 1px 5px #0002, inset 0 0 0 1px #ffffff14; }
+.frequency .callList { margin-top: 15px; }
+.frequency .callItem { padding: 16px 15px; border-radius: 13px; min-height: 82px; }
+.frequency .callItem .rowArrow { display: none; }
+.frequency .callItem .callTime { align-self: start; margin-top: 3px; }
+.frequency .callItem .caller strong { font-size: 1rem; font-weight: 505; }
+.frequency .callItem .caller > span:not(.callFlag) { font-size: .91rem; }
+.frequency .callList .callItem[aria-current=true] { background: linear-gradient(115deg,#2d243b,#272130); box-shadow: inset 0 0 0 1px #aa7ce43b; }
+.frequency .callItem:is(:hover,[aria-current=true])::before, .frequency .callItem:is(:hover,[aria-current=true]) + .callItem::before { visibility: hidden; }
+.frequency .ownerApp .initials { border-radius: 50%; height: 42px; width: 42px; font-weight: 510; align-self: flex-start; }
+.frequency .ownerApp .lilac { background: #493762; color: #e3cffb; }
+.frequency .ownerApp .peach { background: #523830; color: #ffceb8; }
+.frequency .ownerApp .sage { background: #273e38; color: #bee5d3; }
+.frequency .ownerApp .sky { background: #293852; color: #c9ddff; }
+.frequency .ownerApp .rose { background: #4b3041; color: #f1c4dc; }
+.frequency .ownerApp .sand { background: #473d2b; color: #f7e0b9; }
+.frequency .reader { border-radius: 20px; padding: clamp(22px, 2.35vw, 38px); background: var(--sheet); border: 1px solid var(--stroke); box-shadow: inset 0 1px 1px #ffffff08, 0 7px 32px #0001; }
+.frequency .reader .callDetail { animation: arrive .25s var(--curve); }
+.frequency .reader .initials { height: 50px; width: 50px; font-size: 1rem; }
+.frequency .callOutcome[data-need=true] { background: #372b47; }
+.frequency .detailIdentity :is(h2,h3) { font-size: clamp(1.17rem, 1.6vw, 1.4rem); font-weight: 530; }
+.frequency .callSummary { padding-top: 29px; }
+.frequency .callSummary dl { margin-top: 26px; }
+.frequency .callSummary dl div { min-height: 52px; }
+.frequency .callSummary :is(h3,h4) { font-size: 1.13rem; font-weight: 530; }
+.frequency .detailEnd .finishCall { border-radius: 12px; }
+.frequency .ownerApp dialog { background: #1a191f; }
+
+@media (min-width: 1001px) and (max-width: 1170px) {
+  .frequency .ownerApp { --rail: 198px; }
+  .frequency .ownerHead { padding-inline: 10px; }
+  .frequency .ownerApp main { padding-inline: 26px; }
+
+  .frequency .inboxLayout { gap: 18px; grid-template-columns: minmax(316px, .88fr) minmax(355px, 1.12fr); }
+  .frequency .callItem { gap: 10px; padding-inline: 10px; }
+  .frequency .reader { padding: 20px; }
+  .frequency .reader .initials { height: 42px; width: 42px; }
+}
+@media (max-width: 1120px) {
+  .daybreak .ownerHead { padding-inline: 3.2%; }
+  .daybreak .ownerTabs { gap: 1px; }
+  .daybreak .ownerTabs :is(button,a) { padding-inline: 12px; gap: 7px; }
+  .daybreak .accountZone { gap: 14px; }
+  .daybreak .dayQueue { gap: 22px; grid-template-columns: repeat(2, 1fr); }
+  .daybreak .ownerApp main { width: 93.6%; }
+}
+@media (max-width: 1000px) {
+  .ownerApp { --bottomNav: calc(74px + env(safe-area-inset-bottom)); }
+  .direction .ownerApp .ownerHead { position: static; overflow: visible; flex-direction: row; align-items: center; justify-content: space-between; width: 100%; padding: env(safe-area-inset-top) var(--gutter) 0; height: calc(72px + env(safe-area-inset-top)); border: none; background: transparent; }
+  .direction .ownerApp .accountZone { position: static; display: flex; align-items: center; height: auto; padding: 0; gap: 14px; }
+  .direction .ownerApp .accountZone > span { font-size: .83rem; }
+  .direction .ownerApp .profileCircle { display: grid; width: 44px; height: 44px; font-size: .84rem; }
+  .direction .ownerApp .brandLink { margin: 0; }
+  .direction .ownerApp .wordmark { width: 116px; }
+  .direction .ownerApp main { width: min(680px, 100% - var(--gutter) * 2); margin-inline: auto; padding: 8px 0 calc(var(--bottomNav) + 32px); }
+  .direction .ownerApp .ownerTabs {
+    display: grid; position: fixed; z-index: 5; inset: auto 0 0;
+    grid-template-columns: repeat(4, 1fr); align-items: center; gap: 0; height: var(--bottomNav);
+    background: var(--sheet); border-top: 1px solid var(--stroke);
+    padding: 4px max(env(safe-area-inset-right), 8px) calc(4px + env(safe-area-inset-bottom)) max(env(safe-area-inset-left), 8px);
+  }
+  .direction .ownerTabs :is(button,a) { position: relative; justify-content: center; flex-direction: column; gap: 4px; min-height: 60px; background: none; color: var(--faint); font-weight: 500; font-size: .74rem; padding: 0; border-radius: 12px; }
+  .direction .ownerTabs :is(button,a)[aria-current=page] { color: var(--active); font-weight: 610; }
+  .direction .ownerTabs :is(button,a)[aria-current=page] svg { fill: #9863cd1a; stroke-width: 2.2; }
+  .direction .ownerTabs :is(button,a) span { position: absolute; top: 4px; left: calc(50% + 5px); height: 17px; min-width: 17px; border-radius: 16px; padding-inline: 4px; box-shadow: 0 0 0 2px var(--sheet); font-size: .69rem; background: #673f7b; color: white; }
+  .frequency .ownerTabs :is(button,a) span { color: #1c1128; background: #d6b6fb; }
+  .direction .ownerTabs svg { width: 23px; height: 23px; }
+  .daybreak .dayQueue { grid-template-columns: 1fr; margin-top: 23px; gap: 22px; }
+  .daybreak .dayWelcome { padding: 28px; }
+  .daybreak .dayWelcome::before { width: 78%; }
+  .daybreak .dayWelcome h1 { font-size: 2.24rem; }
+  .direction .ownerApp .updateToast { bottom: calc(var(--bottomNav) + 12px); }
+  .frequency .businessId, .frequency .asideBottom, .frequency .reader, .frequency .nightHead .workspaceTag { display: none; }
+  .frequency .inboxLayout { grid-template-columns: 1fr; }
+  .frequency .nightHead { margin: 14px 0 22px; }
+  .frequency .nightHead p { display: block; }
+  .frequency .callList .callItem[aria-current=true] { background: none; box-shadow: none; }
+  .frequency .callList .callItem + .callItem::before { visibility: visible; }
+  .frequency .callItem .rowArrow { display: block; }
+  .frequency .callItem .callTime { align-self: center; margin-top: 0; }
+  html:has(.ownerApp) { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 640px) {
+  .ownerApp { --gutter: 18px; }
+  .direction .ownerApp .wordmark { width: 106px; }
+  .direction .ownerApp .ownerHead { height: calc(66px + env(safe-area-inset-top)); }
+  .direction .ownerApp .accountZone { gap: 10px; }
+  .direction .ownerApp .accountZone > span { font-size: .79rem; }
+  .direction .ownerApp main { padding-top: 4px; }
+  .daybreak .dayWelcome { padding: 21px 19px; border-radius: 21px; }
+  .daybreak .dayWelcome::before { width: 100%; background-position: 76% 60%; mask-image: linear-gradient(102deg, transparent 12%, #0002 43%, #000 82%); }
+  .daybreak .dayWelcome h1 { font-size: clamp(1.64rem, 7.45vw, 2.2rem); margin: 8px 0 14px; }
+  .daybreak .dayWelcome h1 em { display: block; }
+  .daybreak .dayWelcome p { font-size: .82rem; }
+  .daybreak .samState { font-size: .83rem; gap: 9px; padding-inline: 15px 9px; }
+  .daybreak .dayQueue { margin-top: 16px; gap: 18px; }
+  .daybreak .groupTitle { margin: 0 0 7px; gap: 9px; }
+  .daybreak .groupTitle h2 { font-size: 1.255rem; }
+  .daybreak .groupTitle span { height: 22px; width: 22px; font-size: .78rem; }
+  .daybreak .callbackCard, .daybreak .callList { border-radius: 17px; }
+  .daybreak .callbackCard + .callbackCard { margin-top: 12px; }
+  .daybreak .callbackCard > div { padding: 7px 0; margin-inline: 15px; }
+  .direction .ownerApp .initials { height: 41px; width: 41px; font-size: .88rem; }
+  .daybreak .callbackMain, .daybreak .callList .callItem { min-height: 76px; padding: 15px; gap: 11px; }
+  .daybreak .callbackMain .caller strong, .direction .caller strong { font-size: 1.01rem; }
+  .direction .ownerApp .caller > span:not(.callFlag) { font-size: .9rem; }
+  .direction .ownerApp .callTime { font-size: .797rem; }
+  .daybreak .callbackMain { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; gap: 2px 11px; }
+  .daybreak .callbackMain .initials { grid-row: span 2; }
+  .daybreak .callbackMain .caller { display: contents; }
+  .daybreak .callbackMain .caller > span { grid-area: 2 / 2 / 3 / -1; }
+  .daybreak .callItem + .callItem::before { left: 66px; }
+  .daybreak .finishCall { padding-inline: 12px; }
+  .daybreak .whenCall, .daybreak .finishCall { font-size: .86rem; }
+  .daybreak .inboxColumn { margin-top: 20px; }
+  .frequency .nightHead { align-items: stretch; flex-direction: column; gap: 19px; margin: 15px 0 17px; }
+  .frequency .nightHead p { margin-bottom: 4px; font-size: .9rem; }
+  .frequency .nightHead h1 { font-size: 2.2rem; }
+  .frequency .statusPanel { width: 100%; padding: 15px 17px; }
+  .frequency .statusPanel .ridge { width: 62%; top: 50%; transform: translateY(-50%); right: -9%; }
+  .frequency .statusPanel > span { font-size: 1.01rem; }
+  .frequency .statusPanel small { font-size: .855rem; }
+  .frequency .callList { margin-top: 8px; }
+  .frequency .callList .callItem { gap: 11px; padding: 17px 2px; min-height: 76px; }
+  .frequency .callItem + .callItem::before { left: 53px; }
+  .frequency .callList .callTime { align-self: flex-start; margin-top: 3px; }
+  .frequency .callItem .rowArrow { display: none; }
+  .direction .ownerApp .sheetTop { margin-bottom: 18px; }
+  .direction .ownerApp .detailIdentity { gap: 11px; }
+  .direction .ownerApp .detailIdentity :is(h2,h3) { font-size: 1.14rem; }
+  .direction .ownerApp .callOutcome { font-size: .78rem; padding-inline: 9px; }
+}
+@media (max-width: 375px) {
+  .ownerApp { --gutter: 14px; }
+  .direction .ownerApp .wordmark { width: 97px; }
+  .direction .ownerApp .accountZone > span { font-size: .74rem; }
+  .direction .ownerApp .profileCircle { height: 42px; width: 42px; }
+  .direction .ownerApp .caller > span:not(.callFlag) { font-size: .85rem; }
+  .direction .ownerApp .callTime { font-size: .76rem; }
+  .direction .ownerApp .updateToast { gap: 10px; font-size: .88rem; }
+  .direction .callOutcome { white-space: normal; }
+  .daybreak .callbackMain, .daybreak .callList .callItem { padding-inline: 11px; gap: 4px 8px; }
+  .daybreak .callList .rowArrow { display: none; }
+}

@@ -7,7 +7,13 @@ import { provisionDraft } from "@/app/demo/businesses/actions"
 import type { Customer } from "@/lib/console/customers"
 import { Confirm } from "./confirm"
 
-export function Businesses({ rows, mode }: { rows: Customer[]; mode: "local" | "staging" | "offline" }) {
+export function Businesses({
+  rows,
+  mode,
+}: {
+  rows: Customer[]
+  mode: "local" | "production" | "staging" | "offline"
+}) {
   const [query, search] = useState("")
   const [state, filter] = useState("All states")
   const [selected, select] = useState<string | null>(rows[0]?.id ?? null)
@@ -117,9 +123,18 @@ export function Businesses({ rows, mode }: { rows: Customer[]; mode: "local" | "
           </div>
           <div className="mc-detail">
             <p className="mc-caption">
-              {mode === "local" ? "Local review · Temporary records" : "Staging · No live routing"}
+              {mode === "local"
+                ? "Local review · Temporary records"
+                : mode === "production"
+                  ? "Customer workspace"
+                  : "Isolated staging"}
             </p>
             <h2>{current?.business_name || "New business"}</h2>
+            {current && (mode === "staging" || mode === "production") && (
+              <Link className="dp-btn" href={"/demo/businesses/" + current.id}>
+                Manage workspace
+              </Link>
+            )}
             {current?.configuration && (
               <dl>
                 <div>
@@ -198,8 +213,8 @@ export function Businesses({ rows, mode }: { rows: Customer[]; mode: "local" | "
                   )}
                 </div>
                 <p className="mc-count">
-                  Drafts reserve a workspace address. Activation requires a dedicated line, a verified configuration and
-                  separate owner access.
+                  Drafts reserve a workspace address. Activation requires a dedicated line, a verified configuration
+                  and separate owner access.
                 </p>
               </form>
             ) : (
@@ -210,21 +225,23 @@ export function Businesses({ rows, mode }: { rows: Customer[]; mode: "local" | "
                   </p>
                   {current.trial_end && (
                     <p>
-                      Trial ends {new Date(current.trial_end).toLocaleDateString("en-US")} · {current.allowance_seconds}{" "}
-                      seconds allowed
+                      Trial ends {new Date(current.trial_end).toLocaleDateString("en-US")} ·{" "}
+                      {current.allowance_seconds} seconds allowed
                     </p>
                   )}
-                  {mode === "staging" && <div className="dp-actions">
-                    {(["trial", "production"] as const).map((scope) => (
-                      <Link
-                        className="dp-btn-line"
-                        key={scope}
-                        href={`/demo/calls?scope=${scope}&profile=${current.id}`}
-                      >
-                        {scope === "trial" ? "Trial calls" : "Production calls"}
-                      </Link>
-                    ))}
-                  </div>}
+                  {(mode === "staging" || mode === "production") && (
+                    <div className="dp-actions">
+                      {(["trial", "production"] as const).map((scope) => (
+                        <Link
+                          className="dp-btn-line"
+                          key={scope}
+                          href={`/demo/calls?scope=${scope}&profile=${current.id}`}
+                        >
+                          {scope === "trial" ? "Trial calls" : "Production calls"}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
                 </>
               )
             )}

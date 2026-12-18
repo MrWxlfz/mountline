@@ -3,6 +3,7 @@ import "server-only"
 import { randomUUID } from "node:crypto"
 import { databaseCredentials, isolatedRuntime } from "@/lib/auth/isolation"
 import { demoFixtureEnabled } from "@/lib/demo/fixture-mode"
+import { createClient } from "@supabase/supabase-js"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { z } from "zod"
 
@@ -13,6 +14,7 @@ export type Customer = {
   timezone: string
   version: number
   lifecycle: "draft" | "trial" | "production" | "suspended" | "archived"
+  activated_at?: string | null
   trial_end: string | null
   allowance_seconds: number | null
   configuration?: {
@@ -40,7 +42,26 @@ export const draftInput = z
   .strict()
   .refine((row) => (row.id ? !!row.version : !row.archive && !row.version))
 
+export function localAcceptance() {
+  return demoFixtureEnabled() && process.env.MOUNTLINE_LOCAL_ACCEPTANCE === "1"
+}
+export function customerDb() {
+  if (localAcceptance()) return createClient("http://127.0.0.1:3541", "local-acceptance-only")
+  if (!customerEnabled()) throw new Error("Customer storage unavailable")
+  return createAdminClient()
+}
+export function customerEnabled() {
+  return ["production", "staging"].includes(customerStorage())
+}
 export function customerStorage() {
+  if (localAcceptance()) return "staging"
+  if (
+    process.env.VERCEL_ENV === "production" &&
+    !isolatedRuntime() &&
+    databaseCredentials() &&
+    process.env.MOUNTLINE_CUSTOMERS === "1"
+  )
+    return "production"
   if (demoFixtureEnabled()) return "local"
   if (
     process.env.VERCEL_ENV !== "production" &&
@@ -61,11 +82,11 @@ function localDrafts() {
 export async function customerDirectory(): Promise<Customer[]> {
   const mode = customerStorage()
   if (mode === "local") return structuredClone(localDrafts())
-  if (mode !== "staging") return []
-  const { data, error } = await createAdminClient()
+  if (!customerEnabled()) return []
+  const { data, error } = await customerDb()
     .from("workspaces")
     .select(
-      `id,slug,business_name,timezone,version,lifecycle,trial_end,allowance_seconds,
+      `id,slug,business_name,timezone,version,lifecycle,trial_end,activated_at,allowance_seconds,
       workspace_settings(revision),workspace_lines(phone,deployment,verified_revision),
       workspace_access(expires_at,revoked_at,audience)`,
     )
@@ -137,7 +158,7 @@ export async function saveDraft(actor: string, input: unknown) {
     else rows.unshift(draft)
     return null
   }
-  const { error } = await createAdminClient().rpc("save_workspace_draft", {
+  const { error } = await customerDb().rpc("save_workspace_draft", {
     p_actor: actor,
     p_name: name,
     p_slug: slug,
@@ -162,9 +183,9 @@ export async function customerActivity(
   before: string | null,
   page: number,
 ) {
-  if (customerStorage() !== "staging" || !z.string().uuid().safeParse(workspace.id).success)
+  if (!customerEnabled() || !z.string().uuid().safeParse(workspace.id).success)
     throw new Error("Customer storage unavailable")
-  const db = createAdminClient()
+  const db = customerDb()
   if (kind === "requests") {
     const { data, error } = await db
       .from("workspace_support")

@@ -28,6 +28,8 @@ export type CallRow = {
 }
 
 export type WorkspaceView = {
+  waiting?: number
+  latest?: string
   previewExit?: string
   access: { kind: "demo"; ends: string; review: boolean } | { kind: "trial"; ends: string } | { kind: "production" }
   base: string

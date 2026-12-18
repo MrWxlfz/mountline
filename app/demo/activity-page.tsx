@@ -2,7 +2,7 @@ import { notFound } from "next/navigation"
 import { requireDemoAdmin } from "@/lib/auth/admin"
 import { consoleActivity, listProfiles } from "@/lib/demo/store"
 import { maskLast4 } from "@/lib/demo/phones"
-import { customerStorage, customerActivity, customerDirectory } from "@/lib/console/customers"
+import { customerEnabled, customerStorage, customerActivity, customerDirectory } from "@/lib/console/customers"
 import { Activity, type ActivityItem } from "@/components/demo/activity"
 import { DemoShell } from "@/components/demo/shell"
 
@@ -31,7 +31,7 @@ export async function ActivityPage({ kind, searchParams }: ActivityProps & { kin
   if (!Number.isInteger(page) || page < 1 || page > 100000) notFound()
   const isCustomer = scope === "production" || scope === "trial"
   const offline = isCustomer && customerStorage() === "offline"
-  const customers = isCustomer && customerStorage() === "staging"
+  const customers = isCustomer && customerEnabled()
     ? (await customerDirectory()).filter((workspace) => workspace.lifecycle !== "draft")
     : []
   const demos = !isCustomer ? await listProfiles() : null

@@ -33,7 +33,7 @@ export function WorkspaceFrame({ view, children, update }: { view: WorkspaceView
   const [notice, notify] = useState<{ call: CallRow; completed: boolean } | null>(null)
   const [error, setError] = useState("")
   const done = (call: CallRow) => !call.simulated && view.doneIds.includes(call.id)
-  const badge = view.callbacks.length
+  const badge = view.waiting ?? view.callbacks.length
   const { base, owner } = view
   const name = owner || view.shop
   const initials = name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join("")

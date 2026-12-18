@@ -29,6 +29,7 @@ export default function proxy(request: NextRequest, event: NextFetchEvent) {
   if (demoFixtureEnabled()) return demoHeaders(NextResponse.next())
   if (isolatedRuntime()) {
     const path = request.nextUrl.pathname
+    if (path === "/api/customer/retell") return demoHeaders(NextResponse.next())
     if (/^\/api(?:\/|$)/.test(path)) {
       return demoHeaders(NextResponse.json({ error: "Live integrations are disabled in preview." }, { status: 503 }))
     }

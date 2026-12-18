@@ -1,6 +1,7 @@
 "use client"
 
 import { useRef, useState, type KeyboardEvent } from "react"
+import { useRouter } from "next/navigation"
 import { CircleCheck, Inbox, Search, X } from "lucide-react"
 import { appCopy as copy } from "@/content/app"
 import type { CallRow, WorkspaceView } from "@/lib/workspaces/model"
@@ -25,6 +26,7 @@ function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
 
 export function CallsView({ view, filter: initial, deepId }: { view: WorkspaceView; filter: Filter; deepId?: string }) {
   const { select, selected, sheet, clear, modal } = useCallSelection(view, false, deepId)
+  const router=useRouter()
   const [filter, setFilter] = useState(initial)
   const [search, setSearch] = useState("")
   const field = useRef<HTMLInputElement>(null)
@@ -52,8 +54,8 @@ export function CallsView({ view, filter: initial, deepId }: { view: WorkspaceVi
         </div>
         <div className="callFilters" role="group" aria-label="Filter calls">
           {(["all", "callback", "done"] as const).map(key => <button key={key} aria-pressed={filter === key}
-            onClick={() => { setFilter(key); clear() }}>
-            {copy.filters[key]}{key === "callback" && view.callbacks.length > 0 && <span>{view.callbacks.length}</span>}
+            onClick={() => { if (!demo) {router.push(view.base+"/calls?filter="+key);return} setFilter(key); clear() }}>
+            {copy.filters[key]}{key === "callback" && (view.waiting??view.callbacks.length) > 0 && <span>{view.waiting??view.callbacks.length}</span>}
           </button>)}
         </div>
         <div className="callList" role="group" aria-label={copy.tabs.calls} onKeyDown={moveFocus}>

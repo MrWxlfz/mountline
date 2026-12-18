@@ -40,7 +40,7 @@ export function ConsoleFrame({ children, crumbs, environment }: FrameProps) {
   const mode = environment === "Local review" ? "local" : "clerk"
   const dialog = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState(false)
-  const active = links.find(([to]) => path === to)?.[0] ?? "/demo"
+  const active = links.find(([to]) => path === to || (to !== "/demo" && path.startsWith(to + "/")))?.[0] ?? "/demo"
   const navigation = (
     <div className="mc-nav">
       <Link href="/demo" className="mc-logo" aria-label="Mountline Console" onClick={() => dialog.current?.close()}>

@@ -393,19 +393,7 @@ export async function setDialIn(sessionId: string, active: boolean, actor: strin
   }
   if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
   const supabase = client()
-  if (active) {
-    const target = await supabase.from("demo_sessions").select("id").eq("id",sessionId).is("ended_at",null).maybeSingle()
-    if (target.error || !target.data) return {ok:false,reason:"not_found",error:"That session is closed. Reopen the demo before assigning it."}
-    const cleared = await supabase.from("demo_sessions").update({ dial_in_active: false, dial_in_expires_at: null }).eq("dial_in_active", true).neq("id",sessionId)
-    if (cleared.error) return failure(cleared.error,"Couldn’t release the previous assignment. Refresh the shared line and try again.")
-  }
-  const { data, error } = await supabase
-    .from("demo_sessions")
-    .update({ dial_in_active: active, dial_in_expires_at: expires })
-    .eq("id", sessionId)
-    .is("ended_at", null)
-    .select("*")
-    .maybeSingle()
+  const { data, error } = await supabase.rpc("demo_assign",{sid:sessionId,enabled:active}).single<Record<string,unknown>>()
   if (error) return failure(error, active ? "Assignment could not be confirmed. Refresh the directory and reassign the previous demo if the line is empty." : "Could not release the line. Refresh and try again.")
   if (!data) return { ok: false, reason: "not_found", error: "That session doesn't exist." }
   void audit(actor, active ? "dial_in.on" : "dial_in.off", data.profile_id as string, null)
@@ -745,17 +733,9 @@ export async function issueOwnerAccess(profileId: string, actor: string): Promis
     const saved = await supabase.from("demo_profiles").update({ slug }).eq("id", profileId).is("slug", null)
     if (saved.error) return failure(saved.error, "Couldn't create the owner link.")
   }
-  const revoked = await supabase
-    .from("demo_owner_access")
-    .update({ revoked_at: new Date().toISOString() })
-    .eq("profile_id", profileId)
-    .is("revoked_at", null)
-  if (revoked.error) return failure(revoked.error, "Couldn't replace the old code.")
-  const { data, error } = await supabase
-    .from("demo_owner_access")
-    .insert({ profile_id: profileId, code_hash: codeHash, token_hash: tokenHash, expires_at: expiresAt, created_by: actor })
-    .select("*")
-    .single()
+  const { data, error } = await supabase.rpc("demo_rotate",{
+    pid:profileId, actor, code:codeHash, digest:tokenHash, expiry:expiresAt
+  }).single<Record<string,unknown>>()
   if (error) return failure(error, "Couldn't create owner access.")
   void audit(actor, "owner.access.create", profileId, { expires_at: expiresAt })
   const resolved = current.data.slug || slug
@@ -843,11 +823,7 @@ export async function revokeOwnerAccess(profileId: string, actor: string): Promi
     return { ok: true, data: { revoked: true } }
   }
   if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
-  const { error } = await client()
-    .from("demo_owner_access")
-    .update({ revoked_at: new Date().toISOString() })
-    .eq("profile_id", profileId)
-    .is("revoked_at", null)
+  const { error } = await client().rpc("demo_rotate",{pid:profileId,actor,code:null,digest:null,expiry:null})
   if (error) return failure(error, "Couldn't turn off that link.")
   void audit(actor, "owner.access.revoke", profileId, null)
   return { ok: true, data: { revoked: true } }

@@ -28,14 +28,14 @@ export function StatusCard({ view, compact = false }: { view: WorkspaceView; com
         const body = await response.json()
         if (!controller.signal.aborted) {
           setPresence(body.presence ?? null)
-          if (Boolean(body.live) !== Boolean(view.live)) router.refresh()
+          if ((view.access.kind!=="demo" && body.latest!==view.latest) || Boolean(body.live) !== Boolean(view.live)) router.refresh()
         }
       } catch { if (!controller.signal.aborted) setPresence(null) }
       finally { if (!controller.signal.aborted) timer = setTimeout(tick, 3000) }
     }
     void tick()
     return () => { controller.abort(); clearTimeout(timer) }
-  }, [url, view.live, view.base, view.previewExit, router])
+  }, [url, view.live, view.base, view.previewExit, view.latest,view.access.kind,router])
   const active = presence?.state === "answering" || presence?.state === "call"
   const label = <><span className="stateLight" data-paused={!active} />{presence?.label || appCopy.statusError}</>
   return <Link href={view.previewExit ?? view.base + "/receptionist"} className={compact ? "lineStatus" : "samState"} aria-live="polite" title={presence?.detail}>

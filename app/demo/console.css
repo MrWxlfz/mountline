@@ -1244,3 +1244,17 @@
  .mc-loading div:empty {animation:mc-pulse 1.2s ease-in-out infinite alternate}
  @keyframes mc-pulse {to {opacity:.5}}
 }
+
+.mc .customer-setup, .mc .customer-setup .dp-stack { align-items: start; align-content: start; }
+.mc .customer-setup .mc-detail {
+  min-height: 0;
+  max-height: none;
+  overflow: visible;
+  width: 100%;
+  align-items: stretch;
+  gap: var(--space-3);
+}
+.mc .customer-setup .mc-detail :is(label, .dp-actions, p) { margin-block: var(--space-1); }
+.mc .customer-setup .mc-detail :is(textarea,input) { width:100%; min-width:0; }
+.mc .customer-setup .mc-detail > * { min-width:0; }
+.mc .customer-setup .dp-stack { width:100%; }

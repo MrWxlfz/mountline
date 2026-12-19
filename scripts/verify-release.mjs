@@ -209,6 +209,8 @@ try {
   assert.equal(local.counts.mail, 1)
   assert.equal(local.counts.transient, 0)
   assert.equal((await local.db.query("select attempts from workspace_alerts")).rows[0].attempts, 2)
+  // Older records and partial provider results can have no outcome.
+  await local.db.query("update workspace_calls set outcome=null where vendor_call_id='call_test'")
   step = "callback"
   await o.goto("/w/cedar-test/calls")
   await o
@@ -269,7 +271,6 @@ try {
   await confirm("Issue invitation", /New invitation ready/)
   const paid = await field("Private invitation").inputValue()
   step = "open paid invitation"
-  await o.goto("about:blank")
   await o.goto(paid)
   await btn("Accept invitation", o).click()
   step = "password enrollment"
@@ -285,7 +286,6 @@ try {
   await btn("Sign out", o).click()
   await o.getByLabel("Backup code").waitFor()
   step = "open paid invitation"
-  await o.goto("about:blank")
   await o.goto(paid)
   await btn("Accept invitation", o).click()
   await o
@@ -304,6 +304,12 @@ try {
   await confirm("Verify and apply", /Verification failed/)
   await reject("unavailable")
   local.counts.fail = false
+  local.counts.fallback = true
+  await p.reload()
+  await confirm("Verify and apply", /Verification failed/)
+  await reject("unsafe-fallback")
+  local.counts.fallback = false
+  await p.reload()
   await confirm("Verify and apply", /Provider configuration verified/)
   await confirm("Suspend", /Workspace updated/)
   step = "suspended"
@@ -314,7 +320,7 @@ try {
     true,
   )
   console.log(
-    "PASS · customer provisioning, verification failure and recovery, invitation, signed webhook, SMTP capture, callback, reopening, operator review and suspension",
+    "PASS · provisioning, fallback rejection, renewal, replay, signed webhook, SMTP retry, incomplete outcomes, callbacks and suspension",
   )
 } catch (error) {
   console.error(

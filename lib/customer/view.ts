@@ -8,10 +8,10 @@ import type { Settings } from "./runtime"
 type RecordRow = {
   id: string
   started_at: string
-  duration_ms: number
+  duration_ms: number | null
   callback_evidence?: { number?: string; name?: string }
   caller_last4: string | null
-  outcome: string
+  outcome: string | null
   summary: string | null
   callback_state: string
   transcript: CallRow["transcript"]
@@ -65,7 +65,7 @@ export function workspace(s: Snapshot, slug: string, pending?: Snapshot): Worksp
       at: at.toLocaleString("en-US", { timeZone: s.zone }),
       day: at.toLocaleDateString("en-US", { timeZone: s.zone, month: "short", day: "numeric" }),
       time: at.toLocaleTimeString("en-US", { timeZone: s.zone, hour: "numeric", minute: "2-digit" }),
-      outcome: row.outcome.replaceAll("_", " "),
+      outcome: row.outcome?.replaceAll("_", " ") || "No outcome",
       kind: row.callback_state === "none" ? "answered" : "message",
       callbackDisplay: dial || maskLast4(row.caller_last4),
       callbackTel: dial ? "tel:" + dial : null,

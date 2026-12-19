@@ -111,18 +111,20 @@ export function Entry({ slug }: { slug: string }) {
                   ? "Accept invitation"
                   : "Continue"}
         </button>
-        <button
-          type="button"
-          className="btn light"
-          disabled={busy}
-          onClick={() => {
-            set("")
-            fail(false)
-            switchMode(mode === "password" ? "invite" : "password")
-          }}
-        >
-          {mode === "password" ? "Use a backup code" : "Sign in with a password"}
-        </button>
+        {(mode !== "setup" || error) && (
+          <button
+            type="button"
+            className="btn light"
+            disabled={busy}
+            onClick={() => {
+              set("")
+              fail(false)
+              switchMode(mode === "password" ? "invite" : "password")
+            }}
+          >
+            {mode === "password" ? "Use a backup code" : "Sign in with a password"}
+          </button>
+        )}
       </form>
     </IdentityFrame>
   )

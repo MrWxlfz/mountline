@@ -8,15 +8,14 @@ import { rpc } from "./runtime"
 
 // A lost final SMTP response may mean the message was accepted. Never retry it.
 function classify(error: unknown) {
-  const { responseCode, code, command } = (error || {}) as {
+  const { responseCode, code } = (error || {}) as {
     responseCode?: number
     code?: string
-    command?: string
   }
   if (responseCode && responseCode >= 400 && responseCode < 500) return "transient"
   if (code === "EAUTH") return "configuration"
   if (responseCode && responseCode >= 500) return "failed"
-  if (command === "CONN" || code === "EDNS" || code === "ECONNECTION") return "transient"
+  if (code === "EDNS" || code === "ECONNREFUSED") return "transient"
   return "unknown"
 }
 

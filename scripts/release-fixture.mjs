@@ -88,6 +88,7 @@ export async function fixture() {
         if (body) {
           if (line !== ".") continue
           counts.mail++
+          if (counts.disconnect) return socket.destroy()
           body = false
         }
         if (line === "DATA" && counts.transient) {

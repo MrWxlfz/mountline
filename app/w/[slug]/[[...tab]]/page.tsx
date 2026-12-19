@@ -15,7 +15,7 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ slug: string; tab?: string[] }>
-  searchParams: Promise<{ filter?: string; before?: string }>
+  searchParams: Promise<{ filter?: string; before?: string; invite?: string }>
 }) {
   const { slug, tab } = await params,
     part = tab?.join("/") ?? ""
@@ -27,6 +27,8 @@ export default async function Page({
   )
     notFound()
   const q = await searchParams
+  // The marker forces navigation from an already open workspace. Secrets stay in the fragment.
+  if (q.invite === "1") return <Entry slug={slug} />
   const filter = part === "calls" && (q.filter === "callback" || q.filter === "done") ? q.filter : "all"
   const before = part === "calls" && z.string().uuid().safeParse(q.before).success ? q.before : null
   const data: Snapshot | null = await owner(slug, "read", { filter, before })

@@ -142,6 +142,7 @@ try {
   )
   await btn("Accept invitation", o).waitFor()
   assert.equal(new URL(o.url()).hash.length, 0)
+  assert.equal(new URL(o.url()).search, "")
   await btn("Accept invitation", o).click()
   await o.getByRole("heading", { name: "Welcome back" }).waitFor()
   await take("empty", o)
@@ -285,7 +286,7 @@ try {
   step = "sign out"
   await btn("Sign out", o).click()
   await o.getByLabel("Backup code").waitFor()
-  step = "open paid invitation"
+  step = "replay paid invitation"
   await o.goto(paid)
   await btn("Accept invitation", o).click()
   await o
@@ -300,6 +301,33 @@ try {
   await btn("Sign in", o).click()
   await o.getByRole("heading", { name: "Welcome back" }).waitFor()
   await p.reload()
+  step = "ambiguous SMTP response"
+  await o.goto("/w/cedar-test/settings")
+  await btn("Turn on email", o).click()
+  await o.getByText("Notification preference saved.").waitFor()
+  local.counts.disconnect = true
+  const call_id = "call_uncertain"
+  assert.ok(
+    (await (await post({ ...admission, call_inbound: { ...call, call_id } })).json()).call_inbound
+      .override_agent_id,
+  )
+  const uncertain = { ...event, call: { ...event.call, call_id } }
+  assert.equal((await post(uncertain)).status, 204)
+  let delivery
+  for (let i = 0; i < 100; i++) {
+    delivery = (
+      await local.db.query(
+        "select state,attempts from workspace_alerts a join workspace_calls c on c.id=a.call_id where vendor_call_id='call_uncertain'",
+      )
+    ).rows[0]
+    if (delivery?.state === "unknown") break
+    await o.waitForTimeout(100)
+  }
+  assert.deepEqual(delivery, { state: "unknown", attempts: 1 })
+  assert.equal((await post(uncertain)).status, 204)
+  await p.reload()
+  await p.getByText(/Delivery uncertain/).waitFor()
+  assert.equal(local.counts.mail, 2)
   local.counts.fail = true
   await confirm("Verify and apply", /Verification failed/)
   await reject("unavailable")

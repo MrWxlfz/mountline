@@ -71,7 +71,7 @@ export function Manage({ row, detail, staging }: { row: Customer; detail: Detail
         }
         if (op === "save") mark(false)
         if (result.issued)
-          issue({ ...result.issued, link: location.origin + "/w/" + row.slug + "#" + result.issued.token })
+          issue({ ...result.issued, link: location.origin + "/w/" + row.slug + "?invite=1#" + result.issued.token })
         else if (["revoke", "production", "suspend", "archive"].includes(op)) issue(null)
         tell(result.message || "Saved.")
       } catch {

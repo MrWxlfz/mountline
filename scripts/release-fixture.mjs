@@ -13,6 +13,7 @@ export async function fixture() {
     customer_owner: ["address", "op", "args"],
     customer_detail: ["wid"],
     customer_event: ["op", "args"],
+    customer_pending: [],
     customer_delivery: ["cid", "op"],
     workspace_call_page: ["p_workspace", "p_audience", "p_before", "p_size"],
   }
@@ -83,7 +84,10 @@ export async function fixture() {
           counts.mail++
           body = false
         }
-        if (line === "DATA") {
+        if (line === "DATA" && counts.transient) {
+          counts.transient--
+          socket.write("451 Temporary test rejection\r\n")
+        } else if (line === "DATA") {
           body = true
           socket.write("354 send\r\n")
         } else if (line === "QUIT") socket.end("221 bye\r\n")

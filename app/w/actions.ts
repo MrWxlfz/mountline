@@ -2,8 +2,8 @@
 import { owner, clear, exchange, settingsSchema } from "@/lib/customer/runtime"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
-export async function enter(slug: string, value: string) {
-  return typeof value === "string" && (await exchange(slug, value))
+export async function enter(slug: string, value: string, password = "") {
+  return typeof value === "string" && (await exchange(slug, value, password))
 }
 export async function leave(slug: string) {
   await clear(slug)

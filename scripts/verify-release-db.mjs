@@ -25,6 +25,8 @@ try {
     await db.exec("set role " + role)
     for (const expr of [
       "customer_owner('x','read','{}')",
+      "customer_pending()",
+      "customer_delivery(gen_random_uuid(),'claim')",
       "customer_event('admit','{}')",
       "customer_command(gen_random_uuid(),1,'a','trial','{}')",
       "demo_assign(gen_random_uuid(),true)",
@@ -82,6 +84,18 @@ try {
   const claim = () => scalar("customer_delivery($1,'claim')", alert)
   assert.equal(await claim(), "sink@example.invalid")
   assert.equal(await claim(), null)
+  const finish = (op) => scalar("customer_delivery($1,$2)", alert, op)
+  const due = async () => q("update workspace_alerts set retry_at=now() where call_id=$1", alert)
+  for (let i = 1; i <= 2; i++) {
+    assert.equal(await finish("transient"), "queued")
+    assert.equal(await claim(), null)
+    await due()
+    assert.deepEqual(await scalar("customer_pending()"), [alert])
+    assert.equal(await claim(), "sink@example.invalid")
+  }
+  assert.equal(await finish("transient"), "failed")
+  assert.equal(await claim(), null)
+  assert.equal((await scalar("customer_detail($1)", id)).alert.attempts, 3)
   await owner("callback", { ...session, id: alert, done: true })
   await event("ended", call)
   await event("analyzed", call)
@@ -89,6 +103,18 @@ try {
   assert.equal((await owner("read", session)).remaining, 100)
   await owner("callback", { ...session, id: alert, done: false })
   assert.equal((await owner("read", session)).rows[0].callback_state, "pending")
+  for (const op of ["unknown", "accepted", "opt-out"]) {
+    const vendor = "test-" + op
+    await event("admit", { vendor })
+    const a = await event("analyzed", { ...call, vendor })
+    assert.ok(a.alert)
+    if (op === "opt-out") await owner("alerts", { ...session, value: false })
+    else {
+      assert.ok(await scalar("customer_delivery($1,'claim')", a.alert))
+      await scalar("customer_delivery($1,$2)", a.alert, op)
+    }
+    assert.equal(await scalar("customer_delivery($1,'claim')", a.alert), null)
+  }
   await act("invite", { ...credentials, digest: "c".repeat(64) })
   assert.equal(await owner("read", session), null)
   const next = await owner("exchange", { digest: "c".repeat(64) })
@@ -104,6 +130,20 @@ try {
   assert.equal(await event("admit", { vendor: "expired" }), null)
   await act("production")
   assert.equal(await scalar("(select count(*)::int from workspace_call_page($1,'production'))", id), 0)
+  const digest = "e".repeat(64),
+    verifier = "s1:" + "f".repeat(32) + ":" + "2".repeat(64)
+  const paid = await act("invite", { ...credentials, digest })
+  assert.deepEqual(await owner("exchange", { digest }), { setup: true })
+  const enrolled = await owner("exchange", { digest, verifier })
+  assert.equal(enrolled.grant, paid.grant)
+  assert.equal(await owner("exchange", { digest, verifier }), null)
+  const login = () => owner("credential", { requester: "3".repeat(64) })
+  await q("update workspace_access set created_at=now()-interval '14 days' where id=$1", paid.grant)
+  assert.equal((await login()).verifier, verifier)
+  assert.ok(await owner("read", enrolled))
+  await act("revoke")
+  assert.equal(await login(), null)
+  assert.equal(await owner("read", enrolled), null)
   await act("suspend")
   assert.equal(await event("admit", { vendor: "last" }), null)
   await assert.rejects(act("trial", { days: 7, seconds: 300 }, v))

@@ -109,7 +109,10 @@ export async function customerDirectory(): Promise<Customer[]> {
           ? "Expired"
           : grant.audience !== row.lifecycle
             ? "Inactive"
-            : "Granted until " + new Date(grant.expires_at).toLocaleDateString("en-US", { timeZone: row.timezone })
+            : grant.expires_at === "infinity"
+              ? "Password set · access active"
+              : "Granted until " +
+                new Date(grant.expires_at).toLocaleDateString("en-US", { timeZone: row.timezone })
     return {
       ...row,
       configuration: {

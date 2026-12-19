@@ -11,6 +11,8 @@ export async function disposable() {
     "staging/customer-workspaces",
     "staging/release-candidate",
     "staging/demo-transactions",
+    "staging/owner-renewal",
+    "staging/alert-recovery",
   ]) {
     const sql = await readFile(new URL("../supabase/" + file + ".sql", import.meta.url), "utf8")
     try {

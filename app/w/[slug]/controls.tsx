@@ -10,39 +10,60 @@ import type { Snapshot } from "@/lib/customer/view"
 
 export function Entry({ slug }: { slug: string }) {
   const [token, set] = useState(""),
+    [mode, switchMode] = useState<"invite" | "setup" | "password">("invite"),
     [error, fail] = useState(false),
     [busy, start] = useTransition()
   useEffect(() => {
-    const raw = location.hash.slice(1)
-    if (raw) {
-      history.replaceState(null, "", location.pathname)
-      queueMicrotask(() => set(raw))
+    const capture = () => {
+      const raw = location.hash.slice(1)
+      if (raw) {
+        history.replaceState(null, "", location.pathname)
+        queueMicrotask(() => {
+          set(raw)
+          switchMode("invite")
+          fail(false)
+        })
+      }
     }
+    capture()
+    window.addEventListener("hashchange", capture)
+    return () => window.removeEventListener("hashchange", capture)
   }, [])
   return (
     <IdentityFrame>
-      <h1>Open your workspace</h1>
+      <h1>{mode === "setup" ? "Create a password" : "Open your workspace"}</h1>
       <p className="sub">
-        {token
-          ? "Continue with your private Mountline invitation."
-          : "Use your private invitation or enter the backup code from Mountline."}
+        {mode === "setup"
+          ? "Use at least 15 characters. Save this page and sign in here with your password next time."
+          : mode === "password"
+            ? "Enter the password you created for this workspace."
+            : token
+              ? "Continue with your private Mountline invitation."
+              : "Use your private invitation or enter the backup code from Mountline."}
       </p>
       <form
         method="post"
         className="fixtureEntry"
         onSubmit={(e) => {
           e.preventDefault()
-          const code = token || String(new FormData(e.currentTarget).get("code")).trim()
+          const form = new FormData(e.currentTarget)
+          const code = token || String(form.get("code") || "").trim()
+          const password = String(form.get("password") || "")
+          fail(false)
           start(async () => {
-            if (await enter(slug, code).catch(() => false)) location.replace("/w/" + slug)
+            const result = await enter(slug, code, password).catch(() => false)
+            if (result === "setup") {
+              set(code)
+              switchMode("setup")
+            } else if (result) location.replace("/w/" + slug)
             else {
               fail(true)
-              set("")
+              if (mode === "invite") set("")
             }
           })
         }}
       >
-        {!token && (
+        {mode === "invite" && !token && (
           <label>
             Backup code
             <input
@@ -55,9 +76,52 @@ export function Entry({ slug }: { slug: string }) {
             />
           </label>
         )}
-        {error && <p role="alert">Access unavailable. Check your code or request a new invitation.</p>}
+        {mode !== "invite" && <input hidden readOnly name="username" autoComplete="username" value={slug} />}
+        {mode !== "invite" && (
+          <label key={mode}>
+            {mode === "setup" ? "New password" : "Password"}
+            <input
+              className="fixtureEmail"
+              name="password"
+              type="password"
+              required
+              autoComplete={mode === "setup" ? "new-password" : "current-password"}
+              minLength={15}
+              maxLength={128}
+            />
+          </label>
+        )}
+        {error && (
+          <p role="alert">
+            {mode === "password"
+              ? "Sign-in failed. Check your password or try again in 15 minutes. Contact Mountline for a reset."
+              : mode === "setup"
+                ? "Check your password length and try again. If this invitation was used, sign in with your password."
+                : "Access unavailable. Check your code or request a new invitation."}
+          </p>
+        )}
         <button className="btn" disabled={busy}>
-          {busy ? "Checking…" : token ? "Accept invitation" : "Continue"}
+          {busy
+            ? "Checking…"
+            : mode === "setup"
+              ? "Save and sign in"
+              : mode === "password"
+                ? "Sign in"
+                : token
+                  ? "Accept invitation"
+                  : "Continue"}
+        </button>
+        <button
+          type="button"
+          className="btn light"
+          disabled={busy}
+          onClick={() => {
+            set("")
+            fail(false)
+            switchMode(mode === "password" ? "invite" : "password")
+          }}
+        >
+          {mode === "password" ? "Use a backup code" : "Sign in with a password"}
         </button>
       </form>
     </IdentityFrame>

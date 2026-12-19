@@ -1,3 +1,4 @@
+import { scheduleDelivery } from "@/lib/customer/mail"
 import { requireDemoAdmin } from "@/lib/auth/admin"
 import { customerEnabled, customerDirectory, customerStorage } from "@/lib/console/customers"
 import { rpc } from "@/lib/customer/runtime"
@@ -12,6 +13,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const row = (await customerDirectory()).find((c) => c.id === id)
   if (!row) notFound()
   const detail = await rpc("customer_detail", { wid: id })
+  scheduleDelivery()
   return (
     <DemoShell crumbs={[{ href: "/demo/businesses", label: "Businesses" }, { label: row.business_name }]}>
       <Manage row={row} detail={detail} staging={customerStorage() !== "production"} />

@@ -103,8 +103,12 @@ export async function verifyRoute(slug: string) {
   if (
     line.phone_number !== b.phone ||
     line.inbound_webhook_url !== webhook ||
-    line.inbound_agents?.length ||
-    line.outbound_agents?.length ||
+    !Array.isArray(line.inbound_agents) ||
+    line.inbound_agents.length ||
+    line.inbound_agent_id ||
+    line.outbound_agent_id ||
+    !Array.isArray(line.outbound_agents) ||
+    line.outbound_agents.length ||
     agent.agent_id !== b.agent ||
     agent.version !== b.version ||
     !agent.is_published ||

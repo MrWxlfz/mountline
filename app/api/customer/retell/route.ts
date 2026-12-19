@@ -2,7 +2,7 @@ import { z } from "zod"
 import { authorizeRetellWebhook } from "@/lib/demo/webhook"
 import { approvedNumber, inbound, providerKey } from "@/lib/customer/provider"
 import { rpc } from "@/lib/customer/runtime"
-import { deliver } from "@/lib/customer/mail"
+import { scheduleDelivery } from "@/lib/customer/mail"
 import { customerStorage } from "@/lib/console/customers"
 
 const reject = () => Response.json({ call_inbound: { reject: true } })
@@ -84,7 +84,7 @@ export async function POST(req: Request) {
   try {
     const result = await rpc("customer_event", { op: analyzed ? "analyzed" : "ended", args })
     if (!result) return new Response(null, { status: 403 })
-    if (result.alert) await deliver(result.alert)
+    scheduleDelivery(result.alert)
     return new Response(null, { status: 204 })
   } catch {
     return new Response(null, { status: 503 })

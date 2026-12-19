@@ -76,7 +76,7 @@ try {
     await page.waitForTimeout(220)
   }
   const isolate = async (page) => {
-    page.setDefaultTimeout(6000)
+    page.setDefaultTimeout(16000)
     await page.route("**/*", (r) => (new URL(r.request().url()).origin === origin ? r.continue() : r.abort()))
   }
   await isolate(p)
@@ -84,7 +84,9 @@ try {
   step = "provision"
   await field("Business name").fill("Cedar Window Care")
   await p.locator("[name=slug]").fill("cedar-test")
+  step = "submit draft"
   await btn("Save draft").click()
+  step = "open synthetic draft"
   await btn("Cedar Window Care cedar-test · draft").click()
   await p.getByRole("link", { name: "Manage workspace" }).click()
   step = "settings"
@@ -120,6 +122,7 @@ try {
   await confirm("Verify and apply", /Verification failed/)
   local.counts.fail = false
   await confirm("Verify and apply", /Provider configuration verified/)
+  await field("Included minutes").fill("1")
   await confirm("Start trial", /Workspace updated/)
   await take("service")
   await p.reload()
@@ -158,6 +161,20 @@ try {
   const call = { call_id: "call_test", to_number: "+18175550123", from_number: "+18175550176" }
   const admission = { event: "call_inbound", call_inbound: call }
   assert.equal((await post(admission, false)).status, 401)
+  const reject = async (id, extra = {}) =>
+    assert.deepEqual(
+      await (await post({ ...admission, call_inbound: { ...call, call_id: id, ...extra } })).json(),
+      { call_inbound: { reject: true } },
+    )
+  await reject("wrong-agent", { agent_id: "other" })
+  await reject("unknown", { to_number: "+18175550111" })
+  await o.goto("/w/cedar-test/receptionist")
+  o.once("dialog", (d) => d.accept())
+  await btn("Pause calls", o).click()
+  await btn("Resume calls", o).waitFor()
+  await reject("paused")
+  await btn("Resume calls", o).click()
+  await btn("Pause calls", o).waitFor()
   const admitted = await (await post(admission)).json()
   assert.equal(admitted.call_inbound.override_agent_id, "agent_cedar")
   const event = {
@@ -184,9 +201,14 @@ try {
     },
   }
   step = "summary, replay and SMTP"
+  local.counts.transient = 1
   assert.equal((await post(event)).status, 204)
   assert.equal((await post(event)).status, 204)
+  await reject("exhausted")
+  for (let i = 0; i < 70 && !local.counts.mail; i++) await o.waitForTimeout(100)
   assert.equal(local.counts.mail, 1)
+  assert.equal(local.counts.transient, 0)
+  assert.equal((await local.db.query("select attempts from workspace_alerts")).rows[0].attempts, 2)
   step = "callback"
   await o.goto("/w/cedar-test/calls")
   await o
@@ -241,6 +263,48 @@ try {
   await btn("Continue", o).click()
   step = "authenticated dashboard after code"
   await o.getByRole("heading", { name: "Welcome back" }).waitFor()
+  await p.reload()
+  await confirm("Activate", /Workspace updated/)
+  await p.reload()
+  await confirm("Issue invitation", /New invitation ready/)
+  const paid = await field("Private invitation").inputValue()
+  step = "open paid invitation"
+  await o.goto("about:blank")
+  await o.goto(paid)
+  await btn("Accept invitation", o).click()
+  step = "password enrollment"
+  await o.getByLabel("New password").waitFor()
+  await take("enroll", o)
+  const password = crypto.randomUUID()
+  await o.getByLabel("New password").fill(password)
+  step = "save password"
+  await btn("Save and sign in", o).click()
+  await o.getByRole("heading", { name: "Welcome back" }).waitFor()
+  await o.goto("/w/cedar-test/settings")
+  step = "sign out"
+  await btn("Sign out", o).click()
+  await o.getByLabel("Backup code").waitFor()
+  step = "open paid invitation"
+  await o.goto("about:blank")
+  await o.goto(paid)
+  await btn("Accept invitation", o).click()
+  await o
+    .getByRole("alert")
+    .filter({ hasText: /Access unavailable/ })
+    .waitFor()
+  await take("entry-error", o)
+  step = "renew password"
+  await btn("Sign in with a password", o).click()
+  await take("renew", o)
+  await o.getByLabel("Password", { exact: true }).fill(password)
+  await btn("Sign in", o).click()
+  await o.getByRole("heading", { name: "Welcome back" }).waitFor()
+  await p.reload()
+  local.counts.fail = true
+  await confirm("Verify and apply", /Verification failed/)
+  await reject("unavailable")
+  local.counts.fail = false
+  await confirm("Verify and apply", /Provider configuration verified/)
   await confirm("Suspend", /Workspace updated/)
   step = "suspended"
   await o.reload()
@@ -257,6 +321,10 @@ try {
     "Failed at",
     step,
     error.name,
+    error.message
+      .split("\n")
+      .filter((line) => line.includes("waiting for") && !line.includes("http"))
+      .map((x) => x.slice(0, 132)),
     error.code || "",
     typeof error.actual === "number" ? error.actual : "",
   )

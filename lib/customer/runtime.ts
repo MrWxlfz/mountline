@@ -1,5 +1,5 @@
 import "server-only"
-import { createHmac, randomBytes } from "node:crypto"
+import { createHmac, randomBytes, scrypt, timingSafeEqual } from "node:crypto"
 import { cookies } from "next/headers"
 import { customerDb, customerEnabled, localAcceptance } from "@/lib/console/customers"
 import { readOwnerSession, signOwnerSession, resolveOwnerSecret, hashIp, clientIp } from "@/lib/demo/owner-access"
@@ -45,22 +45,57 @@ const cookie = "ml_customer"
 function options(slug: string) {
   return { httpOnly: true, sameSite: "lax" as const, secure: !localAcceptance(), path: "/w/" + slug }
 }
-export async function exchange(slug: string, value: string) {
+function derive(password: string, salt: string) {
+  return new Promise<Buffer>((resolve, reject) => {
+    scrypt(
+      password.normalize("NFC"),
+      salt,
+      32,
+      { N: 131072, r: 8, p: 1, maxmem: 160 * 1024 * 1024 },
+      (err, hash) => (err ? reject(err) : resolve(hash)),
+    )
+  })
+}
+
+export async function exchange(slug: string, value: string, password: string) {
   const secret = key()
   if (!secret || typeof slug !== "string" || !addressPattern.test(slug) || slug.length > 64) return false
+  if (
+    typeof password !== "string" ||
+    password.length > 128 ||
+    (password && Array.from(password.trim()).length < 15)
+  )
+    return false
   const h = await headers()
-  const args = INVITE_TOKEN_RE.test(value)
-    ? { digest: hashInviteToken(value) }
-    : /^[0-9a-f]{16}$/i.test(value)
-      ? {
-          code: codeHash(value.toLowerCase(), slug, secret),
-          requester: hashIp(clientIp(h.get("x-forwarded-for"), h.get("x-real-ip")), secret),
-        }
-      : null
-  if (!args) return false
-  const result = await rpc("customer_owner", { address: slug, op: "exchange", args })
-  if (!result) return false
-  const exp = Math.min(Date.parse(result.expires), Date.now() + 86400000)
+  const requester = hashIp(
+    clientIp(h.get("x-vercel-forwarded-for") || h.get("x-forwarded-for"), h.get("x-real-ip")),
+    secret,
+  )
+  const call = (op: string, args: object) => rpc("customer_owner", { address: slug, op, args })
+  let result
+  if (!value && password) {
+    result = await call("credential", { requester })
+    if (!result?.verifier) return false
+    const [, salt, saved] = result.verifier.split(":")
+    if (!timingSafeEqual(await derive(password, salt), Buffer.from(saved, "hex"))) return false
+  } else {
+    const args = INVITE_TOKEN_RE.test(value)
+      ? { digest: hashInviteToken(value) }
+      : /^[0-9a-f]{16}$/i.test(value)
+        ? { code: codeHash(value.toLowerCase(), slug, secret), requester }
+        : null
+    if (!args) return false
+    result = await call("exchange", args)
+    if (result?.setup) {
+      if (!password) return "setup" as const
+      const salt = randomBytes(16).toString("hex")
+      const verifier = "s1:" + salt + ":" + (await derive(password, salt)).toString("hex")
+      result = await call("exchange", { ...args, verifier })
+    }
+  }
+  if (!result?.workspace || !result.grant) return false
+  const day = Date.now() + 86400000
+  const exp = result.expires ? Math.min(Date.parse(result.expires), day) : day
   const token = signOwnerSession({ profileId: result.workspace, accessId: result.grant, slug, exp }, secret)
   ;(await cookies()).set(cookie, token, { ...options(slug), expires: new Date(exp) })
   return true

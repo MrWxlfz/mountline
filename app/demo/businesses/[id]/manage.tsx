@@ -18,7 +18,7 @@ type Detail = {
   enabled: boolean
   paused: boolean
   usage: number
-  alert: { state: string } | null
+  alert: { state: string; failure: string | null; attempts: number; retry: string | null } | null
 }
 const labels = {
   trial: "Start trial",
@@ -38,8 +38,8 @@ const explanations: Record<Action, string> = {
     "Open this dedicated route for production calls. Existing trial access will end. Issue a new invitation after activation.",
   suspend: "Stop new calls and revoke owner sessions immediately. Existing calls can finish.",
   archive: "Close this workspace permanently and keep its address reserved.",
-  invite: "Any earlier invitation and owner session will stop working. Share the new credentials privately.",
-  revoke: "The current invitation and all owner sessions will stop working.",
+  invite: "This replaces the current password, invitation and owner sessions. Share the new credentials privately.",
+  revoke: "The password, invitation and all owner sessions will stop working.",
   verify:
     "Check the dedicated resources and apply the saved revision to new eligible calls. A failed check blocks new calls.",
   retry: "Retry the most recent undelivered notification.",
@@ -87,7 +87,7 @@ export function Manage({ row, detail, staging }: { row: Customer; detail: Detail
         className={primary ? "dp-btn" : "dp-btn-line"}
         onClick={() => ask(op)}
       >
-        {op === "invite" && c?.access.startsWith("Granted")
+        {op === "invite" && (c?.access.startsWith("Granted") || c?.access.startsWith("Password"))
           ? "Replace invitation"
           : op === "trial" && row.trial_end
             ? "Resume trial"
@@ -237,6 +237,12 @@ export function Manage({ row, detail, staging }: { row: Customer; detail: Detail
           <section className="dp-card mc-detail dp-stack">
             <h2>Owner access</h2>
             <p>{c?.access}</p>
+            {state === "production" && (
+              <p className="mc-meta">
+                The link or backup code sets a password once. To reset it, verify the owner’s identity and replace
+                the invitation.
+              </p>
+            )}
             {issued && (
               <p className="mc-meta">
                 Expires {new Date(issued.expires).toLocaleString("en-US", { timeZone: row.timezone })} ·{" "}
@@ -289,7 +295,30 @@ export function Manage({ row, detail, staging }: { row: Customer; detail: Detail
                 ? "Accepted by mail server"
                 : detail.alert?.state || "No delivery attempts"}
             </p>
-            {detail.alert && ["failed", "queued"].includes(detail.alert.state) && button("retry")}
+            {detail.alert && (
+              <p className="mc-meta">
+                {detail.alert.attempts} of 3 attempts.{" "}
+                {detail.alert.state === "unknown"
+                  ? "Delivery uncertain. Check the mail log before contacting the owner."
+                  : detail.alert.state === "failed"
+                    ? detail.alert.attempts >= 3
+                      ? "Retries stopped. Check the mail log and contact the owner."
+                      : detail.alert.failure === "configuration"
+                        ? "Check mail credentials before retrying."
+                        : "Mail rejected. Check the recipient and mail log."
+                    : detail.alert.retry
+                      ? "Next retry at " +
+                        new Date(detail.alert.retry).toLocaleTimeString("en-US", { timeZone: row.timezone }) +
+                        " " +
+                        row.timezone
+                      : ""}
+              </p>
+            )}
+            {detail.alert &&
+              detail.alert.attempts < 3 &&
+              (detail.alert.failure === "configuration" ||
+                (detail.alert.state === "queued" && !detail.alert.retry)) &&
+              button("retry")}
           </section>
         </div>
       </div>

@@ -27,8 +27,6 @@ export async function fixture() {
         data = {
           phone_number: "+18175550123",
           inbound_webhook_url: url,
-          inbound_agents: null,
-          outbound_agents: [],
           inbound_fallback_enabled: Boolean(counts.fallback),
         }
       else if (path.startsWith("/get-agent/"))

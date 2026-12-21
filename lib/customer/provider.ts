@@ -105,10 +105,10 @@ export async function verifyRoute(slug: string) {
     line.inbound_webhook_url !== webhook ||
     line.inbound_fallback_enabled !== false ||
     line.fallback_number ||
-    (line.inbound_agents !== null && (!Array.isArray(line.inbound_agents) || line.inbound_agents.length)) ||
+    (line.inbound_agents != null && (!Array.isArray(line.inbound_agents) || line.inbound_agents.length)) ||
     line.inbound_agent_id ||
     line.outbound_agent_id ||
-    (line.outbound_agents !== null && (!Array.isArray(line.outbound_agents) || line.outbound_agents.length)) ||
+    (line.outbound_agents != null && (!Array.isArray(line.outbound_agents) || line.outbound_agents.length)) ||
     agent.agent_id !== b.agent ||
     agent.version !== b.version ||
     !agent.is_published ||

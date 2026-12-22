@@ -1,5 +1,6 @@
 "use client"
 
+import { Confirm } from "./confirm"
 import { useState, useTransition } from "react"
 import { revokeOwnerLink, shareOwnerLink } from "@/app/demo/actions"
 import { ownerAccessLabel } from "@/lib/demo/invite"
@@ -10,15 +11,14 @@ export function OwnerShare({
   slug,
   ownerAccess,
   nowIso,
-  invitePreview = null,
 }: {
   id: string
   shop: string
   slug: string | null
   ownerAccess: { expiresAt: string; revokedAt: string | null; hasInvite?: boolean } | null
   nowIso: string
-  invitePreview?: string | null
 }) {
+  const [confirm, ask] = useState<"Rotate"|"Revoke"|null>(null)
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
   const [copied, setCopied] = useState<"link" | "code" | null>(null)
@@ -27,7 +27,7 @@ export function OwnerShare({
   const parsedNow = Date.parse(nowIso)
   const now = Number.isFinite(parsedNow) ? parsedNow : 0
   const label = ownerAccessLabel(issued ? { expiresAt: issued.expiresAt, revokedAt: null } : access, now)
-  const link = issued?.link || (access && !access.revokedAt ? invitePreview : null)
+  const link = issued?.link
   const live = label.startsWith("Active")
 
   function issue() {
@@ -39,7 +39,7 @@ export function OwnerShare({
         setError(result.error)
         return
       }
-      setIssued({ code: result.code, link: result.link, expiresAt: result.expiresAt })
+      setIssued({ code: result.code, link: new URL(result.link, window.location.origin).href, expiresAt: result.expiresAt })
       setAccess({ expiresAt: result.expiresAt, revokedAt: null, hasInvite: true })
     })
   }
@@ -83,7 +83,8 @@ export function OwnerShare({
   return (
     <section data-owner-invite="">
       <h2>Owner link</h2>
-      <p className="dp-access">{label}{live && (issued || access?.hasInvite) ? " · invite link" : ""}</p>
+      <p className="dp-access" role="status">{label}{live && (issued || access?.hasInvite) ? " · invite link" : ""}</p>
+      {access && live && <p>Expires {new Intl.DateTimeFormat("en-US",{timeZone:"America/Chicago",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(access.expiresAt))} CT</p>}
       {link ? (
         <>
           <pre className="dp-invite">{link}</pre>
@@ -93,7 +94,7 @@ export function OwnerShare({
           </div>
         </>
       ) : (
-        <p>{live && slug ? `mountline.dev/o/${slug}` : "A link and a 6-digit code, good for 7 days."}</p>
+        <p>{live && slug ? `Owner sign-in · /o/${slug}. Rotate access to share a new link.` : "A link and a 6-digit code, good for 7 days."}</p>
       )}
       {issued ? (
         <>
@@ -103,10 +104,12 @@ export function OwnerShare({
         </>
       ) : null}
       <div className="dp-actions">
-        <button type="button" className="dp-btn-line" disabled={pending} onClick={issue}>{live || issued ? "Rotate link" : "Create link"}</button>
-        {live || issued ? <button type="button" className="dp-btn-line" disabled={pending} onClick={revoke}>Revoke</button> : null}
+        <button type="button" className="dp-btn-line" disabled={pending} onClick={()=>live ? ask("Rotate") : issue()}>{live || issued ? "Rotate link" : "Create link"}</button>
+        {live || issued ? <button type="button" className="dp-btn-line" disabled={pending} onClick={()=>ask("Revoke")}>Revoke</button> : null}
       </div>
-      {error ? <p className="dp-error">{error}</p> : null}
+      {confirm && <Confirm title={`${confirm} owner access?`} action={confirm+" link"} pending={pending} description={`The current link, passcode and signed-in sessions for ${shop} will stop working.`} cancel={()=>ask(null)} proceed={()=>{ask(null);if(confirm==="Revoke") revoke();else issue()}}/>}
+      {pending && <p role="status">Updating access…</p>}
+      {error ? <p role="alert" className="dp-error">{error}</p> : null}
     </section>
   )
 }

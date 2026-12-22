@@ -1,4 +1,5 @@
 import "server-only"
+import { isolatedRuntime } from "./isolation.ts"
 
 import { redirect } from "next/navigation"
 import { NextResponse } from "next/server"
@@ -55,6 +56,7 @@ export async function getNorthlineTeamAccess(
   }
 
   const { userId, verifiedEmails: emails } = identity
+  if (isolatedRuntime()) return { status: "forbidden", isSignedIn: true, isTeamMember: false, userId, emails }
 
   const supabase = createAdminClient()
 

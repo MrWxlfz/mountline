@@ -1,0 +1,80 @@
+.direction.uIdentity {
+  position: relative; isolation: isolate; display: grid; grid-template-rows: auto 1fr auto;
+  min-height: 100svh; min-height: 100dvh; overflow: clip; --id-border: light-dark(#370e411b,#f9eaff23);
+  background: light-dark(#fbf8fb,#0f0b15);
+}
+.uIdentity .ml-aurora { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.uIdentity .ml-aurora span { position: absolute; inset: 0; }
+.uIdentity .ml-aurora .a {
+  background: radial-gradient(ellipse 68% 87% at 16% 26%,light-dark(#d1b9fb,#663b91),transparent 76%),
+    radial-gradient(ellipse 59% 67% at 5% 99%,light-dark(#bdb3ef,#261449),transparent);
+}
+.uIdentity .ml-aurora .b {
+  background: radial-gradient(ellipse 68% 83% at 88% 91%,light-dark(#ffbbb4,#882e52),transparent 74%),
+    radial-gradient(ellipse 55% 63% at 72% 82%,light-dark(#f0add3,#6c1a54), transparent 86%);
+}
+.uIdentity .ml-aurora .c {
+  background: radial-gradient(ellipse 43% 48% at 49% 43%,light-dark(#fff7eea8,#0e041760),transparent),
+    linear-gradient(120deg,light-dark(#fffcf850,#150d2194),transparent 44% 63%,light-dark(#fffdff33,#18081a4d));
+}
+.uIdentity :is(header, footer) { display: flex; align-items: center; justify-content: space-between; padding-inline: max(5%,var(--gutter)); }
+.uIdentity header { padding-block: calc(25px + env(safe-area-inset-top)) 20px; }
+.uIdentity .appearance { background: light-dark(#ffffff70,#100c1b50); }
+.uIdentity .appearance button { color: var(--ink); }
+.uIdentity main { display: grid; place-items: center; padding: 30px var(--gutter) 40px; }
+.uIdentity .signCard {
+  width: min(100%,434px); padding: 42px 39px 32px; border-radius: 30px; text-align: center;
+  background: linear-gradient(160deg,light-dark(#fffefefc,#211a2afd),light-dark(#fffafafc,#19151dfc));
+  border: 1px solid light-dark(#ffffffd4,#ffffff21);
+  box-shadow: inset 0 1px 0 #ffffff12, 0 1px 3px #190f240e, 0 10px 30px -8px #300e3812, 0 32px 110px -18px #300f392d;
+}
+.uIdentity .idTile {
+  position: relative; display: grid; place-items: center; color: white; border-radius: 19px;
+  margin: auto auto 24px; width: 66px; height: 66px;
+  background: radial-gradient(ellipse at 21% 105%, #fb957f, transparent 42%), radial-gradient(ellipse at 8% 70%, #cb3f77, transparent 59%),linear-gradient(142deg,#a071d7,#6a3794 48%,#471348);
+  box-shadow: inset 0 2px 3px #ffffff4d, inset 0 -3px 3px #35052229, 0 0 0 1px #4820551c,0 9px 19px -7px #64144570;
+}
+.uIdentity .idTile .mark { width: 37px; height: auto; filter: drop-shadow(0 1px 2px #3b0c3730); }
+.uIdentity h1 { font-size: clamp(1.91rem,4vw,2.2rem); line-height: 1.13; font-weight: 550; letter-spacing: -.057em; }
+.uIdentity h1:focus { outline: none; }
+.uIdentity .signStep { animation: arrive .27s var(--curve); }
+.uIdentity .signStep > p { margin-top: 9px; font-size: 1rem; line-height: 1.5; color: var(--muted); letter-spacing: -.017em; text-wrap: pretty; }
+.uIdentity label { display: block; text-align: left; font-size: .89rem; letter-spacing: -.016em; font-weight: 535; margin: 30px 0 8px; }
+.uIdentity .addressField { color: var(--muted); display: flex; gap: 11px; align-items: center; padding-inline: 15px; height: 51px; background: light-dark(#fff,#17141b); border-radius: 13px; border: 1px solid var(--id-border); }
+.uIdentity .addressField input { color: var(--ink); flex: 1; min-width: 0; font-size: 1rem; letter-spacing: -.018em; background: transparent; outline: none; }
+.uIdentity .addressField:focus-within { box-shadow: 0 0 0 3px light-dark(#983de031,#cf93f453); border-color: var(--softInk); }
+.uIdentity .action {
+  background: linear-gradient(light-dark(#42334a,#fffafd),light-dark(#251b2c,#ebe5ee)); width: 100%; margin-top: 17px; border-radius: 13px;
+  box-shadow: inset 0 1px 0 #fff3,0 1px 3px #190c2c10,0 4px 10px #25062e13; min-height: 51px; font-size: 1rem;
+}
+.uIdentity .signStep small { display: block; margin: 24px auto 0; font-size: .895rem; letter-spacing: -.01em; line-height: 1.5; color: var(--muted); }
+.uIdentity .textLink { margin-top: 16px; color: var(--muted); font-size: .9rem; }
+.uIdentity .textLink:hover svg { transform: translateX(-3px); }
+.uIdentity .codeHint { margin: 24px 0 14px; display: flex; align-items: center; justify-content: center; gap: 9px; color: var(--muted); font-size: .89rem; }
+.uIdentity .codeHint strong { font: 550 .98rem/1.3 var(--mono); color: var(--softInk); letter-spacing: .08em; user-select: all; }
+.uIdentity .passcode { display: grid; position: relative; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 8px; }
+.uIdentity .passcode span { display: grid; place-items: center; border: 1px solid var(--id-border); background: light-dark(#fff,#16131d); border-radius: 11px; height: 58px; font-size: 1.35rem; font-weight: 530; font-variant-numeric: tabular-nums; }
+.uIdentity .passcode:focus-within [data-next=true] { box-shadow: 0 0 0 3px light-dark(#7e2bb220,#cd98e435); border-color: var(--softInk); }
+.uIdentity .passcode input { position: absolute; inset: 0; width: 100%; height: 100%; font-size: 16px; opacity: 0; cursor: text; }
+.uIdentity .passcode[data-error=true] span { border-color: var(--wine); }
+.uIdentity .signStep #codeError { color: var(--wine); font-size: .9rem; }
+.uIdentity footer { font-size: .91rem; font-weight: 485; padding-block: 20px calc(env(safe-area-inset-bottom) + 25px); }
+.uIdentity footer a { display: flex; align-items: center; min-height: 44px; gap: 7px; }
+.uIdentity footer a:hover { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 550px) {
+  .direction.uIdentity { --gutter: 18px; }
+  .uIdentity header { padding-block: calc(14px + env(safe-area-inset-top)) 10px; }
+  .uIdentity .appearance button { min-width: 36px; }
+  .uIdentity .signCard { padding: 34px 24px 28px; border-radius: 25px; }
+  .uIdentity .passcode { gap: 5px; }
+  .uIdentity .passcode span { height: 50px; }
+  .uIdentity footer { padding-block: 10px calc(env(safe-area-inset-bottom) + 14px); font-size: .875rem; }
+  .uIdentity main { padding-block: 25px; grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 360px) {
+  .direction.uIdentity { --gutter: 13px; }
+  .uIdentity .signCard { padding-inline: 17px; }
+  .uIdentity .appearance button { min-width: 33px; padding: 0 5px; }
+  .uIdentity .addressField { padding-inline: 10px; gap: 7px; }
+  .uIdentity .addressField input { font-size: .93rem; }
+}

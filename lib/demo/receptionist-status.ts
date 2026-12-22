@@ -2,13 +2,7 @@ import { formatClock, type DayHours, type DayId } from "./hours.ts"
 
 export type PresenceState = "answering" | "call" | "paused" | "off" | "unset"
 
-export type Presence = {
-  state: PresenceState
-  label: string
-  detail: string
-  /** Demo line is the shared Mountline number. A dedicated business line would be "line". */
-  scope: "demo" | "line" | "none"
-}
+export type Presence = import("../workspaces/model.ts").ReceptionistPresence
 
 const weekday: Record<string, DayId> = {
   Mon: "mon",

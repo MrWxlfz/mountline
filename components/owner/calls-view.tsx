@@ -1,100 +1,75 @@
-import { appCopy } from "@/content/app"
-import { EmptyState } from "@/components/system/feedback"
+"use client"
+
+import { useRef, useState, type KeyboardEvent } from "react"
+import { useRouter } from "next/navigation"
+import { CircleCheck, Inbox, Search, X } from "lucide-react"
+import { appCopy as copy } from "@/content/app"
+import type { CallRow, WorkspaceView } from "@/lib/workspaces/model"
 import { CallsError } from "./calls-error"
-import type { CallRow, OwnerView } from "@/lib/demo/owner-view"
-import { CallRows } from "./call-row"
-import { DoneControl } from "./done-control"
-import { DescriptionList } from "@/components/system/list"
-import Link from "next/link"
+import { CallItem } from "./call-row"
+import { CallReader } from "./call-reader"
+import { useCallSelection } from "./selection"
+import { StatusCard } from "./status-card"
+import { workspaceLabel } from "./workspace-frame"
 
-export function CallsView({ view, filter }: { view: OwnerView; filter: "callback" | "all" }) {
-  const real = filter === "callback"
-    ? view.callbacks
-    : [...view.callbacks, ...view.recent].filter((call, index, list) => list.findIndex((item) => item.id === call.id) === index)
-  const allReal = dedupe([...view.callbacks, ...view.recent])
-  const shown = filter === "all" ? allReal : view.callbacks
-  return (
-    <>
-      <header className="app-title">
-        <h1 className="t-title-1">{appCopy.tabs.calls}</h1>
-        <div className="seg" role="radiogroup" aria-label="Which calls">
-          <Link href={`/o/${view.slug}/calls?filter=callback`} className="t-label" data-on={filter === "callback" ? "true" : "false"} aria-current={filter === "callback" ? "page" : undefined}>{appCopy.callBack}</Link>
-          <Link href={`/o/${view.slug}/calls?filter=all`} className="t-label" data-on={filter === "all" ? "true" : "false"} aria-current={filter === "all" ? "page" : undefined}>{appCopy.all}</Link>
+type Filter = keyof typeof copy.filters
+
+function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
+  if (!["ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return
+  const nodes = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button.callItem"))
+  const position = nodes.indexOf(event.target as HTMLButtonElement)
+  if (position < 0) return
+  event.preventDefault()
+  const next = event.key === "Home" ? 0 : event.key === "End" ? nodes.length - 1 : position + (event.key === "ArrowDown" ? 1 : -1)
+  nodes[next]?.focus()
+}
+
+export function CallsView({ view, filter: initial, deepId }: { view: WorkspaceView; filter: Filter; deepId?: string }) {
+  const { select, selected, sheet, clear, modal } = useCallSelection(view, false, deepId)
+  const router=useRouter()
+  const [filter, setFilter] = useState(initial)
+  const [search, setSearch] = useState("")
+  const field = useRef<HTMLInputElement>(null)
+  const query = search.trim().toLocaleLowerCase()
+  const matches = (call: CallRow) => [call.caller, call.reason, call.summary, call.callbackDisplay, call.address, call.bestTime]
+    .some(value => value.toLocaleLowerCase().includes(query))
+  const calls = (filter === "callback" ? view.callbacks : filter === "done" ? view.calls.filter(c => view.doneIds.includes(c.id)) : view.calls).filter(matches)
+  const demo = view.access.kind === "demo"
+  const examples = demo && filter === "all" ? view.examples.filter(matches) : []
+  const current = selected && [...calls, ...examples].some(call => call.id === selected.id) ? selected : calls[0] || examples[0]
+  const empty = query ? copy.noMatches : filter === "done" ? copy.noCompleted : filter === "callback" ? copy.caughtUp : copy.noCallsTitle
+  const row = (call: CallRow) => <CallItem key={call.id} call={call} select={select} selected={!modal && current?.id === call.id} />
+  return <div className="workDesk">
+    <div className="deskTitle">
+      <div><p><span>{workspaceLabel(view)}</span><span>{view.shop}</span></p><h1>{copy.inbox}</h1></div>
+      <StatusCard compact view={view} />
+    </div>
+    {view.callsError ? <CallsError /> : <div className="workSplit">
+      <section aria-label={copy.tabs.calls}>
+        <div className="callSearch">
+          <Search size={17} />
+          <input ref={field} aria-label={copy.search} placeholder={copy.search} value={search}
+            onChange={event => { setSearch(event.target.value); clear() }} />
+          {search && <button aria-label={copy.clear} onClick={() => { setSearch(""); clear(); field.current?.focus() }}><X size={17} /></button>}
         </div>
-      </header>
-      {view.callsError ? <CallsError /> : null}
-      {!view.callsError && shown.length === 0 ? (
-        <EmptyState
-          title={filter === "callback" ? appCopy.caughtUp : appCopy.noCallsTitle}
-          body={filter === "callback" ? undefined : appCopy.noCallsBody}
-        />
-      ) : null}
-      {group(shown).map((group) => (
-        <section className="group" key={group.day}>
-          <h2 className="t-footnote group-label">{group.day}</h2>
-          <CallRows slug={view.slug} calls={group.calls} showDone={filter === "callback"} />
-        </section>
-      ))}
-      {view.examples.length > 0 ? (
-        <section className="group">
-          <h2 className="t-footnote group-label">{appCopy.examples}</h2>
-          <CallRows slug={view.slug} calls={view.examples} exampleGroup />
-          <p className="list-footer t-footnote tone-secondary">{appCopy.examplesFooter}</p>
-        </section>
-      ) : null}
-      <span className="sr">{real.length}</span>
-    </>
-  )
-}
-
-function dedupe(calls: CallRow[]) {
-  return calls.filter((call, index, list) => list.findIndex((item) => item.id === call.id) === index)
-}
-
-function group(calls: CallRow[]) {
-  const groups: { day: string; calls: CallRow[] }[] = []
-  for (const call of calls) {
-    const last = groups.at(-1)
-    if (!last || last.day !== call.day) groups.push({ day: call.day, calls: [call] })
-    else last.calls.push(call)
-  }
-  return groups
-}
-
-export function CallDetail({ view, call }: { view: OwnerView; call: CallRow }) {
-  const done = view.doneIds.includes(call.id)
-  return (
-    <>
-      <header className="app-title">
-        <Link className="t-label" href={`/o/${view.slug}/calls`}>{appCopy.back}</Link>
-        <h1 className="t-title-1">{call.caller}</h1>
-        {call.simulated ? <p className="t-footnote tone-secondary">{appCopy.example}. {call.fictional ? appCopy.fictionalNumber : ""}</p> : null}
-      </header>
-      <section className="group">
-        <div className="list">
-          <DescriptionList items={[
-            { term: "Reason", detail: call.reason },
-            { term: "Callback", detail: call.callbackDisplay },
-            { term: "Best time", detail: call.bestTime || "—" },
-            { term: "Outcome", detail: call.outcome },
-            { term: "Time", detail: `${call.day}, ${call.time}` },
-            { term: "Duration", detail: call.duration || "—" },
-          ]} />
+        <div className="callFilters" role="group" aria-label="Filter calls">
+          {(["all", "callback", "done"] as const).map(key => <button key={key} aria-pressed={filter === key}
+            onClick={() => { if (!demo) {router.push(view.base+"/calls?filter="+key);return} setFilter(key); clear() }}>
+            {copy.filters[key]}{key === "callback" && (view.waiting??view.callbacks.length) > 0 && <span>{view.waiting??view.callbacks.length}</span>}
+          </button>)}
+        </div>
+        <div className="callList" role="group" aria-label={copy.tabs.calls} onKeyDown={moveFocus}>
+          {calls.map(row)}
+          {!calls.length && (examples.length === 0 || !query) && <div className="allDone" role="status">
+            {query ? <Search /> : filter === "callback" ? <CircleCheck /> : <Inbox />}{empty}
+          </div>}
+          {examples.length > 0 && <><h2 className="exampleHeading">{copy.fictional}</h2>{examples.map(row)}</>}
         </div>
       </section>
-      <div className="hero-actions">
-        {call.callbackTel && !call.simulated && !call.fictional ? <a className="btn" data-variant="primary" data-size="lg" href={call.callbackTel}>{appCopy.callBack}</a> : <p className="t-footnote tone-secondary">{call.simulated || call.fictional ? appCopy.fictionalCall : appCopy.numberMissing}</p>}
-        {!call.simulated ? <DoneControl slug={view.slug} id={call.id} done={done} /> : null}
-      </div>
-      <details className="group">
-        <summary className="t-label">{appCopy.transcript}</summary>
-        <div className="transcript">
-          {call.transcript.map((turn, index) => (
-            <p key={index} className="t-callout turn" data-role={turn.role}>{turn.role === "agent" ? "Sam" : call.caller}: {turn.text}</p>
-          ))}
-        </div>
-      </details>
-      <p className="t-footnote tone-secondary">{appCopy.noRecording}</p>
-    </>
-  )
+      <section aria-label={copy.detail} className="readingPane">
+        {current ? <CallReader key={current.id} call={current} demo={demo} /> : <div className="allDone"><Inbox />{copy.select}</div>}
+      </section>
+    </div>}
+    {sheet}
+  </div>
 }

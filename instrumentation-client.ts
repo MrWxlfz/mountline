@@ -1,3 +1,4 @@
+import { withoutWorkspaceData } from "./lib/workspaces/telemetry"
 // This file configures the initialization of Sentry on the client.
 // The added config here will be used whenever a users loads a page in their browser.
 // https://docs.sentry.io/platforms/javascript/guides/nextjs/
@@ -17,6 +18,9 @@ function holdEarlyError(event: ErrorEvent | PromiseRejectionEvent) {
 function start() {
   import("@sentry/nextjs").then((Sentry) => {
     Sentry.init({
+      beforeSend: withoutWorkspaceData,
+      beforeSendTransaction: withoutWorkspaceData,
+      beforeSendLog: withoutWorkspaceData,
       dsn: "https://f2eaec8dbbe3163aed34e47e82375073@o4511435126865920.ingest.us.sentry.io/4511435136172032",
 
       // Session Replay is off: its recorder was the largest script on the public site (about 380 KB)
@@ -38,7 +42,9 @@ function start() {
   })
 }
 
-if (typeof window !== "undefined") {
+if (typeof window !== "undefined" && process.env.NEXT_PUBLIC_VERCEL_ENV !== "preview"
+  && !/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
+  && !/^\/(o|w)\//.test(window.location.pathname)) {
   window.addEventListener("error", holdEarlyError)
   window.addEventListener("unhandledrejection", holdEarlyError)
   // Safari has no requestIdleCallback; a timeout after load is close enough there.

@@ -12,7 +12,7 @@ export async function readInvite(slug: string, token: string): Promise<{ shop: s
   if (accessAllows(access.data, Date.now()) !== "ok") return null
   if (!inviteTokenMatches(token, access.data.tokenHash)) return null
   const profile = await getProfileBySlug(slug)
-  if (!profile.ok || profile.data.id !== access.data.profileId) return null
+  if (!profile.ok || profile.data.profile.status === "archived" || profile.data.id !== access.data.profileId) return null
   const shop = profile.data.profile.businessName.replace(/\s+/g, " ").trim()
   return shop ? { shop } : null
 }

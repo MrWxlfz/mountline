@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { RestaurantDemo } from "./restaurant-demo"
 
 export const metadata: Metadata = {
-  title: "Ember & Oak Concept | Mountline Studio",
+  title: "Ember & Oak Concept | Mountline",
   description:
     "A warm, inviting restaurant concept with menu highlights, hours and location, and reservation functionality.",
 }

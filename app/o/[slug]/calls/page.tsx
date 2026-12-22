@@ -4,7 +4,7 @@ import { OwnerFrame } from "@/components/owner/frame"
 import { OwnerPasscode } from "@/components/owner/passcode"
 import { isOwnerSlug } from "@/lib/demo/owner-access"
 import { openOwner } from "@/lib/demo/owner-gate"
-import { fixtureViewOptions, loadOwnerView } from "@/lib/demo/owner-view"
+import { fixtureViewOptions, loadWorkspaceView } from "@/lib/demo/owner-view"
 import { getProfileBySlug } from "@/lib/demo/store"
 
 export const dynamic = "force-dynamic"
@@ -24,8 +24,8 @@ export default async function CallsPage({
     const named = await getProfileBySlug(slug)
     return <OwnerPasscode slug={slug} shopName={named.ok ? named.data.profile.businessName : ""} />
   }
-  const view = await loadOwnerView(opened, new Date(), fixtureViewOptions(query.state))
-  const filter = query.filter === "all" || query.filter === "callback" ? query.filter : view.callbacks.length > 0 ? "callback" : "all"
+  const view = await loadWorkspaceView(opened, new Date(), fixtureViewOptions(query.state))
+  const filter = query.filter === "done" || query.filter === "callback" ? query.filter : "all"
   return (
     <OwnerFrame view={view}>
       <CallsView view={view} filter={filter} />

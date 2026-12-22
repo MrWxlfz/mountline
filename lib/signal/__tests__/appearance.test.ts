@@ -38,13 +38,22 @@ test("light and dark themes define the semantic surface and feedback tokens", ()
   assert.match(globals, /prefers-reduced-motion:\s*reduce/)
 })
 
-test("the public site follows the device theme and has no appearance controls", () => {
-  assert.match(marketingLayout, /prefers-color-scheme: light/)
-  assert.match(marketingLayout, /prefers-color-scheme: dark/)
-  assert.match(marketingLayout, /#000000/)
-  assert.doesNotMatch(marketingLayout, /colorScheme: "light"/)
+test("marketing stays light and Mountline ID does not offer signup", () => {
+  assert.match(marketingLayout, /colorScheme: "light"/)
+  assert.doesNotMatch(marketingLayout, /prefers-color-scheme: dark/)
   assert.doesNotMatch(homepage, /AppearanceSelector/)
-  assert.match(mountlineId, /className="mk-id/)
+  assert.match(mountlineId, /<IdentityFrame>/)
   assert.doesNotMatch(mountlineId, /AppearanceSelector/)
   assert.match(mountlineId, /withSignUp=\{false\}/)
+})
+
+test("the console and owner workspace share the product appearance controls", () => {
+  const appearance = readFileSync(join(root, "components/mountline/appearance.tsx"), "utf8")
+  assert.match(appearance, /"system", "light", "dark"/)
+  assert.match(appearance, /prefers-color-scheme: dark/)
+  assert.match(appearance, /mountline\.product\.appearance/)
+  for (const path of ["demo/console-frame", "owner/workspace-frame"]) {
+    const frame = readFileSync(join(root, "components", path + ".tsx"), "utf8")
+    assert.match(frame, /useAppearance\(\)/)
+  }
 })

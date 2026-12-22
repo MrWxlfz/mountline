@@ -32,7 +32,7 @@ export const site = {
   contact: {
     email: "hello@mountline.dev",
     title: "Tell me about your business.",
-    lead: "Questions about Sam, a website, or your Google Business Profile all start here.",
+    lead: "Tell me what you’d like to change. I’ll reply with a recommendation and a price if you’re ready for one.",
     note: "Prefer email? hello@mountline.dev",
   },
 
@@ -104,7 +104,7 @@ export const site = {
     ],
     terms: "Free to try during early access. After the trial, we'll talk through options together, and nothing is charged without your written OK.",
     closing: "Hear it for yourself.",
-    pageTitle: "For the calls you can't get to.",
+    pageTitle: "Sam, my AI receptionist for local businesses",
     pageLead: "Sam answers calls when you can't, finds out what the caller needs, and sends you the details. It's early access, so I'll tell you what works today and what I'm still testing.",
     pageNote: "Call Sam at (817) 482-0677. You'll reach Sam at North Texas Air, a fictional HVAC business. Try it like a real customer would: ask about a broken AC, ask for a callback. Sam will tell you it's a demo line and that calls are recorded.",
     today: ["What Sam does today.", "Takes down the request and sends it to you. What Sam doesn't do yet: book jobs, quote prices, or take payments."],
@@ -124,7 +124,7 @@ export const site = {
 
   form: {
     title: "Try Sam on your line.",
-    lead: "Tell me about the business. I'll write back to set up a short walkthrough call.",
+    lead: "Tell me about your business and I’ll arrange a walkthrough. I’ll ask for written approval before charging anything.",
     name: "Name",
     business: "Business name",
     trade: "Trade",
@@ -157,8 +157,8 @@ export const site = {
   },
 
   websites: {
-    title: "A website that does your business justice.",
-    lead: "I build websites and set up Google Business Profiles for businesses around Keller. The work is great in person. It should look that way when someone searches.",
+    title: "A website that feels like your business.",
+    lead: "I design and write your site around the questions customers ask most. They can see your work, compare services and get in touch from their phone.",
     ask: "Ask about yours",
     eyebrow: "Also from Mountline",
     shortTitle: "Websites and Google Business Profiles that do your business justice",
@@ -169,10 +169,10 @@ export const site = {
     faq: [
       ["How much does it cost?", "Pricing on request. After we talk, I'll send you the exact scope and price to approve before anything starts."],
       ["How long does it take?", "It depends on the project. I'll give you a realistic timeline before we start, and I'll let you know right away if anything changes."],
-      ["Do I need to write the website myself?", "Nope! I'll ask you a few questions, write a first draft in your voice, and we'll adjust it until it feels right."],
+      ["Do I need to write the website myself?", "I’ll ask you a few questions, write a first draft in your voice, and we'll adjust it until it feels right."],
       ["Can you fix my current website?", "Yes. Some sites need a rebuild, and some just need a few things fixed. Send me the link and I'll give you my honest take."],
-      ["Do you work with established businesses?", "Definitely! Plenty of great businesses have been around for years and just haven't had time to update things online. That's exactly where I can help."],
-      ["Do I own my website?", "Yes! Your domain, your website, and your Google Business Profile are all in your name. If you ever want to move on, you take everything with you."],
+      ["Do you work with established businesses?", "Yes. I can update an existing site or help an established business get online for the first time."],
+      ["Do I own my website?", "Your domain, your website, and your Google Business Profile are all in your name. If you ever want to move on, you take everything with you."],
       ["Who would I actually be working with?", "Me. I oversee every project and make the final call on everything. I also use AI assistants to help with some of the behind-the-scenes work, so a message might sometimes come from one of them. It will always say so, and I check the work before it goes out."],
       ["Do you meet in person?", "We'll start with email or a quick call. If meeting in person makes sense later, we can work it out together."]
     ]
@@ -181,13 +181,13 @@ export const site = {
   privacy: {
     title: "Privacy, in plain words",
     sections: [
-      ["What the form collects:", "your name, business name, trade, phone number (if you add it), email, how you heard about us, and which link brought you to the site."],
-      ["Why:", "to reply to your request about Sam and set up your walkthrough and trial. That's it."],
-      ["Who sees it:", "me and the AI assistants that help me run Mountline. It goes to our business email (hello@mountline.dev, hosted by Purelymail). I don't sell it or share it with advertisers."],
-      ["Website visits:", "I use Vercel Web Analytics to count visits to the site. It doesn't use cookies and doesn't build a profile of you."],
-      ["Calls to Sam:", "calls to the demo line and to trial lines are recorded so I can check and improve Sam. Trial call details go to the business that was called."],
-      ["Opting out and deleting:", "email hello@mountline.dev and I'll stop contacting you and delete your request."],
-      ["How long I keep it:", "12 months, then I delete it. You can ask me to delete it sooner."]
+      ["What I collect", "When you contact me, I save the information you submit, including your name, business, email, service interests and message. I also save any phone number, trade and referral details you provide, and which link brought you here."],
+      ["How I use it", "I use your request to reply, prepare a quote or arrange a Sam walkthrough and trial. I don’t sell your information or share it with advertisers."],
+      ["Where it goes", "I receive requests through Purelymail and use Supabase to limit repeat submissions. I can see your request, along with the AI assistants that help me run Mountline."],
+      ["Website visits", "I use Vercel Web Analytics and Speed Insights to measure visits and page performance. They don’t use tracking cookies."],
+      ["Calls to Sam", "Sam is an AI receptionist. Calls to demo and trial lines are recorded and processed through Retell so I can check how Sam handled them and improve future calls. Trial call details go to the business you called. Please use fictional details on the demo line."],
+      ["How long I keep requests", "I keep inquiries for 12 months, then delete them. You can ask me to delete yours sooner."],
+      ["Opting out and deletion", "Use the link in a follow-up email to stop reminders, or email hello@mountline.dev to stop contact and have me delete your request."],
     ]
   },
 
@@ -462,14 +462,43 @@ export const site = {
     menuClose: "Close menu",
   },
 
+  brand: {
+    intro: ["I build websites for North Texas businesses.", "When you’re busy, my AI receptionist Sam takes the call."],
+    samIntro: "My AI receptionist answers questions and tells you who needs a call back.",
+    samTeaser: "When you can’t get to the phone, Sam finds out who’s calling, what they need and when to reach them. You get a short note in your Mountline inbox.",
+    founder: "I’m 15 and I live in Keller, Texas. I started Mountline to help local businesses get found online and take care of callers, even on busy days.",
+    assistants: "I oversee each project and handle updates. If one of my AI assistants writes to you, it identifies itself and I check the message before it goes out.",
+    trial: "Early access is free for seven days or 60 call minutes, whichever comes first.",
+    googleTitle: "Make it easy to find you.",
+    googleLead: "I’ll set up or update your Google Business Profile so people can check your hours, see what you offer and get directions from Search and Maps.",
+    workTitle: "A closer look at my work.",
+    workLead: "Start with the tools I built for Mountline, then explore how I’d design a website for a business like yours.",
+    questions: [
+      ["What does a website cost?", "I’ll quote a flat price for the work you need, including hosting and small edits.", "/websites#pricing", "See what’s included"],
+      ["Can I try Sam first?", "Yes. Try the recorded demo line with made-up details, or ask me to set up a free early access trial.", "/receptionist", "Meet Sam"],
+      ["Can you help with an existing Google listing?", "I can update your hours, photos and services, and walk you through verification if Google requests it.", "/google-business-profile", "Explore profile services"],
+      ["Who handles updates?", "I do. Send me the changes and I’ll confirm the scope and any additional cost before I start.", "/luke", "Get my contact details"],
+    ],
+    concepts: [
+      ["barber-shop", "Ironwood Barber Co.", "Barbershop"],
+      ["auto-detailing", "Summit Auto Detail", "Auto detailing"],
+      ["restaurant", "Ember & Oak", "Restaurant"],
+      ["beauty-studio", "Vale Studio", "Beauty studio"],
+      ["local-gym", "Corehouse Fitness", "Gym"],
+      ["pet-grooming", "Diamonds ’n the Ruff", "Pet grooming"],
+      ["contractor", "Ridgeway Contracting", "Construction"],
+      ["startup", "Launchgrid", "Software"],
+    ],
+  },
+
   metadata: {
-    title: "Mountline · Get found. Get chosen.",
+    title: "Mountline · Your next customer is calling.",
     description: "I build websites, set up Google Business Profiles, and run Sam, an AI receptionist, for local businesses in Keller and North Texas.",
   },
 
   homePage: {
-    title: "Get found. Get chosen.",
-    titleLines: ["Get found.", "Get chosen."] as const,
+    title: "Your next customer is calling.",
+    titleLines: ["Your next customer", "is calling."] as const,
     lead: "I build websites, set up Google Business Profiles, and run Sam, an AI receptionist, for local businesses in Keller and North Texas.",
     primary: "Talk to Luke",
     primaryHref: "/contact",
@@ -486,7 +515,7 @@ export const site = {
       {
         title: "Google Business Profile",
         body: "Your Business Profile set up and verified, with the right hours, photos, categories and services. I won't promise a ranking. I'll make sure everything is right.",
-        href: "/websites#google",
+        href: "/google-business-profile",
         link: "See Google Business Profiles",
       },
       {
@@ -541,7 +570,7 @@ export const site = {
     phone: "Phone",
     trade: "Type of business",
     message: "Anything I should know?",
-    messageHint: "Optional, unless Something else is your only choice.",
+    messageHint: "Optional",
     heard: "How did you hear about Mountline?",
     send: "Send",
     sending: "Sending…",

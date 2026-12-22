@@ -1,5 +1,7 @@
 "use server"
 
+import { isolatedRuntime } from "@/lib/auth/isolation"
+import { demoFixtureEnabled } from "@/lib/demo/fixture-mode"
 import { z } from "zod"
 import { createAdminClient } from "@/lib/supabase/admin"
 
@@ -51,6 +53,7 @@ const leadSchema = z.object({
 })
 
 export async function submitLead(data: LeadFormData): Promise<SubmitLeadResult> {
+  if (isolatedRuntime() || demoFixtureEnabled()) return { success: false as const, error: "Messages are disabled in this preview." }
   try {
     const parsed = leadSchema.safeParse(data)
 

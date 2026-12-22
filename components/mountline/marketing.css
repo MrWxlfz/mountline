@@ -1,0 +1,157 @@
+/* Match the browser canvas and safe areas to the light marketing pages. */
+html:has(.direction.unified.daybreak), body:has(.direction.unified.daybreak) { color-scheme: light; background: #fffcfb; }
+.direction.unified.daybreak { color-scheme: light; --paper: #fffdfb; }
+.unified .mast [aria-current="page"] { color: var(--wine); }
+.unified .lake {
+  isolation: isolate; position: relative; text-align: center; overflow: clip;
+  padding-block: clamp(60px, 5.1vw, 90px) clamp(322px, 25.4vw, 460px);
+  background: linear-gradient(#fffcfb, #fcf7fa 27%, #f6ecfb 43%, #f4d3e0 70%, #ffc9a0);
+}
+.unified .lakePhoto {
+  position: absolute; z-index: -1; inset: auto 0 0;
+  height: calc(26.5vw + clamp(147px, 11.5vw, 210px));
+  background: url('./lake-grapevine.webp') 50% 0 / 100% auto no-repeat;
+  mask-image: linear-gradient(transparent 0%, #0001 14%, #0004 30%, #000a 50%, #000 69%);
+}
+.unified .lakePhoto::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(180deg,#fef0f5b3, #ffa78128 56%, #52112f21 82%, #170f29ad);
+}
+.unified .lakeCaption {
+  position: absolute; inset: auto 0 14px; display: flex; align-items: center; justify-content: space-between;
+  color: #fff; font-size: .835rem; font-weight: 485; text-shadow: 0 1px 6px #13051b;
+}
+.unified .lakeCaption a { display: flex; align-items: center; min-height: 44px; }
+.unified .lakeCaption a:focus-visible { outline-color: white; }
+.unified .lakeCaption a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.unified .skyCopy > p { max-width: 600px; }
+.unified .skyCopy .action { padding-inline: 23px; }
+.unified .samTeaser .feature h2 { font-size: clamp(2.45rem,4vw,3.8rem); }
+.unified .feature h2 { text-wrap: balance; }
+.unified .featureCopy { min-width: 0; }
+.unified .dial { text-align: left; }
+.unified .samTeaser .feature, .unified .samIntro .feature { grid-template-columns: .88fr 1.12fr; gap: 6%; }
+.unified .samTeaser .featureCopy p { max-width: 455px; }
+.unified .samTeaser { background: linear-gradient(180deg, var(--paper), #fffbf8); }
+.unified .samIntro {
+  background: radial-gradient(ellipse 46% 44% at 88% 49%, #ffe4df87, transparent), radial-gradient(ellipse 50% 54% at 64% 52%, #efe0ff9c,transparent), linear-gradient(#fffcfb,#fcf8fe 69%,#fffdfb);
+}
+.unified .samIntro .feature { min-height: min(810px, calc(100svh - 82px)); padding-block: clamp(60px, 6vw, 100px); }
+.unified .samIntro h1 { font-size: clamp(3.55rem, 5.75vw, 5.35rem); line-height: 1.03; letter-spacing: -.065em; }
+.unified .samIntro h1 span { color: var(--wine); }
+.unified .samIntro .featureCopy > p { max-width: 425px; }
+.unified .samIntro .featureCopy > .miniLabel { margin-bottom: 26px; }
+.unified .samIntro .featureCopy .demoNotice { max-width: 398px; }
+.unified .sampleStage { display: flex; align-items: center; flex-direction: column; isolation: isolate; min-width: 0; }
+.unified .sampleCases { display: inline-flex; padding: 4px; gap: 3px; background: #3317320c; border-radius: 40px; border: 1px solid #4613310b; }
+.unified .sampleCases button { border-radius: 40px; min-height: 42px; padding: 0 20px; font-weight: 505; color: #6b5365; font-size: .9rem; }
+.unified .sampleCases button:hover { color: var(--wine); }
+.unified .sampleCases [aria-pressed=true] { background: white; color: var(--ink); box-shadow: 0 1px 4px #3b16221c, 0 0 0 1px #43132509; }
+.unified .ridge canvas { width: 100%; height: 100%; display: block; animation: ridgeReveal .55s var(--curve); }
+.unified .sampleStage .ridge {
+  width: 122%; aspect-ratio: 2.4; z-index: -1; margin-block: -2% -5%; pointer-events: none;
+  background: radial-gradient(ellipse 25% 34% at 64% 56%, #f3637b3a, transparent), radial-gradient(ellipse 29% 45% at 39% 55%, #9f49ed2e, transparent);
+}
+.unified .sampleStage .ridge canvas { animation: ridgeReveal .65s var(--curve), resonance 3.6s ease-in-out .65s; }
+.unified .sampleStage[data-compact=true] .ridge { margin-top: -8%; }
+.unified .stageCard, .unified .samReceipt {
+  display: block; width: min(95%, 464px); padding: 23px 25px 12px; border-radius: 23px; background: #fff;
+  border: 1px solid #4419341c; box-shadow: 0 1px 3px #3b162908, 0 6px 14px #411b5007, 0 20px 55px -12px #40154619;
+}
+.unified .stageText { min-height: 136px; }
+.unified .stageText > div { animation: arrive .26s var(--curve); }
+.unified .stageText .inline { font-size: .88rem; font-weight: 550; color: var(--wine); min-height: 23px; gap: 9px; }
+.unified .stageText p { margin-top: 9px; font-size: clamp(1.18rem, 1.45vw, 1.3rem); line-height: 1.36; letter-spacing: -.031em; text-wrap: pretty; }
+.unified .sequence, .unified .stepMarks, .unified .nextLine { display: flex; align-items: center; }
+.unified .sequence { border-top: 1px solid var(--rule); justify-content: space-between; padding-top: 9px; gap: 6px; }
+.unified .stepMarks { margin-right: auto; }
+.unified .stepMarks button { padding: 0 3px; min-width: 26px; height: 44px; display: grid; place-content: center; }
+.unified .stepMarks i { height: 4px; width: clamp(19px, 1.55vw, 24px); background: #dfd9df; border-radius: 8px; transition: background .2s; }
+.unified .stepMarks button[aria-pressed=true] i, .unified .stepMarks button:hover i { background: var(--wine); }
+.unified .nextLine { justify-content: center; gap: 9px; min-height: 44px; font-size: .9rem; font-weight: 545; letter-spacing: -.012em; color: var(--wine); }
+.unified .nextLine:hover { color: var(--ink); }
+.unified .fictional { font-size: .86rem; margin-top: 18px; color: var(--muted); }
+.unified .samSetup { background-color: #f8f4f2; }
+.unified .samSetup .feature { grid-template-columns: 1fr 1fr; }
+.unified .samSetup .featureCopy { max-width: 580px; }
+.unified .samSetup h2 { font-size: clamp(2.6rem,4.2vw,3.75rem); }
+.unified .samReceipt { width: 100%; padding: 25px 28px 21px; }
+.unified .samReceipt:hover { transform: translateY(-3px); box-shadow: 0 12px 44px -16px #451d3938; }
+.unified .samReceipt :is(.receiptHead,.receiptEnd) { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: .9rem; font-weight: 490; }
+.unified .samReceipt strong { display: block; font-size: 1.72rem; font-weight: 535; margin-top: 15px; letter-spacing: -.04em; }
+.unified .samReceipt p { color: var(--muted); margin: 5px 0 18px; font-size: 1.04rem; }
+.unified .samReceipt .receiptEnd { border-top: 1px solid var(--rule); padding-top: 16px; color: var(--wine); }
+.unified .earlyAccess { padding-block: clamp(75px,8vw,126px); text-align: center; }
+.unified .earlyAccess p { max-width: 555px; margin: 22px auto 28px; color: var(--muted); font-size: 1.13rem; line-height: 1.55; text-wrap: pretty; }
+.unified .webWork .croissants { background-image: url('./baguettes.webp'); }
+.unified .webWork .bakeryTitle em { font-style: normal; color: inherit; }
+.unified .webWork .bakeryScene { background: radial-gradient(ellipse at 90% 110%, #c3825c, transparent 78%), linear-gradient(160deg, #f8e8d4, #edc7a8); }
+.unified .webWork .featureCopy h2 { font-size: clamp(2.5rem, 4.02vw, 3.6rem); }
+.unified .studyHome footer #credits { justify-content: space-between; align-items: baseline; padding-block: 0 calc(32px + env(safe-area-inset-bottom)); font-size: .815rem; }
+.unified .studyHome footer #credits a { display: inline; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1170px) {
+  .unified .lakePhoto { height: 455px; background-size: max(100%,1000px) auto; background-position: 47% 9%; }
+  .unified .samIntro .heroChoices { gap: 16px; }
+  .unified .sampleStage .ridge { width: 123%; aspect-ratio: 2.35; }
+  .unified .stageCard { width: 100%; padding-inline: 20px; }
+  .unified .stageText { min-height: 142px; }
+  .unified .sampleCases button { padding-inline: 16px; }
+}
+@media (max-width: 900px) {
+  .unified :is(.samTeaser,.samIntro,.samSetup) .feature { grid-template-columns: 1fr; gap: 46px; width: min(570px, 100% - 2 * var(--gutter)); }
+  .unified .samIntro .feature { min-height: auto; text-align: center; }
+  .unified .samIntro .featureCopy { margin-inline: auto; }
+  .unified .samIntro .featureCopy > p { margin-inline: auto; max-width: 480px; }
+  .unified .samIntro .featureCopy :is(.miniLabel, .heroChoices) { justify-content: center; }
+  .unified .samIntro h1 { font-size: clamp(3.4rem, 9vw, 4.7rem); }
+  .unified .samTeaser .sampleStage .ridge { margin-top: -10%; }
+  .unified .setupBreak { display: none; }
+  .unified .stageText { min-height: 128px; }
+}
+@media (min-width: 901px) and (max-height: 850px) {
+  .unified .samIntro .feature { padding-block: 32px 44px; }
+}
+@media (max-width: 740px) {
+  .unified .wideOnly { display: none; }
+  .unified .lake { padding-block: 49px 320px; }
+  .unified .lakePhoto { background-size: auto 100%; height: 533px; background-position: 8% 0; mask-image: linear-gradient(transparent, #0002 14%, #0007 26%, #000 41%); bottom: -90px; }
+  .unified .lakePhoto::after { background: linear-gradient(#fff6f8 1%, #ffdce645 31%, #70283c0d 53%, #25163599 82%); }
+  .unified .lakeCaption { font-size: .79rem; bottom: 5px; }
+  .unified .lakeCaption span { gap: 4px; }
+  .unified .skyCopy .action { padding-inline: 18px; }
+  .unified .samIntro .feature { padding-block: 22px 65px; gap: 22px; }
+  .unified .samIntro .featureCopy > .miniLabel { margin-bottom: 12px; }
+  .unified .samIntro .featureCopy > p { margin-top: 17px; }
+  .unified .samIntro .featureCopy .demoNotice { font-size: .865rem; max-width: 352px; }
+  .unified .samIntro .heroChoices { margin-top: 22px; }
+  .unified .sampleStage .ridge { aspect-ratio: 2.45; margin-block: -2% -5%; }
+  .unified .stageCard { padding: 19px 18px 10px; border-radius: 20px; }
+  .unified .stageText p { font-size: 1.1rem; }
+  .unified .stageText { min-height: 139px; }
+  .unified .sampleCases button { min-height: 40px; font-size: .85rem; }
+  .unified .stepMarks button { min-width: 24px; padding: 0 2px; }
+  .unified .stepMarks i { width: 17px; }
+  .unified .fictional { font-size: .83rem; margin-top: 14px; }
+  .unified .samReceipt { padding: 20px; }
+  .unified .earlyAccess p { font-size: 1.06rem; }
+}
+@media (max-width: 370px) {
+  .unified .lakeCaption { font-size: .72rem; }
+  .unified .skyCopy .action { font-size: .88rem; padding-inline: 13px; }
+  .unified .samIntro h1 { font-size: 2.95rem; }
+  .unified .sampleCases button { padding-inline: 11px; }
+  .unified .sampleStage .sequence { gap: 0; }
+  .unified .nextLine { font-size: .84rem; gap: 5px; }
+  .unified .stageCard { padding-inline: 14px; }
+  .unified .stageText { min-height: 162px; }
+}
+
+@media (min-width: 371px) and (max-width: 480px) {
+  .unified .samIntro .feature { padding-top: 16px; gap: 18px; }
+  .unified .samIntro .featureCopy > p { margin-top: 13px; }
+  .unified .samIntro h1 { font-size: 3.29rem; }
+  .unified .samIntro .heroChoices { margin-top: 17px; }
+  .unified .samIntro .sampleStage .ridge { aspect-ratio: 2.63; }
+  .unified .samIntro .stageCard { padding-top: 15px; }
+  .unified .samIntro .stageText { min-height: 123px; }
+}

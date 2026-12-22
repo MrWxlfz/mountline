@@ -1,4 +1,6 @@
 import "server-only"
+import { isolatedRuntime } from "../auth/isolation"
+import { demoFixtureEnabled } from "./fixture-mode"
 
 import { RetellError, retellApi } from "@/lib/receptionist/retell"
 import { PUBLIC_SAM_AGENT_ID } from "./phones.ts"
@@ -8,6 +10,7 @@ export type DemoRetellConfig =
   | { ready: true; agentId: string }
 
 export function demoRetellConfig(): DemoRetellConfig {
+  if (isolatedRuntime() || demoFixtureEnabled()) return { ready: false, reason: "not_configured" }
   const apiKey = process.env.RETELL_API_KEY?.trim()
   const agentId = process.env.RETELL_DEMO_PORTAL_AGENT_ID?.trim()
   if (!apiKey || !agentId) return { ready: false, reason: "not_configured" }
@@ -44,6 +47,7 @@ export async function createDemoWebCall(body: unknown): Promise<WebCallTicket> {
 }
 
 export async function stopDemoWebCall(callId: string) {
+  if (isolatedRuntime() || demoFixtureEnabled()) return
   if (!/^[A-Za-z0-9_.:-]{1,200}$/.test(callId)) return
   try {
     await retellApi(`/v2/stop-call/${encodeURIComponent(callId)}`, { method: "POST" })

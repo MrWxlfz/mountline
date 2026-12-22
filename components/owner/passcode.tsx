@@ -2,10 +2,9 @@
 
 import { useRef, useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import { Mark } from "@/components/brand/wordmark"
+import { IdentityFrame } from "@/components/mountline/identity-frame"
 import { submitOwnerPasscode } from "@/app/o/actions"
 import { appCopy } from "@/content/app"
-import { Liquid } from "@/components/system/liquid"
 import { markOwnerBoot, OwnerBoot } from "@/components/owner/boot"
 
 const DIGITS = 6
@@ -73,15 +72,13 @@ export function OwnerPasscode({ slug, shopName }: { slug: string; shopName: stri
   }
 
   return (
-    <div className="auth">
-      <Liquid variant="full" />
-      <section className="auth-in">
-        <Mark />
+    <IdentityFrame>
+      <div className="ownerEntry">
         <h1 className="t-title-1">{appCopy.passcodeTitle}</h1>
         {shopName ? <p className="t-callout tone-secondary">{shopName}</p> : null}
         <p className="t-callout tone-secondary">{appCopy.passcodeLead}</p>
         <form onSubmit={submit}>
-          <div className="digits" role="group" aria-label="Passcode">
+          <div className="entryDigits" role="group" aria-label="Passcode">
             {Array.from({ length: DIGITS }, (_, index) => (
               <input
                 key={index}
@@ -102,8 +99,8 @@ export function OwnerPasscode({ slug, shopName }: { slug: string; shopName: stri
             {pending ? appCopy.checking : appCopy.continue}
           </button>
         </form>
-      </section>
+      </div>
       {entered ? <OwnerBoot hold /> : null}
-    </div>
+    </IdentityFrame>
   )
 }

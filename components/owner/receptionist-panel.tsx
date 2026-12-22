@@ -1,5 +1,6 @@
 "use client"
 
+import { AudioLines, CalendarClock, ChevronRight, ListChecks, MessageCircleQuestion, PhoneForwarded } from "lucide-react"
 import { useState, useTransition } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -34,10 +35,12 @@ export function ReceptionistHome({ view }: { view: OwnerView }) {
     [appCopy.handling, `${view.afterHoursLabel}. ${view.transferLabel}. ${view.voiceLabel}`, "handling"],
   ] as const
 
+  const icons = [AudioLines, CalendarClock, MessageCircleQuestion, ListChecks]
+
   function turn(next: boolean) {
     setError(null)
     start(async () => {
-      const result = await setOwnerPause(view.slug, next)
+      const result = await setOwnerPause(view.slug, next).catch(() => ({ ok: false as const, error: appCopy.couldntSave }))
       if (!result.ok) {
         setError(result.error)
         return
@@ -67,24 +70,30 @@ export function ReceptionistHome({ view }: { view: OwnerView }) {
       <section className="group">
         <h2 className="t-footnote group-label">{appCopy.whatCallersHear}</h2>
         <div className="list">
-          {rows.slice(0, 4).map(([title, detail, id]) => (
+          {rows.slice(0, 4).map(([title, detail, id], index) => {
+            const Icon = icons[index]
+            return (
             <Link key={id} className="list-row" href={`/o/${view.slug}/receptionist/${id}`}>
+              <span className="settingIcon"><Icon size={19} /></span>
               <span className="list-main">
                 <span className="t-headline">{title}</span>
                 <span className="t-callout tone-secondary">{detail}</span>
               </span>
+              <ChevronRight className="settingArrow" size={17} />
             </Link>
-          ))}
+            )})}
         </div>
       </section>
       <section className="group">
         <h2 className="t-footnote group-label">{appCopy.howSamHandles}</h2>
         <div className="list">
           <Link className="list-row" href={`/o/${view.slug}/receptionist/handling`}>
+            <span className="settingIcon"><PhoneForwarded size={19} /></span>
             <span className="list-main">
               <span className="t-headline">{appCopy.handling}</span>
               <span className="t-callout tone-secondary">{rows[4][1]}</span>
             </span>
+            <ChevronRight className="settingArrow" size={17} />
           </Link>
         </div>
         <p className="list-footer t-footnote tone-secondary wrap-pretty">{appCopy.capability}</p>
@@ -113,7 +122,7 @@ export function ReceptionEditor({ view, section }: { view: OwnerView; section: R
   function save() {
     setError(null)
     start(async () => {
-      const result = await saveOwnerReceptionist(view.slug, draft)
+      const result = await saveOwnerReceptionist(view.slug, draft, view.revision).catch(() => ({ ok: false as const, error: appCopy.couldntSave }))
       if (!result.ok) {
         setError(result.error ?? appCopy.couldntSave)
         return
@@ -209,7 +218,7 @@ export function ReceptionEditor({ view, section }: { view: OwnerView; section: R
         </div>
       ) : null}
       {error ? <p className="t-footnote tone-danger" role="alert">{error}</p> : null}
-      <p className="t-footnote tone-secondary">{dirty ? "" : appCopy.makeChange}{saved && !dirty ? appCopy.saved : ""}</p>
+      <p className="t-footnote tone-secondary" role="status">{dirty ? "" : saved ? appCopy.saved : appCopy.makeChange}</p>
       <Button variant="primary" disabled={!dirty} loading={pending} onClick={save}>{pending ? appCopy.saving : appCopy.save}</Button>
     </>
   )

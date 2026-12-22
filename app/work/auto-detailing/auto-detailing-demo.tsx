@@ -237,13 +237,13 @@ function DemoNotice() {
       <div className="mx-auto max-w-7xl px-4 py-2.5 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs sm:text-sm text-zinc-400">
-            Concept website by Mountline Studio — created as a sample direction for detailing businesses.
+            Concept website by Mountline — created as a sample direction for detailing businesses.
           </p>
           <Link
-            href="/"
+            href="/work"
             className="inline-flex w-fit items-center gap-1.5 text-xs font-medium text-white/70 hover:text-white transition-colors"
           >
-            Back to Mountline
+            Back to my work
             <ArrowRight className="h-3 w-3" />
           </Link>
         </div>
@@ -306,7 +306,7 @@ function Header({
           {/* CTA Buttons */}
           <div className="hidden sm:flex items-center gap-3">
             <a
-              href="tel:8175550142"
+              href="#concept-info"
               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white/80 hover:text-white transition-colors"
             >
               <Phone className="h-4 w-4" />
@@ -1247,7 +1247,7 @@ function FinalCTA() {
             <ArrowRight className="h-4 w-4" />
           </a>
           <a
-            href="tel:8175550142"
+            href="#concept-info"
             className="inline-flex items-center gap-2 rounded-full border border-white/20 px-8 py-4 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
           >
             <Phone className="h-4 w-4" />
@@ -1290,7 +1290,7 @@ function Footer() {
               Serving Keller, Southlake, Roanoke, and nearby DFW communities.
             </p>
             <p className="mt-2 text-xs text-zinc-600">
-              This is a fictional concept website created by Mountline Studio.
+              This is a fictional concept website created by Mountline.
             </p>
           </div>
 
@@ -1322,10 +1322,10 @@ function Footer() {
         {/* Bottom Bar */}
         <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-sm text-zinc-500">
-            Concept website created by Mountline Studio.
+            Concept website created by Mountline.
           </p>
           <Link
-            href="/#contact"
+            href="/contact?interest=website"
             className="inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium text-white hover:bg-white hover:text-black transition-colors"
           >
             Get a site like this

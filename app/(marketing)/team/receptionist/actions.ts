@@ -1,5 +1,8 @@
 "use server"
 
+import { PUBLIC_SAM_AGENT_ID } from "@/lib/demo/phones"
+import { assertExclusiveEngine } from "@/lib/receptionist/studio/service"
+import { retellApi as requestRetell } from "@/lib/receptionist/retell"
 import { getNorthlineTeamAccess } from "@/lib/auth/team"
 import {
   OUTBOUND_DAILY_LIMIT,
@@ -35,8 +38,11 @@ async function asTeam<T>(work: (userId: string) => Promise<T>): Promise<Result<T
   }
 }
 
-async function demoAgentId() {
+async function demoAgentId(editing = false) {
   const line = await getDemoLine()
+  if (editing && (line.inbound.length > 1 || line.outbound.length > 1)) {
+    throw new RetellError("Several agents share this line. Review routing in Retell before tuning the prompt.")
+  }
   const agentId = line.inbound[0]?.agent_id ?? line.outbound[0]?.agent_id
   if (!agentId) throw new RetellError("No agent answers the demo number yet. Assign one in Retell.")
   return agentId
@@ -72,17 +78,25 @@ export async function recentCalls(): Promise<Result<CallSummary[]>> {
 }
 
 /** Saves new instructions and a first line to the demo agent itself (it keeps them until changed). */
-export async function publishToAgent(changes: { prompt: string; greeting: string }): Promise<Result<{ version: number | null }>> {
+export async function publishToAgent(changes: { prompt: string; greeting: string; agentId: string; llmId: string; version:number|null }): Promise<Result<{ version: number | null }>> {
   return asTeam(async () => {
     const prompt = String(changes?.prompt ?? "").trim()
     const greeting = String(changes?.greeting ?? "").trim()
     if (prompt.length < 40) throw new RetellError("The instructions look empty. Write or generate them first.")
     if (prompt.length > 20000) throw new RetellError("The instructions are too long (20,000 characters max).")
     if (!greeting || greeting.length > 500) throw new RetellError("Add a first line under 500 characters.")
-    const agent = await getAgent(await demoAgentId())
+    const agent = await getAgent(await demoAgentId(true))
     if (!agent.llmId) throw new RetellError("This agent doesn't use a Retell LLM prompt, so it can't be tuned here.")
+    if (agent.id !== changes.agentId || agent.llmId !== changes.llmId) throw new RetellError("The line assignment changed. Refresh before saving.")
+    if (agent.id === PUBLIC_SAM_AGENT_ID || agent.id === process.env.RETELL_DEMO_PORTAL_AGENT_ID?.trim()) {
+      throw new RetellError("This shared agent is protected. Use a dedicated Studio draft for business-specific changes.")
+    }
+    const previous = await getLlm(agent.llmId)
+    if (previous.version !== changes.version) throw new RetellError("The prompt version changed. Refresh to review it before saving.")
+    await assertExclusiveEngine(requestRetell,agent.id,agent.llmId).catch(()=>{throw new RetellError("Could not confirm an exclusive agent prompt. Verify the Retell assignment first.")})
     await updateLlm(agent.llmId, { prompt, greeting })
-    const llm = await getLlm(agent.llmId)
+    const llm = await getLlm(agent.llmId).catch(()=>{throw new RetellError("Retell accepted the update but read-back failed. Refresh before retrying.")})
+    if (llm.prompt !== prompt || llm.greeting !== greeting) throw new RetellError("Retell returned different instructions. Reload and compare before retrying.")
     return { version: llm.version }
   })
 }

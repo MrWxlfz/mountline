@@ -1,4 +1,5 @@
 import "server-only"
+import { databaseCredentials } from "../auth/isolation.ts"
 
 import { randomUUID } from "node:crypto"
 import { createAdminClient } from "@/lib/supabase/admin"
@@ -140,12 +141,43 @@ function memory(): Memory {
         },
       ],
     }
+    if (demoFixtureEnabled() && process.env.DEMO_FIXTURE_WORKSPACE === "1") {
+      const sample = holder.__mountlineDemoFixture
+      const profile = sample.profiles.find(item => item.id === FIXTURE_DENTAL_ID)!
+      const finished = sample.calls[1]
+      const now = Date.now()
+      sample.sessions[0].dialInExpiresAt = new Date(now + 86_400_000).toISOString()
+      finished.startedAt = new Date(now - 38 * 60_000).toISOString()
+      finished.endedAt = new Date(now - 38 * 60_000 + 86_000).toISOString()
+      finished.extracted.push({ label: "Best time", value: "Before noon" })
+      const requests = [
+        ["Theo Brooks", "New patient exam", "After 2 PM"],
+        ["Ava Richards", "Checking on a referral", ""],
+        ["Daniel Kim", "Question about a cleaning", ""],
+        ["Olivia James", "Insurance paperwork", ""],
+        ["Ben Garcia", "Directions to the office", ""],
+        ["Lauren Price", "Asked about weekend hours", ""],
+      ]
+      requests.forEach(([caller, request, best], i) => {
+        const id = `d1111111-1111-4111-8111-11111111112${i}`
+        const start = now - (i + 1) * 84 * 60_000
+        const durationMs = (61 + i * 7) * 1000
+        sample.calls.push({
+          ...finished, id, demoCallId: id, retellCallId: "fixture_review_" + i,
+          summary: `${caller} called about ${request.toLowerCase()}.`,
+          extracted: [{ label: "Caller", value: caller }, { label: "Request", value: request }, { label: "Best time", value: best }],
+          transcript: [], callerLast4: "011" + i, startedAt: new Date(start).toISOString(),
+          endedAt: new Date(start + durationMs).toISOString(), durationMs,
+        })
+        if (i > 0) profile.ownerApp.doneLeadIds.push(id)
+      })
+    }
   }
   return holder.__mountlineDemoFixture
 }
 
 function configured() {
-  return Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY)
+  return Boolean(databaseCredentials())
 }
 
 function failure(error: { message?: string; code?: string } | null, fallback: string): StoreFailure {
@@ -352,28 +384,17 @@ export async function setDialIn(sessionId: string, active: boolean, actor: strin
   const expires = active ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() : null
   if (demoFixtureEnabled()) {
     const store = memory()
-    if (active) {
-      for (const session of store.sessions) session.dialInActive = false
-    }
     const session = store.sessions.find((item) => item.id === sessionId && !item.endedAt)
     if (!session) return { ok: false, reason: "not_found", error: "That session doesn't exist." }
+    if (active) for (const other of store.sessions) other.dialInActive = false
     session.dialInActive = active
     session.dialInExpiresAt = expires
     return { ok: true, data: session }
   }
   if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
   const supabase = client()
-  if (active) {
-    await supabase.from("demo_sessions").update({ dial_in_active: false, dial_in_expires_at: null }).eq("dial_in_active", true)
-  }
-  const { data, error } = await supabase
-    .from("demo_sessions")
-    .update({ dial_in_active: active, dial_in_expires_at: expires })
-    .eq("id", sessionId)
-    .is("ended_at", null)
-    .select("*")
-    .maybeSingle()
-  if (error) return failure(error, "Couldn't update dial-in.")
+  const { data, error } = await supabase.rpc("demo_assign",{sid:sessionId,enabled:active}).single<Record<string,unknown>>()
+  if (error) return failure(error, active ? "Assignment could not be confirmed. Refresh the directory and reassign the previous demo if the line is empty." : "Could not release the line. Refresh and try again.")
   if (!data) return { ok: false, reason: "not_found", error: "That session doesn't exist." }
   void audit(actor, active ? "dial_in.on" : "dial_in.off", data.profile_id as string, null)
   return { ok: true, data: rowToSession(data) }
@@ -712,17 +733,9 @@ export async function issueOwnerAccess(profileId: string, actor: string): Promis
     const saved = await supabase.from("demo_profiles").update({ slug }).eq("id", profileId).is("slug", null)
     if (saved.error) return failure(saved.error, "Couldn't create the owner link.")
   }
-  const revoked = await supabase
-    .from("demo_owner_access")
-    .update({ revoked_at: new Date().toISOString() })
-    .eq("profile_id", profileId)
-    .is("revoked_at", null)
-  if (revoked.error) return failure(revoked.error, "Couldn't replace the old code.")
-  const { data, error } = await supabase
-    .from("demo_owner_access")
-    .insert({ profile_id: profileId, code_hash: codeHash, token_hash: tokenHash, expires_at: expiresAt, created_by: actor })
-    .select("*")
-    .single()
+  const { data, error } = await supabase.rpc("demo_rotate",{
+    pid:profileId, actor, code:codeHash, digest:tokenHash, expiry:expiresAt
+  }).single<Record<string,unknown>>()
   if (error) return failure(error, "Couldn't create owner access.")
   void audit(actor, "owner.access.create", profileId, { expires_at: expiresAt })
   const resolved = current.data.slug || slug
@@ -746,10 +759,12 @@ export async function saveOwnerSettings(
   profile: DemoProfile,
   app: OwnerAppState,
   actor: string,
+  revision: string,
 ): Promise<StoreResult<DemoProfileRecord>> {
   if (!UUID.test(id)) return { ok: false, reason: "not_found", error: "That demo doesn't exist." }
   const current = await getProfile(id)
   if (!current.ok) return current
+  if (current.data.updatedAt !== revision) return { ok: false, reason: "error", error: "The workspace changed. Refresh and try again." }
   const nextApp = { ...app, doneLeadIds: current.data.ownerApp.doneLeadIds }
   if (demoFixtureEnabled()) {
     const found = memory().profiles.find((item) => item.id === id)
@@ -764,11 +779,12 @@ export async function saveOwnerSettings(
     .from("demo_profiles")
     .update({ ...profileToRow(profile, actor, false), owner_app: nextApp })
     .eq("id", id)
+    .eq("updated_at", current.data.updatedAt)
     .select("*")
     .maybeSingle()
   if (error) return failure(error, "Couldn't save that.")
   const record = data ? rowToProfile(data) : null
-  if (!record) return { ok: false, reason: "not_found", error: "That demo doesn't exist." }
+  if (!record) return { ok: false, reason: "error", error: "The workspace changed. Refresh and try again." }
   void audit(actor, "owner.settings", id, null)
   return { ok: true, data: record }
 }
@@ -786,8 +802,14 @@ export async function setLeadDone(id: string, leadId: string, done: boolean, act
     return { ok: true, data: next }
   }
   if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
-  const { error } = await client().from("demo_profiles").update({ owner_app: next, updated_at: new Date().toISOString() }).eq("id", id)
+  const { data, error } = await client().from("demo_profiles")
+    .update({ owner_app: next, updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .eq("updated_at", current.data.updatedAt)
+    .select("id")
+    .maybeSingle()
   if (error) return failure(error, "Couldn't update that.")
+  if (!data) return { ok: false, reason: "error", error: "The workspace changed. Refresh and try again." }
   void audit(actor, done ? "owner.lead.done" : "owner.lead.open", id, null)
   return { ok: true, data: next }
 }
@@ -801,11 +823,7 @@ export async function revokeOwnerAccess(profileId: string, actor: string): Promi
     return { ok: true, data: { revoked: true } }
   }
   if (!configured()) return { ok: false, reason: "not_configured", error: "Demo storage isn't configured yet." }
-  const { error } = await client()
-    .from("demo_owner_access")
-    .update({ revoked_at: new Date().toISOString() })
-    .eq("profile_id", profileId)
-    .is("revoked_at", null)
+  const { error } = await client().rpc("demo_rotate",{pid:profileId,actor,code:null,digest:null,expiry:null})
   if (error) return failure(error, "Couldn't turn off that link.")
   void audit(actor, "owner.access.revoke", profileId, null)
   return { ok: true, data: { revoked: true } }
@@ -1060,4 +1078,38 @@ function rowToCall(row: Record<string, unknown>): StoredCall {
     startedAt: row.started_at ? String(row.started_at) : null,
     endedAt: row.ended_at ? String(row.ended_at) : null,
   }
+}
+
+/** Administrator feeds use stored activity only. No generated callers or owner credentials. */
+export async function consoleActivity(kind: "calls" | "requests", profile: string | null, page: number) {
+  const size = 25
+  const start = (page - 1) * size
+  if (demoFixtureEnabled()) {
+    if (process.env.DEMO_FIXTURE_FAIL === "calls") throw new Error("Fixture activity unavailable")
+    const matches = (row: { profileId: string | null }) => !profile || row.profileId === profile
+    const slice = <T,>(rows: T[]) => rows.slice(start,start + size + 1)
+    return {
+      calls: kind === "calls" ? slice(memory().calls.filter(matches).sort((a,b) => (b.startedAt ?? "").localeCompare(a.startedAt ?? ""))) : [],
+      requests: kind === "requests" ? slice(memory().support.filter(matches)) : [],
+    }
+  }
+  const db = client()
+  if (kind === "calls") {
+    let query = db.from("demo_calls").select("*").order("created_at",{ascending:false}).order("id",{ascending:false})
+    if (profile) query = query.eq("profile_id",profile)
+    const { data,error } = await query.range(start,start+size)
+    if (error) throw new Error("Demo calls unavailable")
+    return { calls: data.map(rowToCall), requests: [] }
+  }
+  let query = db.from("demo_support_messages").select("id,profile_id,created_at,message").order("created_at",{ascending:false}).order("id",{ascending:false})
+  if (profile) query = query.eq("profile_id",profile)
+  const {data,error} = await query.range(start,start+size)
+  if (error) throw new Error("Support messages unavailable")
+  return { calls: [], requests: data.map(row=>({id:String(row.id),profileId:String(row.profile_id),createdAt:String(row.created_at),message:String(row.message)})) }
+}
+
+export async function consoleInvitations() {
+  if (demoFixtureEnabled()) return memory().access.filter(a=>!a.revokedAt).map(a=>({profile_id:a.profileId,expires_at:a.expiresAt,first_seen_at:a.firstSeenAt}))
+  const {data,error}=await client().from("demo_owner_access").select("profile_id,expires_at,first_seen_at").is("revoked_at",null)
+  return error ? null : data
 }

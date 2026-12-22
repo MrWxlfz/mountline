@@ -1,31 +1,15 @@
 import Link from "next/link"
-import { Aurora } from "@/components/surface/aurora"
-import { Wordmark } from "@/components/brand/wordmark"
-import "@/app/(marketing)/marketing.css"
-import "@/components/surface/surface.css"
-import "@/components/surface/site.css"
+import { BrandPage } from "@/components/mountline/marketing"
 
-/** Site-wide 404, in the same welcome frame as Mountline ID. */
 export default function NotFound() {
-  return (
-    <div className="mk-id ml-surface ml-id">
-      <Aurora />
-      <div className="page">
-        <header className="top">
-          <Link href="/" aria-label="Mountline home" className="logo sf-hit">
-            <Wordmark />
-          </Link>
-        </header>
-        <main>
-          <div className="col">
-            <div className="head">
-              <h1>This page doesn&apos;t exist</h1>
-              <p className="sub">The link may be old or mistyped. Everything else is where you left it.</p>
-            </div>
-            <Link href="/" className="btn notfound-btn">Back to Mountline</Link>
-          </div>
-        </main>
+  return <BrandPage track={false}>
+    <section className="documentPage bound">
+      <div className="featureCopy">
+        <span className="miniLabel">404</span>
+        <h1>I can’t find that page.</h1>
+        <p>The link may have changed. You can start from the homepage or contact me for help.</p>
+        <div className="heroChoices"><Link className="action" href="/">Back to Mountline</Link><a className="textLink" href="/contact">Contact me</a></div>
       </div>
-    </div>
-  )
+    </section>
+  </BrandPage>
 }

@@ -28,8 +28,10 @@ test("the homepage describes the whole offer, labels its example, and claims not
   for (const section of ["SamPitch full", "Setup", "CallDemo", "Details", "ContactForm"]) {
     assert.ok(hero.includes(`<${section}`), section)
   }
-  assert.match(widgets, /AI receptionist for a fictional HVAC business/)
-  assert.match(widgets, /record demo calls/)
+  assert.match(widgets, /href=\{site\.sam\.tel\}/)
+  assert.match(hero, /Call \{site\.sam\.number\}/)
+  assert.match(hero, /fictional HVAC business/)
+  assert.match(hero, /record demo calls/)
   assert.match(demo, /Fictional call/)
   assert.match(await read("app/(marketing)/websites/page.tsx"), /<Services/)
   assert.match(await read("components/mountline/services.tsx"), /pricing\.plans/)

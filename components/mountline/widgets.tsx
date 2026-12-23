@@ -1,28 +1,12 @@
 "use client"
 
 import { useState } from "react"
-import { ArrowUpRight, Clock3, Globe2, MapPin, Phone } from "lucide-react"
+import { Clock3, Globe2, MapPin, Phone } from "lucide-react"
 import { site } from "@/content/site"
 import { greeting } from "./examples"
-import { Sheet, Voice } from "./shared"
 
 export function CallDemo({ label = "Call the demo" }: { label?: string }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <>
-      <button id="hear" className="action" onClick={() => setOpen(true)} aria-haspopup="dialog"><Phone size={17} />{label}</button>
-      {open && <Sheet title="Call Sam" dismiss={() => setOpen(false)}>
-        <div className="dial">
-          <Voice />
-          <h3>Try a call to North Texas Air.</h3>
-          <p>You’ll talk to an AI receptionist for a fictional HVAC business. I record demo calls to review and improve Sam.</p>
-          <p>Try asking about a broken AC. Use made-up details to protect your privacy. Sam takes messages but can’t book a visit, quote a price or take payment.</p>
-          <a className="action" href={site.sam.tel}><Phone size={17} />Call {site.sam.number}</a>
-          <a className="textLink" href="/privacy">How I handle your information <ArrowUpRight size={16} /></a>
-        </div>
-      </Sheet>}
-    </>
-  )
+  return <a id="hear" className="action" href={site.sam.tel}><Phone size={17} />{label}</a>
 }
 
 export function BakerySwitch({ initialGoogle = false }: { initialGoogle?: boolean }) {

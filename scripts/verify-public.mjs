@@ -56,7 +56,16 @@ async function publicPages() {
       const result = await p.goto(path)
       assert.equal(result.status(), 200, path)
       await p.evaluate(() => document.fonts.ready)
-      assert.equal(await p.locator('a[href^="tel:"]').count(), 0, path)
+      if (path === "/" || path === "/receptionist") {
+        const call = p.getByRole("link", { name: "Call the demo" })
+        assert.equal(await call.getAttribute("href"), "tel:+18174820677", path)
+        assert.match(await p.locator(".demoNotice").innerText(), /fictional HVAC business/)
+        assert.match(await p.locator(".demoNotice").innerText(), /record demo calls/)
+      } else if (path === "/luke") {
+        assert.equal(await p.getByRole("link", { name: "Call Sam" }).getAttribute("href"), "tel:+18174820677", path)
+      } else {
+        assert.equal(await p.locator('a[href^="tel:"]').count(), 0, path)
+      }
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), path + " overflow at " + width)
       if (!path.startsWith("/sample")) {
         assert.equal(await p.locator(".daybreak").evaluate(el => getComputedStyle(el).colorScheme), "light", path)
@@ -64,15 +73,15 @@ async function publicPages() {
     }
   }
   await p.setViewportSize({ width: 390, height: 850 })
+  await p.goto("/")
+  assert.equal(await p.getByRole("link", { name: "Call the demo" }).getAttribute("href"), "tel:+18174820677")
   await p.goto("/receptionist")
   await p.getByRole("button", { name: "Open navigation" }).click()
   await p.getByRole("navigation", { name: "Mobile" }).waitFor()
   await p.keyboard.press("Escape")
-  await p.getByRole("button", { name: "Call the demo" }).click()
   const dialog = p.getByRole("dialog")
-  assert.match(await dialog.innerText(), /record demo calls/)
-  assert.equal(await dialog.locator('a[href^="tel:"]').count(), 1)
-  await p.keyboard.press("Escape")
+  assert.equal(await p.getByRole("link", { name: "Call the demo" }).getAttribute("href"), "tel:+18174820677")
+  assert.match(await p.locator(".demoNotice").innerText(), /record demo calls/)
   for (const label of ["Sam’s answer", "Caller’s reply", "See the note"]) {
     await p.getByRole("button", { name: label }).click()
   }

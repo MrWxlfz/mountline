@@ -62,9 +62,9 @@ function SamPitch({ full = false, preview }: { full?: boolean; preview: boolean 
         <p>{full ? site.brand.samIntro : site.brand.samTeaser}</p>
         <div className="heroChoices">
           {full ? <><CallDemo /><a href="#setup" className="textLink">How it works <ArrowRight size={16} /></a></>
-            : <><a href={preview ? root + "/sam" : "/receptionist"} className="action">Explore Sam <ArrowRight size={17} /></a><a href={inboxLink(firstCall, preview)} className="textLink">See the inbox <ArrowUpRight size={17} /></a></>}
+            : <><CallDemo /><a href={preview ? root + "/sam" : "/receptionist"} className="action">Explore Sam <ArrowRight size={17} /></a><a href={inboxLink(firstCall, preview)} className="textLink">See the inbox <ArrowUpRight size={17} /></a></>}
         </div>
-        {full && <p className="demoNotice">Sam answers for a fictional HVAC business. I record demo calls, so please use made-up details. <a href="/privacy">Privacy</a></p>}
+        <p className="demoNotice">Sam answers for a fictional HVAC business. I record demo calls, so please use made-up details. Call {site.sam.number}. <a href="/privacy">Privacy</a></p>
       </div>
       <Demonstration preview={preview} compact={!full} />
     </div>

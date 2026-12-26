@@ -15,7 +15,7 @@ Date: 2026-12-26
 - The washing-machine photograph stays in Attach, the concept demo, and Privacy, with the puck on top in frame
 - The hero shows one three-quarter founder render. Neither founder view is a true top-down, so there is no Angle/Top toggle
 - The port close-up fades at the top. Row 0 of `sense-puck-port.png` has 0 opaque pixels
-- Ivory-to-obsidian gradient bridges frame the hardware chapter. On a wide screen the puck stage stays sticky and reveals one callout at a time. Reduced motion and 390 px use a static stack
+- Ivory-to-obsidian uses a scroll-linked full-viewport background crossfade, with a clean cut under reduced motion. On a wide screen the puck stage stays sticky and reveals one callout at a time. Reduced motion and 390 px use a static stack. On 390 px, section labels clear the sticky header.
 - Status light and USB-C can be inspected on the close-up
 - Demo flow: choose object, teach, demonstrate, learn, detect, notify, move to another object
 - Waitlist: invalid email, successful local save, duplicate handling on the local file store

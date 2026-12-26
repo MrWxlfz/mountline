@@ -81,8 +81,6 @@ export function HardwareChapter() {
   }, [])
 
   return (
-    <>
-    <div className="tone-bridge tone-bridge--in" aria-hidden="true" />
     <section className="chapter-dark" id="design" data-tone="dark">
       <div className="hardware-track" ref={trackRef} data-phase={phase}>
         <div className="hardware-stage wrap">
@@ -128,7 +126,5 @@ export function HardwareChapter() {
         </p>
       </div>
     </section>
-    <div className="tone-bridge tone-bridge--out" aria-hidden="true" />
-    </>
   )
 }

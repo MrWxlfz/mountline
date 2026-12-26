@@ -64,7 +64,7 @@ Asset pipeline: drop replacement files into `public/assets/` using the same name
 - Hero puck: a few degrees of pointer tilt on a mouse, reset on leave, off under reduced motion
 - How-it-works photographs lift 4 px when their step is current
 - Hardware chapter: on a wide screen, a sticky stage scales the puck slightly, shifts its perspective, and reveals one callout at a time. Motion uses transform and opacity only. The page does not hijack scroll
-- Ivory to obsidian, and back, uses a tall gradient bridge so type stays readable. The header switches when the dark chapter holds the viewport. Reduced motion and narrow screens show the hardware chapter as a static stack
+- Ivory to obsidian, and back, uses a scroll-linked full-viewport background crossfade. The field changes as one color, with no horizontal blend band. Type switches when the field is dark enough to keep contrast. Reduced motion cuts cleanly between the two fields. The header follows the same field. Reduced motion and narrow screens show the hardware chapter as a static stack
 - Design close-up: the brass mark moves to the status light or the USB-C port
 - Notifications enter from the top of the phone frame
 - No custom cursors

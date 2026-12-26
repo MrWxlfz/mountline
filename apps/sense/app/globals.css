@@ -4,7 +4,7 @@
   --graphite: #1c1b18;
   --graphite-2: #4a4740;
   --metal: #8a8478;
-  --brass: #8d6a3b;
+  --brass: #7a5a30;
   --brass-soft: #c4a574;
   --danger: #8f2d2d;
   --line: color-mix(in srgb, var(--graphite) 12%, transparent);
@@ -61,6 +61,7 @@ body {
 }
 img { max-width: 100%; height: auto; display: block; }
 button, input, textarea { font: inherit; }
+::placeholder { color: var(--graphite-2); opacity: 1; }
 a { color: inherit; }
 
 .skip {
@@ -82,8 +83,7 @@ a { color: inherit; }
   height: var(--nav-h);
   display: flex;
   align-items: center;
-  background: color-mix(in srgb, var(--ivory) 88%, transparent);
-  backdrop-filter: blur(14px);
+  background: var(--ivory);
   border-bottom: 1px solid var(--line);
 }
 .site-header__inner,
@@ -103,6 +103,7 @@ a { color: inherit; }
   gap: 10px;
   text-decoration: none;
   min-height: 44px;
+  white-space: nowrap;
 }
 .wordmark__name {
   font-size: 22px;
@@ -127,6 +128,7 @@ a { color: inherit; }
   text-decoration: none;
   color: var(--graphite-2);
   border-radius: var(--radius-control);
+  white-space: nowrap;
 }
 .nav a:hover { color: var(--graphite); }
 
@@ -318,6 +320,7 @@ h1 {
   font-variant-numeric: tabular-nums;
   color: color-mix(in srgb, var(--ceramic) 78%, var(--brass-soft));
 }
+.trace__meta span { min-width: 0; }
 .progress {
   height: 4px;
   background: color-mix(in srgb, var(--graphite) 12%, transparent);
@@ -423,14 +426,21 @@ h1, h2, [id] { scroll-margin-top: calc(var(--nav-h) + 12px); }
     grid-template-columns: 1fr;
   }
   .beat:nth-child(even) .beat__copy { order: 0; }
-  .nav a:nth-child(n + 3) { display: none; }
   h1 { max-width: none; }
 }
 
 @media (max-width: 640px) {
-  :root { --gutter: 18px; --nav-h: 58px; }
+  :root { --gutter: 18px; --nav-h: 96px; }
   .hero { padding-top: var(--space-6); }
   .composer { grid-template-columns: 1fr; }
+  .site-header { height: auto; }
+  .site-header__inner {
+    flex-wrap: wrap;
+    padding-block: 6px;
+  }
+  .nav { width: 100%; justify-content: flex-start; }
+  .nav a { padding: 0 8px; font-size: 15px; }
+  .trace__meta { flex-direction: column; gap: 4px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

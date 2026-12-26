@@ -27,8 +27,8 @@ export function ProductCanvas({ exploded = false, label }: ProductCanvasProps) {
 
     const scene = new THREE.Scene()
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 40)
-    camera.position.set(exploded ? 3.8 : 2.4, exploded ? 2.2 : 1.7, exploded ? 4.8 : 3.1)
-    camera.lookAt(0, 0, 0)
+    camera.position.set(exploded ? 4.8 : 2.4, exploded ? 2.6 : 1.7, exploded ? 6.2 : 3.1)
+    camera.lookAt(0, exploded ? 0.12 : 0, 0)
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -77,6 +77,7 @@ export function ProductCanvas({ exploded = false, label }: ProductCanvasProps) {
       internals.position.y = 0.38
       cell.position.y = -0.18
       mount.position.y = -0.78
+      port.position.y = 0.93
       group.add(internals, cell)
     }
     scene.add(group)

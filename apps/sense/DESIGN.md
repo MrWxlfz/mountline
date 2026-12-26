@@ -27,7 +27,7 @@ Use scene: a person at a desk or on a phone, in daylight, looking at a physical 
 | `--graphite` | `#1c1b18` | Primary type and primary action |
 | `--graphite-2` | `#4a4740` | Secondary type |
 | `--metal` | `#8a8478` | Rules, inactive metal |
-| `--brass` | `#8d6a3b` | Status light, focus, live demo state |
+| `--brass` | `#7a5a30` | Status light, focus, live demo state |
 | `--danger` | `#8f2d2d` | Errors only |
 
 One accent hue: brass. It marks status, focus, and the live teaching state.

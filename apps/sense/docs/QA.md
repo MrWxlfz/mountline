@@ -8,12 +8,15 @@ Date: 2026-12-26
 - Typecheck: `pnpm typecheck` passed
 - Lint: `pnpm lint` passed
 - Production build: `pnpm build` passed
-- Impeccable detect on `app`, `components`, and `lib`: no findings
-- Browser inspection at 390, 768, 1440, and 1920
+- Impeccable detect on the running preview: placeholder contrast fixed. The remaining cream-palette note is the brief’s required ivory ground.
+- axe WCAG 2 A/AA: no violations after the planned-label and placeholder contrast fixes
+- Browser inspection at 390, 768, 1440, and 1920, with no horizontal overflow
 - Demo flow: choose object, teach, demonstrate, learn, detect, notify, move to another object
 - Waitlist: invalid email, successful local save, duplicate handling on the local file store
-- Keyboard: skip link, radio group arrow keys, visible focus
+- Keyboard: skip link receives the first Tab focus
 - Reduced motion: CSS animations collapse; the 3D model stops auto-rotation
+- Planned-integration label and input placeholders meet WCAG AA on the ivory ground
+- On a 390 px phone, the header keeps the Mountline signature and all three section links
 
 ## Accessibility
 

@@ -10,7 +10,10 @@ Date: 2026-12-26
 - Production build: `pnpm build` passed
 - Impeccable detect on the running preview: placeholder contrast fixed. The remaining cream-palette note is the brief’s required ivory ground.
 - axe WCAG 2 A/AA: no violations after the planned-label and placeholder contrast fixes
-- Browser inspection at 390, 768, 1440, and 1920, with no horizontal overflow
+- Browser inspection at 390, 768, 1280, and 1440, with no horizontal overflow
+- Founder puck renders sit on the ivory ground with the studio background removed
+- The washing-machine photograph stays in Attach, the concept demo, and Privacy, with the puck on top in frame
+- Angle and Top change the hero render. Status light and USB-C can be inspected on the close-up
 - Demo flow: choose object, teach, demonstrate, learn, detect, notify, move to another object
 - Waitlist: invalid email, successful local save, duplicate handling on the local file store
 - Keyboard: skip link receives the first Tab focus
@@ -32,7 +35,7 @@ Date: 2026-12-26
 
 - No authorized durable waitlist backend. Local preview storage works only with `SENSE_WAITLIST_STORE=file`.
 - No private hosted preview was deployed. Production deployment was not authorized.
-- Conceptual images and the procedural model are stand-ins for founder assets.
+- Object photographs and the exploded view remain conceptual stand-ins. The procedural model is still a stand-in for a founder `.glb`.
 - Lighthouse / Core Web Vitals were not run in this environment.
 - A real iPhone was not available; phone layout was checked at 390 px in Chrome.
 

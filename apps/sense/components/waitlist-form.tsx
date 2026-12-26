@@ -71,7 +71,13 @@ export function WaitlistForm() {
           inputMode="email"
           spellCheck={false}
           value={email}
-          onChange={(event) => setEmail(event.target.value)}
+          onChange={(event) => {
+            setEmail(event.target.value)
+            if (status === "error" || status === "unavailable") {
+              setStatus("idle")
+              setMessage("")
+            }
+          }}
           placeholder="you@example.com"
         />
       </FormField>

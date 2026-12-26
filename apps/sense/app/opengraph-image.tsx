@@ -6,8 +6,8 @@ export const size = { width: 1200, height: 630 }
 export const contentType = "image/png"
 
 export default async function OpenGraphImage() {
-  const photo = await readFile(path.join(process.cwd(), "public/assets/sense-hero-puck.jpg"))
-  const src = `data:image/jpeg;base64,${photo.toString("base64")}`
+  const photo = await readFile(path.join(process.cwd(), "public/assets/sense-puck-angle.png"))
+  const src = `data:image/png;base64,${photo.toString("base64")}`
 
   return new ImageResponse(
     (
@@ -26,7 +26,7 @@ export default async function OpenGraphImage() {
           <div style={{ fontSize: 72, lineHeight: 0.95, letterSpacing: -2 }}>Give anything intelligence.</div>
           <div style={{ fontSize: 24, color: "#4a4740" }}>Concept by Mountline Labs</div>
         </div>
-        <img src={src} alt="" width={520} height={500} style={{ objectFit: "cover", borderRadius: 28 }} />
+        <img src={src} alt="" width={520} height={420} style={{ objectFit: "contain" }} />
       </div>
     ),
     size,

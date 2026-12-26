@@ -6,7 +6,9 @@
 - Interactive concept demo with deterministic conversation logic
 - URL state for demo object and step
 - Local waitlist storage when `SENSE_WAITLIST_STORE=file`
-- Original conceptual imagery and a replaceable procedural 3D model
+- Founder puck renders with studio backgrounds removed
+- The washing-machine photograph kept as the attach example
+- A replaceable procedural 3D model for the exploded concept
 
 ## Simulated
 

@@ -10,7 +10,7 @@ Direction contract for the Sense concept site. Product truth lives in `PRODUCT.m
 
 **STORY:** A visitor sees the puck, reads “Give anything intelligence,” tries the labeled concept demo, and leaves knowing this is an experimental Mountline Labs concept.
 
-**FIRST VIEWPORT:** Wordmark and sparse nav at the top. Headline and one short paragraph on the left. The puck, photographed or rendered at object scale, occupies the right and lower field. Primary action: Experience the concept.
+**FIRST VIEWPORT:** Wordmark and sparse nav at the top. Headline and one short paragraph on the left. The founder puck render, cut out of its studio background, occupies the right field. Angle and Top change the view. The port close-up is held for the design section. Primary action: Experience the concept.
 
 **FORM:** Code-led. seed: none (pinned) by the brief’s visual direction and required sections.
 
@@ -49,7 +49,7 @@ One accent hue: brass. It marks status, focus, and the live teaching state.
 
 ## Imagery
 
-Original conceptual photography and a replaceable procedural puck. Every conceptual image is labeled. No competitor hardware.
+Founder puck renders, with the studio background removed, are the product identity. The washing-machine photograph stays as the attach example, and the same photograph can sit beside the privacy claim. Other object photographs and the exploded view remain labeled conceptual stand-ins. No competitor hardware.
 
 Asset pipeline: drop replacement files into `public/assets/` using the same names, or point `lib/assets.ts` at new paths. Founder `.glb` files can replace `components/product-canvas.tsx`.
 
@@ -58,12 +58,20 @@ Asset pipeline: drop replacement files into `public/assets/` using the same name
 - Press: `scale(0.97)` over 140 ms
 - UI transitions: 180–240 ms, `cubic-bezier(0.23, 1, 0.32, 1)`
 - Product rotation: slow, interruptible, paused under reduced motion
+- Hero puck: a few degrees of pointer tilt on a mouse, reset on leave, off under reduced motion. A click changes the view
+- View changes crossfade. How-it-works photographs lift 4 px when their step is current
+- Design close-up: the brass mark moves to the status light or the USB-C port
 - Notifications enter from the top of the phone frame
 - No scroll hijacking, custom cursors, or decorative parallax
 
 ## Interaction
 
 - Primary action is always a real control
+- Angle and Top change the hero render. Arrow keys move between those views. Clicking the puck shows the other view
+- How it works keeps a step index that follows the photograph in view
+- The design close-up is a cutout on the ivory field. The status light and USB-C can be focused from the render or the controls. On a mouse, the nearer detail follows the pointer
+- Privacy pairs the claim with the washing-machine photograph. The developer note stays a short ceramic research band, with the angle render beside the copy
+- Planned integrations can be selected. Each note stays labeled as planned
 - Demo state is reflected in the URL
 - Simulated data is labeled wherever it appears
 - Waitlist reports the real storage result

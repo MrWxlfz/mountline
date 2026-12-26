@@ -31,7 +31,7 @@ For local preview only, set `SENSE_WAITLIST_STORE=file`. Submissions then write 
 
 ## Assets
 
-Conceptual photographs live in `public/assets/`. Replace those files in place, or update `lib/assets.ts`. The interactive model in `components/product-canvas.tsx` is a temporary procedural stand-in for a founder `.glb`.
+Founder puck renders, with backgrounds removed, live in `public/assets/`. The washing-machine photograph stays as the attach example. Replace files in place, or update `lib/assets.ts`. The interactive exploded model in `components/product-canvas.tsx` is still a procedural stand-in for a founder `.glb`.
 
 ## Status
 

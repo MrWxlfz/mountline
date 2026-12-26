@@ -16,7 +16,7 @@ const steps = [
   {
     id: "teach-step",
     title: "Teach",
-    body: "Say what you want it to notice, then demonstrate the behavior once. The demo on this page shows that conversation with scripted logic.",
+    body: "Say what you want it to notice, then show it the behavior. The demo on this page shows that conversation with scripted logic.",
     src: assets.onPetFood,
     alt: "Conceptual photograph of Sense on a pet food container",
     width: 1200,
@@ -64,8 +64,8 @@ export function HowItWorks() {
       <div className="wrap">
         <h2>Attach. Teach. Let it work.</h2>
         <p className="section__intro">
-          The proposed experience is physical first. The object stays ordinary. Sense learns the
-          motion that matters.
+          The proposed experience is physical first. The object stays ordinary. Sense is meant to
+          learn the motion that matters.
         </p>
         <div className="how">
           <nav className="how-index" aria-label="How it works steps">

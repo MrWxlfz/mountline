@@ -1,10 +1,11 @@
 import { Suspense } from "react"
 import { ConceptDemo } from "@/components/concept-demo"
 import { EcosystemMap } from "@/components/ecosystem-map"
+import { HardwareChapter } from "@/components/hardware-chapter"
 import { HashScroll } from "@/components/hash-scroll"
 import { HowItWorks } from "@/components/how-it-works"
 import { Intelligence } from "@/components/intelligence"
-import { PortDetail } from "@/components/port-detail"
+import { PageTone } from "@/components/page-tone"
 import { ProductCanvas } from "@/components/product-canvas"
 import { ProductViewer } from "@/components/product-viewer"
 import { SiteHeader } from "@/components/site-header"
@@ -18,6 +19,7 @@ export default function HomePage() {
         Skip to content
       </a>
       <SiteHeader />
+      <PageTone />
       <HashScroll />
       <main id="main">
         <section className="hero wrap" id="top">
@@ -45,6 +47,27 @@ export default function HomePage() {
 
         <Intelligence />
 
+        <HardwareChapter />
+
+        <section className="section" id="internals">
+          <div className="wrap materials">
+            <div>
+              <h2>Conceptual internals.</h2>
+              <p className="section__intro">
+                The layers show enclosure, a simplified sensing volume, a power volume, and a mount.
+                They are not a PCB design.
+              </p>
+            </div>
+            <div>
+              <img src={assets.explodedConcept} alt="Conceptual exploded view of Sense internals, not an engineered circuit layout" width={900} height={1200} />
+              <div className="stage stage--model">
+                <ProductCanvas exploded label="Interactive conceptual model of the Sense puck, exploded" />
+              </div>
+              <p className="note">Drag to rotate. Reduced motion keeps the model still.</p>
+            </div>
+          </div>
+        </section>
+
         <section className="section" id="ecosystem">
           <div className="wrap">
             <h2>A later connected home.</h2>
@@ -53,35 +76,6 @@ export default function HomePage() {
               third-party APIs are planned. None are implemented, certified, or endorsed here.
             </p>
             <EcosystemMap />
-          </div>
-        </section>
-
-        <section className="section" id="design">
-          <div className="wrap">
-            <h2>A small object, meant to move.</h2>
-            <p className="section__intro">
-              The proposed enclosure is a matte-white puck, about 38&nbsp;mm across and 10&nbsp;mm
-              thick, with a status light, USB-C, and a removable mount. These are concept dimensions,
-              not verified production specifications.
-            </p>
-            <div className="materials">
-              <PortDetail />
-              <div>
-                <img src={assets.explodedConcept} alt="Conceptual exploded view of Sense internals, not an engineered circuit layout" width={900} height={1200} />
-                <p className="note">
-                  Conceptual internals only. The layers show enclosure, a simplified sensing volume,
-                  a power volume, and a mount. They are not a PCB design.
-                </p>
-                <div className="stage stage--model">
-                  <ProductCanvas exploded label="Interactive conceptual model of the Sense puck, exploded" />
-                </div>
-                <p className="note">Drag to rotate. Reduced motion keeps the model still.</p>
-              </div>
-            </div>
-            <p className="section__intro">
-              The architecture is intended to be compact, reusable, privacy-conscious, and low-power.
-              Battery runtime, waterproofing, and price are not specified.
-            </p>
           </div>
         </section>
 
@@ -138,10 +132,10 @@ export default function HomePage() {
           </div>
           <img
             className="close__puck"
-            src={assets.puckTop}
+            src={assets.puckAngle}
             alt="Founder render of the Sense puck"
-            width={700}
-            height={543}
+            width={524}
+            height={416}
           />
         </section>
       </main>

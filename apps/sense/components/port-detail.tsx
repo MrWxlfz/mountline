@@ -37,8 +37,8 @@ export function PortDetail() {
           <img
             src={assets.puckPort}
             alt="Founder render close-up of the Sense USB-C port and status light"
-            width={968}
-            height={439}
+            width={948}
+            height={430}
           />
           <span className="material-detail__mark material-detail__mark--light" aria-hidden="true" />
           <span className="material-detail__mark material-detail__mark--port" aria-hidden="true" />

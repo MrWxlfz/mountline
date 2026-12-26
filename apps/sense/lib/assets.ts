@@ -10,7 +10,7 @@ export const assets = {
 
 export const assetProvenance = {
   origin:
-    "Puck views are founder renders with the studio background removed. The washing-machine photograph stays as the attach example. Other object photographs and the exploded view remain conceptual stand-ins. None of these are photographs of shipped hardware.",
+    "Puck views are founder renders with the studio background removed. Both full-object renders are three-quarter views. The port close-up fades at the top because the source frame crops the puck. The washing-machine photograph stays as the attach example. Other object photographs and the exploded view remain conceptual stand-ins. None of these are photographs of shipped hardware.",
   replace:
     "Replace files in public/assets using the same names, or update lib/assets.ts. A founder .glb can replace components/product-canvas.tsx.",
 } as const

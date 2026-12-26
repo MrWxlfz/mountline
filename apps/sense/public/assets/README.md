@@ -2,9 +2,9 @@
 
 | File | Role |
 | --- | --- |
-| `sense-puck-angle.png` | Hero angle view, founder render, background removed |
-| `sense-puck-top.png` | Hero top view and closing view, founder render |
-| `sense-puck-port.png` | USB-C and status-light close-up, founder render, background removed |
+| `sense-puck-angle.png` | Hero and closing view, founder three-quarter render, background removed |
+| `sense-puck-top.png` | Alternate founder three-quarter render, not a true top-down. Held for replacement. |
+| `sense-puck-port.png` | USB-C and status-light close-up, founder render, background removed, top edge faded because the source frame crops the puck |
 | `sense-exploded-concept.jpg` | Conceptual internals, not a PCB |
 | `sense-on-washer.jpg` | Attach example. Keep this washing-machine photograph. |
 | `sense-on-pet-food.jpg` | Teach example |

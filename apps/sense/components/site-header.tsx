@@ -8,6 +8,8 @@ const links = [
   { href: "#privacy", id: "privacy", label: "Privacy" },
 ] as const
 
+const sections = ["demo", "how", "design", "ecosystem", "privacy"] as const
+
 export function SiteHeader() {
   const [current, setCurrent] = useState<string>("")
 
@@ -24,10 +26,10 @@ export function SiteHeader() {
       }
       const line = (header?.getBoundingClientRect().height ?? 64) + 24
       let next = ""
-      for (const link of links) {
-        const node = document.getElementById(link.id)
+      for (const id of sections) {
+        const node = document.getElementById(id)
         if (!node) continue
-        if (node.getBoundingClientRect().top <= line) next = link.id
+        if (node.getBoundingClientRect().top <= line) next = id
       }
       setCurrent(next)
     }

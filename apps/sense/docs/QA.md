@@ -10,10 +10,13 @@ Date: 2026-12-26
 - Production build: `pnpm build` passed
 - Impeccable detect on the running preview: placeholder contrast fixed. The remaining cream-palette note is the brief’s required ivory ground.
 - axe WCAG 2 A/AA: no violations after the planned-label and placeholder contrast fixes
-- Browser inspection at 390, 768, 1280, and 1440, with no horizontal overflow
+- Browser inspection at 390, 768, 1280, 1440, and 1920, with no horizontal overflow
 - Founder puck renders sit on the ivory ground with the studio background removed
 - The washing-machine photograph stays in Attach, the concept demo, and Privacy, with the puck on top in frame
-- Angle and Top change the hero render. Status light and USB-C can be inspected on the close-up
+- The hero shows one three-quarter founder render. Neither founder view is a true top-down, so there is no Angle/Top toggle
+- The port close-up fades at the top. Row 0 of `sense-puck-port.png` has 0 opaque pixels
+- Ivory-to-obsidian gradient bridges frame the hardware chapter. On a wide screen the puck stage stays sticky and reveals one callout at a time. Reduced motion and 390 px use a static stack
+- Status light and USB-C can be inspected on the close-up
 - Demo flow: choose object, teach, demonstrate, learn, detect, notify, move to another object
 - Waitlist: invalid email, successful local save, duplicate handling on the local file store
 - Keyboard: skip link receives the first Tab focus

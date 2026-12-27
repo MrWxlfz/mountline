@@ -62,7 +62,7 @@ Refined industrial minimalism. Warm ivory, ceramic white, graphite, and restrain
 
 ## Evidence on Hand
 
-No founder-supplied `.blend`, `.glb`, or production product renders were present in the repository. Original labeled conceptual imagery and a replaceable procedural 3D model stand in until those assets arrive.
+Founder puck renders are on hand. Their studio backgrounds are removed for the site. The washing-machine photograph stays as the attach example. Other object photographs and the procedural exploded model remain labeled conceptual stand-ins. No founder `.glb` is present yet.
 
 ## Product Principles
 

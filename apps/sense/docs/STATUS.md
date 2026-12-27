@@ -6,7 +6,11 @@
 - Interactive concept demo with deterministic conversation logic
 - URL state for demo object and step
 - Local waitlist storage when `SENSE_WAITLIST_STORE=file`
-- Original conceptual imagery and a replaceable procedural 3D model
+- Founder puck renders with studio backgrounds removed
+- One hero render, because the founder views on hand are both three-quarter views
+- A dark hardware chapter with a sticky puck stage on wide screens
+- The washing-machine photograph kept as the attach example
+- A replaceable procedural 3D model for the exploded concept
 
 ## Simulated
 

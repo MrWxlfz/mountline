@@ -84,14 +84,15 @@ export function ConceptDemo() {
 
   const submitTask = (event: FormEvent) => {
     event.preventDefault()
-    const result = interpretTask(object, draft)
+    const task = draft.trim() || profile.prompt
+    const result = interpretTask(object, task)
     setMessages((current) => [
       ...current,
-      { id: `you-${current.length}`, from: "you", text: draft.trim() },
+      { id: `you-${current.length}`, from: "you", text: task },
       { id: `sense-${current.length}`, from: "sense", text: result.reply },
     ])
     if (result.accepted) {
-      setLearned((current) => ({ ...current, [object]: draft.trim() }))
+      setLearned((current) => ({ ...current, [object]: task }))
       setDemoState(object, "demonstrate")
     }
     setDraft("")

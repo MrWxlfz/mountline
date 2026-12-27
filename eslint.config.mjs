@@ -14,5 +14,7 @@ export default defineConfig([
     "public/**",
     "next-env.d.ts",
     "services-grid.png",
+    // Isolated Sense concept site; linted from apps/sense.
+    "apps/**",
   ]),
 ])

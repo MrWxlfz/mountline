@@ -2,6 +2,9 @@
 
 # dependencies
 /node_modules
+/apps/sense/node_modules
+/apps/sense/.next
+/apps/sense/.data
 
 # next.js
 /.next/

@@ -1,72 +1,108 @@
 # Mountline design system
 
-The approved [unified direction](docs/design/directions/unified.md) at `dbc8b7c` is the visual reference. The previous rules restricted hierarchy to monochrome rows and removed the editorial face. The new system gives the public site a recognizable local setting, makes a callback the first task on a phone and gives an operator room to compare records.
+This document is the source of truth for the public marketing site and the shared rules that still apply to the applications. The public site was redesigned because the previous Daybreak look (pastel washes, italic serif accents, pill buttons, repeated split heroes) read as a generic template. The applications keep their current product UI until a later phase.
 
-## 1. Shared identity
+## 1. Who the public site is for
 
-Use the existing ridge and lowercase SVG wordmark. Write Mountline in prose. Keep the violet, plum, rose and burgundy family in the app icon, active states, reception wave and atmospheric lighting. Use green only for confirmed activity. Use red for errors and destructive actions. Pair status color with text or a glyph.
+A shop owner in Keller or nearby North Texas, often on a phone between jobs, in daylight, deciding whether Mountline is a real local studio and whether Sam is safe to try. The public site is a light canvas for that scene. Dark surfaces appear only where they explain the product: Sam’s call note and the sample inbox preview.
 
-| Surface | Visual reference | Layout and behavior |
-| --- | --- | --- |
-| Public | Daybreak | Always light, including browser chrome and safe areas. A warm canvas, ink typography and editorial photography. Lead with the local business need and show how the service works. |
-| Sam | Frequency in daylight | The waveform is the product illustration. Show a labeled fictional conversation, move from caller to answer to note, and connect the note to the sample inbox. No autoplay or simulated audio controls. |
-| Client | Daybreak overview and Frequency inbox | Support system, light and dark. On mobile prioritize the time and reason for the next callback. On desktop keep the list, current selection and transcript together. |
-| Mountline ID | Unified gradient | Retain the atmospheric violet and rose background, single raised sign-in surface and gradient ridge tile through every real Clerk challenge. Keep owner invitations distinct. |
-| Internal console | Frequency | Compact sidebar, searchable lists, explicit filters, nearby inspectors and clear current selection. Keep operational state and errors visible. Preserve team and admin roles. |
+Polar (polar.sh) is a quality reference for restraint, two-tone headlines, sparse navigation and product-first visuals. It is not a layout, brand or palette to copy.
 
-## 2. Type
+The client app, Mountline ID, admin demo portal and team receptionist keep their existing shells, appearance controls and role checks.
 
-Geist Sans (`--ml-sans`) carries interface text, headings and body. Newsreader italic (`--font-newsreader`) gives the homepage its second line and the owner greeting its personal emphasis. Use it once at a meaningful moment. Geist Mono is for identifiers and technical detail. Figtree remains in the vector wordmark.
+## 2. Shared identity
 
-| Role | Scale and rhythm |
+Use the ridge mark and lowercase SVG wordmark in `components/brand/wordmark.tsx`. Write Mountline in prose. Figtree is not a page webfont. The old triangle mark is retired.
+
+Green (`--live` in the applications) means live or active only. Red means destructive or error only. Pair status color with text or a glyph.
+
+The violet, plum, rose and burgundy family stays in the app icon, Mountline ID and atmospheric lighting on sign-in. It does not appear as marketing decoration.
+
+## 3. Public type
+
+Geist Sans (`--ml-sans`) carries every public role: navigation, headlines, body, controls and labels. Geist Mono is for phone numbers, times and other identifiers. Do not add a second display face, italic accent words, or tracked uppercase kickers above headings.
+
+| Role | Size and rhythm |
 | --- | --- |
-| Homepage display | 6.8vw within 64–106px on wide screens, weight 545, .98 line height and −.055em tracking. At phone widths use the deliberate three-line composition. Optical serif size is 1.1–1.15em. |
-| Product heading | 3.55–5.35rem on desktop, 1.03 line height. Recompose around the waveform on narrow screens. |
-| Section heading | 2.45–4rem, weight near 535, tight tracking and balanced wrapping. |
-| Application title | 2.2–3rem, weight near 520. Reduce to fit the task and device. |
-| Body | 16–17px in the application, 17–21px marketing introductions, 1.45–1.55 line height. Aim for a readable 50–65 character measure. |
-| Controls and metadata | 14–16px controls, 13px minimum for essential disclosures. Use tabular numerals for times, durations, counts and phone numbers. |
+| Page headline | 40px / 44px on phones, 56px / 60px from 768px. Weight 500. Tracking −0.03em. Two lines: the statement in ink, the supporting line in muted grey. |
+| Section heading | 28px / 34px on phones, 36px / 42px from 768px. Weight 500. Tracking −0.025em. |
+| Body | 17px / 26px. Measure about 62 characters. |
+| Lead | 18px / 28px, muted. |
+| Controls and metadata | 15–16px controls, 13px minimum for disclosures. Tabular numerals for times and phone numbers. |
 
-## 3. Composition and material
+Headlines use `text-wrap: balance`. Body uses `text-wrap: pretty`. Do not exceed 6rem display type. Do not track tighter than −0.04em.
 
-Use a maximum public rail of 1216px with a fluid 5vw gutter and a phone inset around 22px. Keep the homepage centered over the original Lake Grapevine photograph. On mobile reframe the trees and water, preserve the horizon and keep copy on the lighter sky. Maintain the attribution and license link. Use photography from known sources and document edits. Keep the sample bakery and Luke’s real portrait distinct.
+## 4. Public color
 
-Alternate product-led splits, warm bands, working demonstrations and editorial text. Align the edges of the controls, examples and sections. Use cards to group decisions and data that belong together. Light the focal example and keep surrounding surfaces quiet. A product example should change state when a visitor operates it.
+Light canvas, near-black ink, one product-stage dark. No pastel washes, lavender gradients, glows or decorative blobs.
 
-The client shell switches from a sidebar to bottom navigation at 1000px. The desktop sidebar is roughly 218–265px. The mobile shell accounts for the safe area and keeps the last action above navigation. Use the existing approved composition breakpoints around 900px, 740px and 640px where content requires them. Reflow instead of scaling a desktop screenshot.
+| Role | Value |
+| --- | --- |
+| Canvas | `#f3f3f1` |
+| Raised surface | `#ffffff` |
+| Ink | `#121211` |
+| Muted text | `#5a5a56` |
+| Hairline | `#d6d6d1` |
+| Control border | `#8a8a84` |
+| Product stage | `#161614` |
+| Product stage text | `#f3f3f1` |
+| Product stage muted | `#b4b4ae` |
+| Focus | `#121211` |
+| Danger | `#9d2424` |
 
-## 4. Color and depth
+Muted text on canvas and on the product stage meets WCAG AA. Focus is a 2px ink outline with 3px offset.
 
-| Role | Light | Dark |
-| --- | --- | --- |
-| Public paper and ink | `#fffdfb` and `#211924` | Same as light |
-| Public supporting text and wine | `#655c67` and `#782b51` | Same as light |
-| Application canvas and ink | `#faf9f8` and `#251e29` | `#111014` and `#f9f6fc` |
-| Raised surface | `#ffffff` | `#1b1a20` |
-| Application secondary text | `#615b67` | `#bcb7c4` |
-| Selected surface and text | `#f1eaf9` and `#574368` | `#342a43` and `#e5cafe` |
+## 5. Public layout, buttons and links
 
-Use thin warm borders, a quiet inset highlight and short, soft shadows for physical hierarchy. Public actions have rounded ends, an ink-to-plum surface and directional icon movement. Product actions use 10–14px corners. Grouped cards use 16–24px. The account surface uses 25–30px. Keep controls visibly distinct from decoration.
+Public rail: 1120px maximum, 20px gutter on phones, 32px from 768px, 40px from 1280px.
 
-## 5. Motion and accessibility
+Buttons are rounded rectangles, 8px radius, 44px minimum height. Primary is ink fill with canvas text. Secondary is a hairline border. Text links are underlined on hover and focus, with a 44px hit area.
 
-Use the approved easing curve `cubic-bezier(.22,.72,.27,1)`. Give controls about 180–250ms, sheet entrances about 240ms and wave reveals about 650ms. Keep animation subordinate to input. Reduced motion removes entrances, drift, press transforms and smooth scrolling. The waveform still renders its static paths.
+Cards are not the default grouping. Use spacing, a hairline, or a product frame. When a surface must be framed (a form, a call note, a bakery demo), use 8px radius, a 1px border and no drop shadow.
 
-- Support keyboard navigation, visible focus, logical headings, skip links, native dialog containment, Escape and focus return. Expose selected and expanded state.
-- Aim for 44px touch targets, legible 16px mobile form inputs, zoom to 200% and no page overflow at 320px. Respect all four safe-area insets.
-- Target WCAG AA contrast. Use 4.5 to 1 for regular text and 3 to 1 for large text and interactive boundaries. Verify with actual backgrounds.
-- Announce progress, errors and completion. Keep edits on failure. Show a meaningful empty state, loading state, failed refresh and retry where applicable. Confirm irreversible actions. Don’t hide failed requests or show invented counts.
+Navigation is sparse: Meet Sam, Websites, Work, About, Contact, Sign in. The current page is marked with `aria-current`.
 
-## 6. Voice and truthfulness
+Each public page has its own structure:
 
-Public copy is Luke’s first-person voice. Keep his age and Keller location where they introduce him. Applications speak for Mountline using “we”. Use simple commercial language and specific verbs. Never imply an example is a customer, publish unapproved client outcomes or promise a response time.
+- Home leads with the offer and a labeled example of the note Sam sends.
+- Meet Sam leads with the call walkthrough and early-access limits.
+- Websites leads with the work a customer sees: the site and the Google listing.
+- Work separates Mountline’s own tools from labeled concept sites.
+- About is a portrait and a short first-person note.
+- Contact puts the form and the two real contact paths together.
+- FAQ layout follows the page: a short home list, a Sam list after the product, a websites list beside the scope, a stacked list on Google.
 
-Keep the fictional HVAC business, AI receptionist, recording notice and privacy path together before dialing. Sam can answer approved questions, take messages and transfer supported calls. The business handles bookings, quotes and payments. Do not claim texting. Explain early access and limits before requesting a trial. Show the distinction between a saved setting and verified vendor deployment.
+## 6. Motion
 
-## 7. Implementation and acceptance
+Public motion is limited to color, border and opacity, 160–220ms, `cubic-bezier(0.2, 0.8, 0.2, 1)`. No hover lift, press scale, wave drift or section fade. `prefers-reduced-motion: reduce` removes remaining transitions.
 
-Use the shared product and brand components and scoped styles extracted from the approved implementation. Retain existing tokens and primitives for the application surfaces still being migrated. Keep visual constants in the shared design layer. Pages compose components. The design check stays enabled. Do not hide new screens in the legacy exclusion list.
+## 7. Applications
 
-Preserve the [migration matrix](docs/platform/migration-matrix.md), role checks, session exchange, tenant-scoped reads and writes, attribution, inquiry lifecycle, provider contracts and production data boundaries. Development previews have no production access. Public examples have no business API or customer records.
+The owner app, sample inbox, Mountline ID, admin demo portal and team receptionist keep their current type, density, sidebars and appearance controls. Do not restyle those surfaces as part of a public-site change.
 
-Inspect full-page and viewport captures at 390, 768, 1280 and 1440 in both device appearances, plus edge widths, long content, errors and reduced motion. Check keyboard and touch flows, iOS Safari, physical home-screen install and relaunch before release. Keep implementation changes reviewable by phase.
+Application body text stays 16–17px. Compact operator screens may use the existing compact density. The client shell still switches from a sidebar to bottom navigation at 1000px.
+
+## 8. Accessibility
+
+- Keyboard navigation, visible focus, logical headings, skip links, native dialog containment, Escape and focus return.
+- 44px touch targets, 16px form inputs on phones, zoom to 200%, no page overflow at 320px. Respect safe-area insets.
+- WCAG AA: 4.5:1 for regular text, 3:1 for large text and interactive boundaries.
+- Announce progress, errors and completion. Keep edits on failure. Label examples and demos in text, not only in color.
+
+## 9. Voice and truthfulness
+
+Public copy is Luke’s first-person voice. Keep his age and Keller location where they introduce him. Applications speak for Mountline using “we”.
+
+Plain English, sentence case, verb-first labels. Never invent clients, results, testimonials, statistics, logos or claims. Do not use “never miss a call”, “24/7”, or AI hype. Do not show prices. Use “free” only as “Try Sam free during early access” or “free to try during early access”, tied to Sam, with Early access visible wherever Sam is offered.
+
+Keep (817) 482-0677 and hello@mountline.dev. Do not offer texting, missed-call text-back, or Saturday bookings or meetings. Do not promise a response time.
+
+The demo disclosure names a fictional HVAC business. Oak & Ember is a fictional bakery. Concept sites stay labeled as concepts. Sam can answer approved questions, take messages and transfer supported calls. The business handles bookings, quotes and payments.
+
+## 10. Implementation
+
+Public marketing pages compose `components/mountline/` and `content/site.ts`. Visual constants for the public site live in `styles/tokens.css` and `components/mountline/public.css`. Pages do not invent colors, radii or type sizes.
+
+Preserve inquiry capture, email acknowledgment, demo-line disclosure, sample-app links, auth route protection and production data boundaries. Public examples have no business API or customer records.
+
+Inspect public pages at 375, 768, 1280 and 1440, plus empty, loading and error states on forms. Check keyboard, contrast, alt text and reduced motion.

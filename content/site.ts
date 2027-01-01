@@ -99,10 +99,10 @@ export const site = {
     trialSteps: [
       ["Tell me about your business.", "Fill out the short form. You'll get an email right away letting you know I got it."],
       ["A quick walkthrough call with me.", "You hear Sam, I show you how it works on my screen, learn how your calls work today, and answer your questions."],
-      ["Try Sam free for 7 days.", "Up to 60 minutes of calls. I'll walk you through turning on call forwarding on your own phone, so your number and your current setup stay the same."],
+      ["Try Sam free during early access.", "Seven days or 60 minutes of calls, whichever comes first. I'll walk you through turning on call forwarding on your own phone, so your number and your current setup stay the same."],
       ["Switch back anytime.", "Turn call forwarding off and your calls ring like they always have."]
     ],
-    terms: "Free to try during early access. After the trial, we'll talk through options together, and nothing is charged without your written OK.",
+    terms: "Sam is free to try during early access. After the trial, we'll talk through options together, and nothing is charged without your written OK.",
     closing: "Hear it for yourself.",
     pageTitle: "Sam, my AI receptionist for local businesses",
     pageLead: "Sam answers calls when you can't, finds out what the caller needs, and sends you the details. It's early access, so I'll tell you what works today and what I'm still testing.",
@@ -113,10 +113,10 @@ export const site = {
       ["Are calls recorded?", "Yes. Calls to Sam are recorded so I can check how Sam did and make it better. The details from each call go to you."],
       ["Does it sound like a robot?", "Call the demo line and decide for yourself."],
       ["Does it book jobs?", "Right now it takes down the request and sends it to you. You call back."],
-      ["Is it really free?", "Yes. Sam is free to try during early access: 7 days, up to 60 minutes of calls, whichever comes first."],
+      ["Can I try Sam during early access?", "Yes. Sam is free to try during early access: 7 days, up to 60 minutes of calls, whichever comes first."],
       ["What happens after the trial?", "We'll talk through the options together. Nothing is charged without your written OK."],
       ["Will it mess with my phone setup?", "No. You keep your number. I'll walk you through turning on call forwarding on your own phone, so calls you can't get to go to Sam. To switch back, you turn forwarding off."],
-      ["How do we get started?", "Fill out the form. You'll get an email right away, and I'll reach out soon to set up a quick walkthrough call."],
+      ["How do we get started?", "Fill out the form. You'll get an email confirming I received it, and I'll reply to set up a walkthrough call."],
       ["What if something goes wrong?", "You can switch back anytime by turning call forwarding off. For questions, you'll get quick automated help first, and I step in personally for anything important."],
       ["What happens to my information?", "It's used to follow up with you about Sam and nothing else. Details are on the privacy page (/privacy)."]
     ]
@@ -152,7 +152,7 @@ export const site = {
     ],
     sending: "Sending…",
     privacy: "I'll only use this to follow up about Sam. You'll get an email right away, then I'll reach out to set up a quick walkthrough call. Nothing starts automatically. Privacy note: /privacy.",
-    success: "Thanks, I got it. Check your email for a note from us. I'll reach out soon to set up a walkthrough call. Want to hear Sam first? Call Sam at (817) 482-0677.",
+    success: "Thanks, I got it. Check your email for a note from us. I'll reply to set up a walkthrough call. Want to hear Sam first? Call Sam at (817) 482-0677.",
     error: "Something went wrong. Email me at hello@mountline.dev instead."
   },
 
@@ -468,14 +468,14 @@ export const site = {
     samTeaser: "When you can’t get to the phone, Sam finds out who’s calling, what they need and when to reach them. You get a short note in your Mountline inbox.",
     founder: "I’m 15 and I live in Keller, Texas. I started Mountline to help local businesses get found online and take care of callers, even on busy days.",
     assistants: "I oversee each project and handle updates. If one of my AI assistants writes to you, it identifies itself and I check the message before it goes out.",
-    trial: "Early access is free for seven days or 60 call minutes, whichever comes first.",
+    trial: "Sam is free to try during early access: seven days or 60 call minutes, whichever comes first.",
     googleTitle: "Make it easy to find you.",
     googleLead: "I’ll set up or update your Google Business Profile so people can check your hours, see what you offer and get directions from Search and Maps.",
     workTitle: "A closer look at my work.",
     workLead: "Start with the tools I built for Mountline, then explore how I’d design a website for a business like yours.",
     questions: [
       ["What does a website cost?", "I’ll quote a flat price for the work you need, including hosting and small edits.", "/websites#pricing", "See what’s included"],
-      ["Can I try Sam first?", "Yes. Try the recorded demo line with made-up details, or ask me to set up a free early access trial.", "/receptionist", "Meet Sam"],
+      ["Can I try Sam first?", "Yes. Try the recorded demo line with made-up details, or ask me about early access. Try Sam free during early access.", "/receptionist", "Meet Sam"],
       ["Can you help with an existing Google listing?", "I can update your hours, photos and services, and walk you through verification if Google requests it.", "/google-business-profile", "Explore profile services"],
       ["Who handles updates?", "I do. Send me the changes and I’ll confirm the scope and any additional cost before I start.", "/luke", "Get my contact details"],
     ],
@@ -499,7 +499,7 @@ export const site = {
   homePage: {
     title: "Your next customer is calling.",
     titleLines: ["Your next customer", "is calling."] as const,
-    lead: "I build websites, set up Google Business Profiles, and run Sam, an AI receptionist, for local businesses in Keller and North Texas.",
+    lead: "I build websites and Google Business Profiles for local businesses around Keller. When you can’t get to the phone, Sam takes the call and sends you what the caller needed. Sam is in early access.",
     primary: "Talk to Luke",
     primaryHref: "/contact",
     secondary: "Call the demo line",
@@ -541,7 +541,7 @@ export const site = {
     closeTitle: "Tell me about your business.",
     closeNote: "Or email hello@mountline.dev.",
     exampleLabel: "Example",
-    exampleCaption: "Example. This is the summary Sam sends after a call to the demo line.",
+    exampleCaption: "Example. This is the summary Sam sends after a call to the demo line. North Texas Air is a fictional HVAC business.",
     example: {
       kicker: "New message from Sam",
       time: "Today, 9:12 AM",
@@ -600,7 +600,7 @@ export const samAcknowledgment = {
   subject: "Got your request to try Sam",
   text: `Hi {first name},
 
-Thanks for asking to try Sam, the AI receptionist from Mountline. Your request came through, and we're on it. Luke will reach out soon to set up a quick walkthrough call.
+Thanks for asking to try Sam, the AI receptionist from Mountline. Your request came through. Luke will reply to set up a walkthrough call.
 
 Want to hear Sam in the meantime? Call (817) 482-0677. It's a demo line for a fictional HVAC business, and calls are recorded.
 

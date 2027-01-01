@@ -1,7 +1,8 @@
 /*
- * Mountline design tokens. DESIGN.md §§2–7.
- * Colors are scoped to .ml-system so the admin console and team portal keep their own theme.
- * Breakpoints (DESIGN.md §3): sm 640, md 768, lg 1024, xl 1280.
+ * Mountline design tokens. DESIGN.md.
+ * Application colors are scoped to .ml-system so the admin console and team portal keep their own theme.
+ * Public marketing colors are scoped to .ml-public.
+ * Breakpoints: sm 640, md 768, lg 1024, xl 1280.
  * Written as min-width queries. Mirrored in lib/system/breakpoints.ts.
  */
 
@@ -276,6 +277,39 @@
   --aurora-c: radial-gradient(circle, rgba(12, 4, 20, 0.2) 0%, transparent 64%);
   --auth-field-bg: rgba(255, 255, 255, 0.06);
   --auth-field-border: rgba(255, 255, 255, 0.14);
+}
+
+/* Public marketing site. DESIGN.md §§3–6. */
+.ml-public {
+  color-scheme: light;
+  --ml-canvas: #f3f3f1;
+  --ml-surface: #ffffff;
+  --ml-ink: #121211;
+  --ml-muted: #5a5a56;
+  --ml-line: #d6d6d1;
+  --ml-control: #8a8a84;
+  --ml-stage: #161614;
+  --ml-stage-ink: #f3f3f1;
+  --ml-stage-muted: #b4b4ae;
+  --ml-danger: #9d2424;
+  --ml-focus: #121211;
+  --ml-radius: 8px;
+  --ml-rail: 1120px;
+  --ml-gutter: 20px;
+  --ml-nav: 64px;
+  --ml-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ml-fast: 160ms;
+  --ml-base: 220ms;
+  background: var(--ml-canvas);
+  color: var(--ml-ink);
+}
+
+@media (min-width: 768px) {
+  .ml-public { --ml-gutter: 32px; --ml-nav: 72px; }
+}
+
+@media (min-width: 1280px) {
+  .ml-public { --ml-gutter: 40px; }
 }
 
 .ml-system[data-density="compact"] {

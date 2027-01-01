@@ -1,9 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronRight, Menu, NotebookPen, PhoneIncoming } from "lucide-react"
+import { ArrowLeft, ArrowRight, ChevronRight, Menu, NotebookPen, PhoneIncoming } from "lucide-react"
 import { examples } from "./examples"
-import { Ridge } from "./ridge"
 import { Sheet, Voice } from "./shared"
 import { inboxLink, root } from "./paths"
 
@@ -14,10 +13,10 @@ export function Navigation({ preview }: { preview: boolean }) {
     {open && <Sheet title="Mountline" dismiss={() => setOpen(false)}>
       <nav aria-label="Mobile" className="sheetLinks">
         {[
-          ["Meet Sam", preview ? root + "/sam" : "/receptionist"], ["Websites & Google", preview ? root + "#websites" : "/websites"],
-          ...(!preview ? [["Work", "/work"]] : []), ["About Luke", preview ? root + "#about" : "/luke"],
+          ["Meet Sam", preview ? root + "/sam" : "/receptionist"], ["Websites", preview ? root + "#websites" : "/websites"],
+          ...(!preview ? [["Work", "/work"], ["About", "/luke"], ["Contact", "/contact"]] : [["About", preview ? root + "#about" : "/luke"]]),
           ["Sample client app", (preview ? root : "/sample") + "/overview"], ["Sign in", preview ? root + "/id" : "/id"], ["Talk to Luke", "/contact"],
-        ].map(([label, href]) => <a key={href} href={href} onClick={() => setOpen(false)}>{label}<ChevronRight size={18} /></a>)}
+        ].map(([label, href]) => <a key={label} href={href} onClick={() => setOpen(false)}>{label}<ChevronRight size={18} /></a>)}
       </nav>
     </Sheet>}
   </>
@@ -43,11 +42,10 @@ export function Demonstration({ compact = false, preview = false }: { compact?: 
   const current = steps[stage]
   const last = stage === steps.length - 1
   return (
-    <div className="sampleStage" data-compact={compact} role="group" aria-label="Fictional call walkthrough">
+    <div className="sampleStage" role="group" aria-label="Fictional call walkthrough">
       {!compact && <div className="sampleCases" role="group" aria-label="Call scenario">
-        {scenarios.map(({label}, index) => <button key={label} aria-pressed={scenario === index} onClick={() => { choose(index); select(0) }}>{label}</button>)}
+        {scenarios.map(({ label }, index) => <button key={label} aria-pressed={scenario === index} onClick={() => { choose(index); select(0) }}>{label}</button>)}
       </div>}
-      <Ridge ink stage={[1, 0, 2, 3][stage] + scenario * .5} />
       <div className="stageCard">
         <div className="stageText" aria-live="polite" aria-atomic="true">
           <div key={scenario + "-" + stage}>
@@ -60,8 +58,8 @@ export function Demonstration({ compact = false, preview = false }: { compact?: 
             {steps.map((step, i) => <button key={i} aria-label={`Step ${i + 1}, ${step.title}`} aria-pressed={i === stage} onClick={() => select(i)}><i /></button>)}
           </span>
           <button className="iconBtn" aria-label="Previous step" onClick={() => select((stage + 3) % 4)}><ArrowLeft size={18} /></button>
-          {last ? <a className="nextLine" href={inboxLink(call, preview)}>Open call <ArrowUpRight size={17} /></a>
-          : <button className="nextLine" onClick={() => select(stage + 1)}>{["Sam’s answer", "Caller’s reply", "See the note"][stage]} <ArrowRight size={17} /></button>}
+          {last ? <a className="nextLine" href={inboxLink(call, preview)}>Open call</a>
+            : <button className="nextLine" onClick={() => select(stage + 1)}>{["Sam’s answer", "Caller’s reply", "See the note"][stage]} <ArrowRight size={17} /></button>}
         </div>
       </div>
       <p className="fictional">North Texas Air · Fictional call</p>

@@ -58,7 +58,7 @@ test("the internal message has attribution, followed by only the approved acknow
     subject: "Got your request to try Sam",
     text: `Hi Anne-Marie,
 
-Thanks for asking to try Sam, the AI receptionist from Mountline. Your request came through, and we're on it. Luke will reach out soon to set up a quick walkthrough call.
+Thanks for asking to try Sam, the AI receptionist from Mountline. Your request came through. Luke will reply to set up a walkthrough call.
 
 Want to hear Sam in the meantime? Call (817) 482-0677. It's a demo line for a fictional HVAC business, and calls are recorded.
 

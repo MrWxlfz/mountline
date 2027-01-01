@@ -11,7 +11,7 @@ export default async function OpenGraphImage() {
     (
       <OgFrame
         kicker={site.story.heroEyebrow}
-        title={<span style={{ display: "flex", flexDirection: "column" }}><span style={{ display: "flex" }}>{site.homePage.titleLines[0]}</span><span style={{ display: "flex", color: "#782b51" }}>{site.homePage.titleLines[1]}</span></span>}
+        title={<span style={{ display: "flex", flexDirection: "column" }}><span style={{ display: "flex" }}>{site.homePage.titleLines[0]}</span><span style={{ display: "flex", color: "#5a5a56" }}>{site.homePage.titleLines[1]}</span></span>}
         detail={site.card.homeLink}
       />
     ),

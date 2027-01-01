@@ -22,7 +22,7 @@ type PreviewProps = {
 export async function generateViewport({ params }: PreviewProps): Promise<Viewport> {
   const { direction, view = [] } = await params
   if (direction === "unified" && (!view.length || view[0] === "sam")) {
-    return { colorScheme: "light", themeColor: "#fffcfb" }
+    return { colorScheme: "light", themeColor: "#f3f3f1" }
   }
   return {}
 }

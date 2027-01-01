@@ -34,19 +34,14 @@ export function OgLogo({ size = 28, color = "#281d2d" }: { size?: number; color?
   )
 }
 
-/** Warm paper with soft violet and rose washes. */
+/** Cool canvas with ink type. Matches the public marketing site. */
 export function OgFrame({ kicker, title, detail = "mountline.dev" }: { kicker: string; title: ReactNode; detail?: string }) {
   return (
-    <div style={{ display: "flex", width: "100%", height: "100%", background: "#fffaf8", color: "#281d2d", fontFamily: "Geist", position: "relative", overflow: "hidden" }}>
-      <div style={{ position: "absolute", top: -220, left: -180, width: 820, height: 820, borderRadius: 820, background: "radial-gradient(circle, rgba(186,153,235,0.48) 0%, rgba(185,150,237,0.18) 42%, rgba(0,0,0,0) 70%)" }} />
-      <div style={{ position: "absolute", right: -240, bottom: -280, width: 860, height: 860, borderRadius: 860, background: "radial-gradient(circle, rgba(249,152,157,0.54) 0%, rgba(244,153,181,0.26) 46%, rgba(0,0,0,0) 72%)" }} />
+    <div style={{ display: "flex", width: "100%", height: "100%", background: "#f3f3f1", color: "#121211", fontFamily: "Geist", position: "relative", overflow: "hidden" }}>
       <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", width: "100%", height: "100%", padding: "68px 76px 60px", position: "relative" }}>
-        <OgLogo />
-        <div style={{ display: "flex", flexDirection: "column", maxWidth: 980 }}>
-          <div style={{ display: "flex", fontSize: 24, color: "#6e3457" }}>{kicker}</div>
-          <div style={{ display: "flex", marginTop: 14, maxWidth: 980, fontSize: 64, fontWeight: 500, lineHeight: 1.02, letterSpacing: "-0.045em" }}>{title}</div>
-        </div>
-        <div style={{ display: "flex", fontSize: 22, color: "#6e3457" }}>{detail}</div>
+        <OgLogo color="#121211" />
+        <div style={{ display: "flex", marginTop: 14, maxWidth: 980, fontSize: 64, fontWeight: 500, lineHeight: 1.02, letterSpacing: "-0.03em" }}>{title}</div>
+        <div style={{ display: "flex", fontSize: 22, color: "#5a5a56" }}>{kicker} · {detail}</div>
       </div>
     </div>
   )

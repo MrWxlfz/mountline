@@ -72,7 +72,7 @@ export function ContactForm({
     <form id="sam-request" className="inquiryCard form-grid" method="post" onSubmit={submit} aria-busy={status === "sending"}>
       {!samOnly && <fieldset className="form-grid">
         <legend className="t-label">{copy.interestsLabel}</legend>
-        <ChoiceList type="multi" label={copy.interestsLabel} value={selected} onChange={setSelected} options={interests} />
+        <ChoiceList type="multi" label={copy.interestsLabel} value={selected} onChange={(next) => { setSelected(next); if (error === "Choose at least one.") setError(null) }} options={interests} />
       </fieldset>}
       <Field label={copy.name} htmlFor="name">
         <Input id="name" name="name" autoComplete="name" required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />

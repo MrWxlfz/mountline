@@ -1,6 +1,6 @@
 # Mountline design system
 
-This document is the source of truth for the public marketing site and the shared rules that still apply to the applications. The public site was redesigned because the previous Daybreak look (pastel washes, italic serif accents, pill buttons, repeated split heroes) read as a generic template. The applications keep their current product UI until a later phase.
+This document is the source of truth for the public marketing site and the applications. The previous Daybreak look (pastel washes, italic serif accents, pill buttons, repeated split heroes, decorative waves) read as a generic template. Public pages and the dashboards now share one restrained system.
 
 ## 1. Who the public site is for
 
@@ -8,7 +8,7 @@ A shop owner in Keller or nearby North Texas, often on a phone between jobs, in 
 
 Polar (polar.sh) is a quality reference for restraint, two-tone headlines, sparse navigation and product-first visuals. It is not a layout, brand or palette to copy.
 
-The client app, Mountline ID, admin demo portal and team receptionist keep their existing shells, appearance controls and role checks.
+The client app, Mountline ID, admin demo portal and team receptionist keep their routes, appearance controls and role checks. Their visual system now matches the public site.
 
 ## 2. Shared identity
 
@@ -16,7 +16,7 @@ Use the ridge mark and lowercase SVG wordmark in `components/brand/wordmark.tsx`
 
 Green (`--live` in the applications) means live or active only. Red means destructive or error only. Pair status color with text or a glyph.
 
-The violet, plum, rose and burgundy family stays in the app icon, Mountline ID and atmospheric lighting on sign-in. It does not appear as marketing decoration.
+The violet, plum, rose and burgundy family stays in the app icon. It does not appear as marketing decoration, dashboard chrome, or sign-in atmosphere.
 
 ## 3. Public type
 
@@ -78,9 +78,17 @@ Public motion is limited to color, border and opacity, 160–220ms, `cubic-bezie
 
 ## 7. Applications
 
-The owner app, sample inbox, Mountline ID, admin demo portal and team receptionist keep their current type, density, sidebars and appearance controls. Do not restyle those surfaces as part of a public-site change.
+Dashboards and internal tools use the same canvas, ink, muted text, hairline, 8px radius and Geist Sans as the public site. Light is the default. Appearance controls still switch light, dark and system. Compact operator screens may use 14px body text. The client shell still switches from a sidebar to bottom navigation at 1000px.
 
-Application body text stays 16–17px. Compact operator screens may use the existing compact density. The client shell still switches from a sidebar to bottom navigation at 1000px.
+Each screen has one main task. The first view shows that task, not a welcome hero, wave, italic name or metric grid. A shop owner opening the inbox should see who called, what Sam captured, and the next action. An operator opening the console should see the directory or queue they came to work.
+
+Use spacing and hairlines before cards. Frame a form, a call note, a sign-in panel or a repeated list item only when the boundary helps the task. Buttons are rounded rectangles. Status uses text plus a glyph or the live/danger colors. Do not use pills, gradient fills, glass, glow, or decorative waves.
+
+Sample, demo and fixture records stay labeled in text as example, fictional or demo data. Do not present example names as real clients, and do not invent metrics.
+
+Mountline ID, owner passcode, invite landing and account gates use the same canvas and a single raised panel. Sign-in has no atmospheric gradient and no icon tile stacked above the heading.
+
+Application tokens live in `styles/tokens.css`. Application surfaces read those tokens from `components/mountline/app-surface.css`. Pages do not invent colors, radii or type sizes.
 
 ## 8. Accessibility
 
@@ -101,8 +109,8 @@ The demo disclosure names a fictional HVAC business. Oak & Ember is a fictional 
 
 ## 10. Implementation
 
-Public marketing pages compose `components/mountline/` and `content/site.ts`. Visual constants for the public site live in `styles/tokens.css` and `components/mountline/public.css`. Pages do not invent colors, radii or type sizes.
+Public marketing pages compose `components/mountline/` and `content/site.ts`. Visual constants live in `styles/tokens.css`, `components/mountline/public.css` and `components/mountline/app-surface.css`. Pages do not invent colors, radii or type sizes.
 
-Preserve inquiry capture, email acknowledgment, demo-line disclosure, sample-app links, auth route protection and production data boundaries. Public examples have no business API or customer records.
+Preserve inquiry capture, email acknowledgment, demo-line disclosure, sample-app links, auth route protection and production data boundaries. The production customer gate (`MOUNTLINE_CUSTOMERS`) stays unchanged. Public examples have no business API or customer records.
 
-Inspect public pages at 375, 768, 1280 and 1440, plus empty, loading and error states on forms. Check keyboard, contrast, alt text and reduced motion.
+Inspect public pages and application screens at 375, 768, 1280 and 1440, plus empty, loading and error states. Application screens also need light and dark captures. Check keyboard, contrast, alt text and reduced motion.

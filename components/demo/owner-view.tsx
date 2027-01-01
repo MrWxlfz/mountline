@@ -3,9 +3,10 @@
 import Link from "next/link"
 import { useMemo, useState } from "react"
 import { MountlineMark } from "@/components/brand/wordmark"
+import { Appearance, useAppearance } from "@/components/mountline/appearance"
 import { formatHours } from "@/lib/demo/hours"
 import { maskLast4 } from "@/lib/demo/phones"
-import { callsOnDay, formatCallTime, ownerFeed, ownerMetrics, type OwnerCall } from "@/lib/demo/sample-data"
+import { formatCallTime, ownerFeed, type OwnerCall } from "@/lib/demo/sample-data"
 import type { DemoProfile } from "@/lib/demo/schema"
 import { Initials } from "./initials"
 
@@ -27,10 +28,9 @@ export function OwnerView({
   const now = useMemo(() => new Date(nowIso), [nowIso])
   const feed = useMemo(() => ownerFeed({ profile, profileId, live, now, liveOnly }), [profile, profileId, live, now, liveOnly])
   const selected = feed.find((call) => call.id === selectedId) ?? feed[0] ?? null
-  const today = ownerMetrics(callsOnDay(feed, now, profile.timezone))
-
+  const { preference, dark } = useAppearance()
   return (
-    <div className="dp-app">
+    <div className="dp-app" data-preference={preference} data-dark={dark}>
       <header className="dp-top">
         <div className="dp-frame dp-bar dp-ownerbar">
           <div className="dp-ident">
@@ -45,6 +45,7 @@ export function OwnerView({
               <span className="dp-powered-mark"><MountlineMark strokeWidth={1.75} /></span>
               Powered by Mountline
             </span>
+            <Appearance />
             <Link href={`/demo/${profileId}`} className="dp-btn-ghost">Try it</Link>
             <Link href={`/demo/${profileId}`} className="dp-btn-ghost">Exit</Link>
           </div>
@@ -52,11 +53,7 @@ export function OwnerView({
       </header>
       <div className="dp-frame dp-main">
 
-      <section className="dp-strip" aria-label="Today">
-        <Metric label="Calls answered" value={String(today.answered)} note="Today" />
-        <Metric label="Missed calls saved" value={String(today.missedSaved)} note="After hours or while the desk was busy" />
-        <Metric label="Requests captured" value={String(today.requests)} note="Sent to the owner" />
-      </section>
+      <p className="dp-note">Sample calls are fictional. Live calls from this demo appear in the same list.</p>
 
       <div className="dp-switch" role="group" aria-label="Which calls to show">
         <button type="button" data-on={!liveOnly} onClick={() => setLiveOnly(false)}>Sample + live</button>
@@ -97,16 +94,6 @@ export function OwnerView({
   )
 }
 
-function Metric({ label, value, note }: { label: string; value: string; note: string }) {
-  return (
-    <div className="dp-metric">
-      <span>{label}</span>
-      <b className="dp-mono">{value}</b>
-      <small>{note}</small>
-    </div>
-  )
-}
-
 function CallDetail({ call }: { call: OwnerCall }) {
   return (
     <article className="dp-detail">
@@ -115,7 +102,7 @@ function CallDetail({ call }: { call: OwnerCall }) {
         {call.afterHours ? <span>After hours</span> : null}
       </p>
       <h2>{call.caller}</h2>
-      <p className="dp-summary">{call.summary}</p>
+      <p className="dp-summary">{call.summary || "No summary is available for this call."}</p>
       <dl className="dp-meta">
         <dt>Urgency</dt>
         <dd>{urgencyLabel(call.urgency)}</dd>

@@ -3,8 +3,6 @@
 import { useState, useTransition } from "react"
 import Link from "next/link"
 import { AudioLines, Copy, Share2 } from "lucide-react"
-import { Ridge } from "@/components/mountline/ridge"
-import { useAppearance } from "@/components/mountline/appearance"
 import { displayPhone } from "@/lib/demo/phones"
 import { Confirm } from "@/components/demo/confirm"
 import type { Customer } from "@/lib/console/customers"
@@ -45,7 +43,6 @@ const explanations: Record<Action, string> = {
   retry: "Retry the most recent undelivered notification.",
 }
 export function Manage({ row, detail, staging }: { row: Customer; detail: Detail; staging: boolean }) {
-  const { dark } = useAppearance()
   const [pending, start] = useTransition(),
     [prompt, ask] = useState<Action | null>(null)
   const [dirty, mark] = useState(false)
@@ -121,7 +118,6 @@ export function Manage({ row, detail, staging }: { row: Customer; detail: Detail
         )}
       </div>
       <section className="mc-onair">
-        <Ridge ink={!dark} />
         <div>
           <p className="mc-caption">
             <AudioLines size={16} />

@@ -5,14 +5,11 @@ import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { ChevronRight } from "lucide-react"
 import { appCopy } from "@/content/app"
-import { useAppearance } from "@/components/mountline/appearance"
-import { Ridge } from "@/components/mountline/ridge"
 import type { WorkspaceView } from "@/lib/workspaces/model"
 
 export function StatusCard({ view, compact = false }: { view: WorkspaceView; compact?: boolean }) {
   const [presence, setPresence] = useState<WorkspaceView["presence"] | null>(view.presence)
   const router = useRouter()
-  const { dark } = useAppearance()
   const url = view.base + "/live"
   useEffect(() => {
     if (view.previewExit) return
@@ -39,6 +36,6 @@ export function StatusCard({ view, compact = false }: { view: WorkspaceView; com
   const active = presence?.state === "answering" || presence?.state === "call"
   const label = <><span className="stateLight" data-paused={!active} />{presence?.label || appCopy.statusError}</>
   return <Link href={view.previewExit ?? view.base + "/receptionist"} className={compact ? "lineStatus" : "samState"} aria-live="polite" title={presence?.detail}>
-    {compact ? <><Ridge ink={!dark} stage={active ? 1 : 2} /><span>{label}</span><small>{appCopy.tabs.receptionist}<ChevronRight size={14} /></small></> : <>{label}<ChevronRight size={16} /></>}
+    {compact ? <><span>{label}</span><small>{appCopy.tabs.receptionist}<ChevronRight size={14} /></small></> : <>{label}<ChevronRight size={16} /></>}
   </Link>
 }

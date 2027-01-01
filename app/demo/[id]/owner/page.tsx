@@ -4,6 +4,9 @@ import { OwnerView } from "@/components/demo/owner-view"
 import { DemoShell } from "@/components/demo/shell"
 import { demoFixtureEnabled } from "@/lib/demo/fixture-mode"
 import { getProfile, listCalls, listProfileCalls, openSession } from "@/lib/demo/store"
+import "@/components/mountline/base.css"
+import "@/components/mountline/application.css"
+import "@/components/mountline/app-surface.css"
 
 export default async function OwnerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params

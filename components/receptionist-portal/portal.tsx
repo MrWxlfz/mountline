@@ -29,8 +29,7 @@ export type PortalState =
       recent: CallSummary[]
     }
 
-/** Early-access price shown to prospects during a demo. TODO(luke): change here if it moves. */
-const EARLY_ACCESS = "Early access · $74.99/mo, setup included"
+const EARLY_ACCESS = "Early access"
 
 export type PortalView = "line" | "studio" | "staff"
 

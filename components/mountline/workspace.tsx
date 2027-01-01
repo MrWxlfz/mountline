@@ -9,7 +9,6 @@ import {
 import { Wordmark } from "@/components/brand/wordmark"
 import { business, examples, type Example } from "./examples"
 import { CallItem, DayQueue, ReceptionistSheet, Status, type CallActions } from "./sample-controls"
-import { Ridge } from "./ridge"
 import { Sheet } from "./shared"
 import { Appearance, useAppearance, useMedia } from "./appearance"
 import { findCall, root as previewRoot, slug } from "./paths"
@@ -17,6 +16,7 @@ import { Reader } from "./reader"
 import "./base.css"
 import "./owner.css"
 import "./application.css"
+import "./app-surface.css"
 
 type Filter = "all" | "pending" | "done"
 type Panel = "settings" | "sam" | null
@@ -149,9 +149,8 @@ export function Workspace() {
       <main id="workspace" tabIndex={-1} ref={main}>
         {queue ? <div className="queueWrap daybreak">
           <div className="welcomePanel">
-            <Ridge ink={!dark} stage={paused ? 2 : 1} />
-            <p>{business} <span>·</span> Keller, TX</p>
-            <h1>Good morning, <em>Jordan.</em></h1>
+            <p>{business} <span>·</span> Keller, TX · Example data</p>
+            <h1>Needs a callback</h1>
             <Status paused={paused} open={openSam} />
           </div>
           <DayQueue actions={actions} goToCalls={() => navigate("calls")} />
@@ -160,7 +159,6 @@ export function Workspace() {
           <div className="deskTitle">
             <div><p><span>Demo · Fictional calls</span><span>{business}</span></p><h1>Call inbox</h1></div>
             <button className="lineStatus" onClick={openSam} aria-haspopup="dialog">
-              <Ridge ink={!dark} stage={paused ? 2 : 1} />
               <span><span className="stateLight" data-paused={paused} />Sam is {paused ? "paused" : "answering"}</span>
               <small>Demo line <ChevronRight size={14} /></small>
             </button>

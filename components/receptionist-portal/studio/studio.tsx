@@ -1,8 +1,5 @@
 "use client"
 
-import { Ridge } from "@/components/mountline/ridge"
-import { useAppearance } from "@/components/mountline/appearance"
-
 import Link from "next/link"
 import { useMemo, useRef, useState } from "react"
 import { loadStudio, openStudioAgent, removeStudioAgent, saveStudioAgent } from "@/app/(marketing)/team/receptionist/studio-actions"
@@ -69,7 +66,6 @@ export function Studio({ initial, review = false }: { initial: Initial; review?:
 }
 
 function StudioReady({ initial, review }: { initial: StudioOverview; review:boolean }) {
-  const { dark } = useAppearance()
   const [overview, setOverview] = useState(initial)
   const [form, setForm] = useState<Form>(() => {
     const form = blankForm(defaultVoice(initial.voices))
@@ -401,7 +397,6 @@ function StudioReady({ initial, review }: { initial: StudioOverview; review:bool
             )}
             {preview ? (
               <div className="st-preview">
-                <div className="mc-wave"><Ridge ink={!dark} /></div>
                 <p className="st-first"><span className="pt-muted small">It answers</span>&ldquo;{preview.firstMessage}&rdquo;</p>
                 <button type="button" className="pt-linkbtn st-prompt-toggle" aria-expanded={showPrompt} onClick={() => setShowPrompt(!showPrompt)}>
                   {showPrompt ? "Hide the instructions" : "See the full instructions"}

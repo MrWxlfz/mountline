@@ -3,25 +3,23 @@
 import type { ReactNode } from "react"
 import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
-import { Mark, Wordmark } from "@/components/brand/wordmark"
-import { Aurora } from "@/components/surface/aurora"
+import { Wordmark } from "@/components/brand/wordmark"
 import { Appearance, useAppearance } from "./appearance"
 import "./base.css"
 import "./application.css"
 import "./identity.css"
 import "./credentials.css"
+import "./app-surface.css"
 
 export function IdentityFrame({ children }: { children: ReactNode }) {
   const { dark, preference } = useAppearance()
   return <div className="direction unified uApp uIdentity liveIdentity" data-preference={preference} data-dark={dark}>
-    <Aurora />
     <header>
       <Link className="brandLink" aria-label="Mountline home" href="/"><Wordmark /></Link>
       <Appearance />
     </header>
     <main>
       <section className="signCard">
-        <div className="idTile"><Mark /></div>
         {children}
       </section>
     </main>

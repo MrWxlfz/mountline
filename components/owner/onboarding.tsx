@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { completeOwnerIntro } from "@/app/o/actions"
 import { Mark } from "@/components/brand/wordmark"
 import { appCopy } from "@/content/app"
-import { Liquid } from "@/components/system/liquid"
 import { installReady, rememberInstallPrompt, runInstall, ShareMark } from "@/components/owner/install"
 
 const KEY = "ml-owner-onboarded"
@@ -128,7 +127,6 @@ export function OwnerOnboarding({ slug, owner, shop, onDone }: { slug: string; o
 
   return (
     <div ref={dialogRef} className="auth" data-overlay="true" role="dialog" aria-modal="true" aria-label="Welcome" tabIndex={-1}>
-      <Liquid variant="full" />
       <section className="auth-in">
         <p className="t-footnote tone-secondary">{step + 1} of 4</p>
         {step === 0 ? (

@@ -6,6 +6,7 @@ import "@/styles/tokens.css"
 import "@/components/mountline/application.css"
 import "./demo.css"
 import "./console.css"
+import "@/components/mountline/app-surface.css"
 
 const demoMono = Geist_Mono({
   subsets: ["latin"],

@@ -279,6 +279,98 @@
   --auth-field-border: rgba(255, 255, 255, 0.14);
 }
 
+/* Application surfaces. DESIGN.md §7. Shared with the public canvas. */
+.ml-app,
+.direction.uApp,
+.direction.uIdentity,
+.dp,
+.dp .mc,
+.dp-app,
+.mk-portal {
+  color-scheme: light;
+  --ml-canvas: #f3f3f1;
+  --ml-surface: #ffffff;
+  --ml-ink: #121211;
+  --ml-muted: #5a5a56;
+  --ml-line: #d6d6d1;
+  --ml-control: #8a8a84;
+  --ml-stage: #161614;
+  --ml-stage-ink: #f3f3f1;
+  --ml-stage-muted: #b4b4ae;
+  --ml-danger: #9d2424;
+  --ml-focus: #121211;
+  --ml-live: #1a7a42;
+  --ml-radius: 8px;
+  --ml-rail: 240px;
+  --ml-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ml-fast: 160ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  .direction.uApp:not([data-preference="light"]),
+  .direction.uIdentity:not([data-preference="light"]),
+  .dp .mc:not([data-preference="light"]),
+  .dp-app:not([data-preference="light"]),
+  .mk-portal:not([data-preference="light"]) {
+    color-scheme: dark;
+    --ml-canvas: #111110;
+    --ml-surface: #1a1a18;
+    --ml-ink: #f3f3f1;
+    --ml-muted: #b4b4ae;
+    --ml-line: #3a3a36;
+    --ml-control: #8a8a84;
+    --ml-stage: #0c0c0b;
+    --ml-stage-ink: #f3f3f1;
+    --ml-stage-muted: #b4b4ae;
+    --ml-danger: #f0a0a0;
+    --ml-focus: #f3f3f1;
+    --ml-live: #3dbe72;
+  }
+}
+
+.direction.uApp[data-preference="dark"],
+.direction.uApp[data-dark="true"],
+.direction.uIdentity[data-preference="dark"],
+.direction.uIdentity[data-dark="true"],
+.dp .mc[data-preference="dark"],
+.dp .mc[data-dark="true"],
+.dp-app[data-preference="dark"],
+.dp-app[data-dark="true"],
+.mk-portal[data-preference="dark"] {
+  color-scheme: dark;
+  --ml-canvas: #111110;
+  --ml-surface: #1a1a18;
+  --ml-ink: #f3f3f1;
+  --ml-muted: #b4b4ae;
+  --ml-line: #3a3a36;
+  --ml-control: #8a8a84;
+  --ml-stage: #0c0c0b;
+  --ml-stage-ink: #f3f3f1;
+  --ml-stage-muted: #b4b4ae;
+  --ml-danger: #f0a0a0;
+  --ml-focus: #f3f3f1;
+  --ml-live: #3dbe72;
+}
+
+.direction.uApp[data-preference="light"],
+.direction.uIdentity[data-preference="light"],
+.dp .mc[data-preference="light"],
+.dp-app[data-preference="light"] {
+  color-scheme: light;
+  --ml-canvas: #f3f3f1;
+  --ml-surface: #ffffff;
+  --ml-ink: #121211;
+  --ml-muted: #5a5a56;
+  --ml-line: #d6d6d1;
+  --ml-control: #8a8a84;
+  --ml-stage: #161614;
+  --ml-stage-ink: #f3f3f1;
+  --ml-stage-muted: #b4b4ae;
+  --ml-danger: #9d2424;
+  --ml-focus: #121211;
+  --ml-live: #1a7a42;
+}
+
 /* Public marketing site. DESIGN.md §§3–6. */
 .ml-public {
   color-scheme: light;

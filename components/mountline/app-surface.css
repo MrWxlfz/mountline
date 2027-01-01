@@ -1,0 +1,597 @@
+/* Application surfaces on the shared Mountline system. DESIGN.md §7. */
+
+.direction.uApp,
+.direction.uIdentity,
+.dp,
+.dp .mc,
+.dp-app,
+.mk-portal {
+  --paper: var(--ml-canvas);
+  --ink: var(--ml-ink);
+  --muted: var(--ml-muted);
+  --rule: var(--ml-line);
+  --wine: var(--ml-ink);
+  --elevated: var(--ml-surface);
+  --trackBg: var(--ml-canvas);
+  --pick: var(--ml-surface);
+  --softInk: var(--ml-ink);
+  --softAccent: color-mix(in srgb, var(--ml-ink) 6%, var(--ml-surface));
+  --warmGlow: var(--ml-canvas);
+  --coolGlow: var(--ml-canvas);
+  --lift: none;
+  --serif: var(--ml-sans), Helvetica, sans-serif;
+  background: var(--ml-canvas);
+  color: var(--ml-ink);
+  font-family: var(--ml-sans), Helvetica, sans-serif;
+}
+
+.direction.uApp .ownerApp,
+.direction.uApp .ownerApp.clientProduct {
+  --soft: color-mix(in srgb, var(--ml-ink) 5%, var(--ml-canvas));
+  --sheet: var(--ml-surface);
+  --faint: var(--ml-muted);
+  --active: var(--ml-ink);
+  --rowHover: color-mix(in srgb, var(--ml-ink) 4%, var(--ml-surface));
+  --stroke: var(--ml-line);
+  background: var(--ml-canvas);
+}
+
+.direction :focus-visible,
+.direction.uApp[data-dark="true"] :focus-visible,
+.dp .mc :focus-visible,
+.mk-portal :focus-visible {
+  outline: 2px solid var(--ml-focus);
+  outline-offset: 3px;
+}
+
+.direction :is(button, a):active,
+.direction .action:hover,
+.direction .action:active,
+.direction .action:hover svg,
+.direction .textLink:hover svg {
+  transform: none;
+}
+
+.direction .action,
+.uIdentity .action,
+.uApp .ownerSheet .action,
+.clientProduct .detailEnd .whenCall,
+.uApp .uReader .detailEnd .finishCall {
+  border-radius: var(--ml-radius);
+  background: var(--ml-ink);
+  color: var(--ml-canvas);
+  box-shadow: none;
+  min-height: 44px;
+}
+
+.daybreak .action,
+.daybreak .action:hover {
+  background: var(--ml-ink);
+  box-shadow: none;
+}
+
+.direction .iconBtn,
+.ownerApp .profileCircle,
+.ownerApp .initials,
+.frequency .ownerApp .initials,
+.uApp .ownerApp .profileCircle {
+  border-radius: var(--ml-radius);
+  background: var(--ml-ink);
+  color: var(--ml-canvas);
+  box-shadow: none;
+}
+
+.direction .voice {
+  border-radius: var(--ml-radius);
+  background: var(--ml-stage);
+  color: var(--ml-stage-ink);
+  box-shadow: none;
+}
+
+.direction dialog {
+  border-radius: var(--ml-radius);
+  border-color: var(--ml-line);
+  background: var(--ml-surface);
+  box-shadow: none;
+}
+
+.direction dialog::backdrop {
+  background: color-mix(in srgb, var(--ml-ink) 40%, transparent);
+  backdrop-filter: none;
+}
+
+.uApp .welcomePanel,
+.uApp .lineStatus,
+.daybreak .dayWelcome,
+.frequency .statusPanel {
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-line);
+  border-radius: var(--ml-radius);
+  box-shadow: none;
+  overflow: visible;
+}
+
+.uApp .welcomePanel .ridge,
+.uApp .lineStatus .ridge,
+.frequency .statusPanel .ridge,
+.ridge,
+.mc-wave,
+.ml-aurora,
+.uIdentity .ml-aurora {
+  display: none;
+}
+
+.daybreak .dayWelcome::before {
+  display: none;
+}
+
+.uApp .welcomePanel,
+.daybreak .dayWelcome {
+  padding: 0 0 20px;
+  background: transparent;
+  border: 0;
+}
+
+.uApp .welcomePanel h1,
+.daybreak .dayWelcome h1,
+.uApp .deskTitle h1,
+.frequency .nightHead h1 {
+  font-size: 28px;
+  line-height: 34px;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+  font-style: normal;
+}
+
+.uApp .welcomePanel em,
+.daybreak .dayWelcome em,
+.uApp .welcomePanel h1 em {
+  font: inherit;
+  font-style: normal;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+.uApp .welcomePanel .samState,
+.daybreak .samState,
+.uApp .lineStatus {
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-line);
+  border-radius: var(--ml-radius);
+  box-shadow: none;
+}
+
+.ownerApp .finishCall,
+.daybreak .samState {
+  border-radius: var(--ml-radius);
+}
+
+.ownerApp .callOutcome,
+.ownerApp .ownerTabs :is(button, a) span,
+.ownerApp .groupTitle span,
+.ownerApp .callFilters span,
+.daybreak .groupTitle span {
+  border-radius: var(--ml-radius);
+  background: color-mix(in srgb, var(--ml-ink) 8%, var(--ml-surface));
+  color: var(--ml-ink);
+}
+
+.ownerApp .ownerTabs :is(button, a)[aria-current="page"],
+.uApp .ownerApp .ownerTabs :is(button, a)[aria-current="page"],
+.frequency .ownerTabs :is(button, a)[aria-current="page"] {
+  color: var(--ml-ink);
+  background: color-mix(in srgb, var(--ml-ink) 6%, var(--ml-surface));
+}
+
+.ownerApp .callFilters,
+.uApp .appearance,
+.frequency .callFilters {
+  border-radius: var(--ml-radius);
+  background: var(--ml-canvas);
+  border: 1px solid var(--ml-line);
+  box-shadow: none;
+}
+
+.ownerApp .callFilters button,
+.uApp .appearance button {
+  border-radius: var(--ml-radius);
+}
+
+.ownerApp .callFilters button[aria-pressed="true"],
+.uApp .appearance button[aria-pressed="true"],
+.uApp .ownerApp .callFilters button[aria-pressed="true"] {
+  background: var(--ml-surface);
+  color: var(--ml-ink);
+  box-shadow: none;
+  border: 1px solid var(--ml-line);
+}
+
+.daybreak .callbackCard,
+.daybreak .callList,
+.daybreak .dayQueue .allDone,
+.uApp .readingPane,
+.frequency .reader,
+.clientProduct .clientPreferences :is(.list, .form-grid, .group:not(:has(.list, .form-grid, .appearance, .btn))) {
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-line);
+  border-radius: var(--ml-radius);
+  box-shadow: none;
+}
+
+.uApp .workDesk .callItem[aria-current="true"],
+.frequency .callList .callItem[aria-current="true"] {
+  background: color-mix(in srgb, var(--ml-ink) 5%, var(--ml-surface));
+  box-shadow: none;
+}
+
+.uApp .callSearch,
+.ownerApp .callSearch {
+  border-radius: var(--ml-radius);
+  border-color: var(--ml-control);
+  background: var(--ml-surface);
+}
+
+.uApp .ownerApp .ownerHead,
+.frequency .ownerHead,
+.daybreak .ownerHead {
+  background: var(--ml-surface);
+  border-color: var(--ml-line);
+}
+
+.uApp .workspaceName > span,
+.frequency .businessIcon,
+.clientProduct .settingIcon {
+  border-radius: var(--ml-radius);
+  background: var(--ml-canvas);
+  color: var(--ml-ink);
+  border: 1px solid var(--ml-line);
+  box-shadow: none;
+}
+
+.ownerApp .stateLight:not([data-paused="true"]),
+.uApp .stateLight:not([data-paused="true"]) {
+  background: var(--ml-live);
+  box-shadow: none;
+}
+
+.direction.uIdentity {
+  background: var(--ml-canvas);
+}
+
+.uIdentity .signCard {
+  width: min(100%, 434px);
+  padding: 32px 28px 28px;
+  border-radius: var(--ml-radius);
+  text-align: left;
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-line);
+  box-shadow: none;
+}
+
+.uIdentity .idTile {
+  display: none;
+}
+
+.uIdentity h1 {
+  font-size: 28px;
+  line-height: 34px;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+}
+
+.uIdentity .addressField,
+.uIdentity .passcode span,
+.uIdentity .action {
+  border-radius: var(--ml-radius);
+  box-shadow: none;
+}
+
+.uIdentity .addressField {
+  background: var(--ml-surface);
+  border-color: var(--ml-control);
+}
+
+.uIdentity .addressField input::placeholder {
+  color: var(--ml-muted);
+  opacity: 1;
+}
+
+.uIdentity .action {
+  background: var(--ml-ink);
+  color: var(--ml-canvas);
+}
+
+.uIdentity .appearance {
+  background: var(--ml-surface);
+}
+
+.liveIdentity .signCard .btn,
+.liveIdentity .accountActions .ml-pill,
+.accountActions .ml-pill,
+.ml-pill {
+  border-radius: var(--ml-radius);
+}
+
+.dp,
+.dp .mc,
+.dp-app {
+  --bg: var(--ml-canvas);
+  --raised: var(--ml-surface);
+  --hover: color-mix(in srgb, var(--ml-ink) 5%, var(--ml-surface));
+  --line: var(--ml-line);
+  --line-2: var(--ml-control);
+  --subtle: var(--ml-muted);
+  --accent: var(--ml-ink);
+  --green: var(--ml-live);
+  --bad: var(--ml-danger);
+  --amber: var(--ml-muted);
+  background: var(--ml-canvas);
+  color: var(--ml-ink);
+}
+
+.mc-rail {
+  background: var(--ml-surface);
+  border-right-color: var(--ml-line);
+}
+
+.mc :is(.dp-btn, .dp-btn-line, .mc-exit, button, a.dp-btn),
+.dp .dp-btn,
+.dp .dp-btn-line,
+.dp .dp-btn-ghost {
+  border-radius: var(--ml-radius);
+}
+
+.mc :focus-visible,
+.dp :focus-visible {
+  outline: 2px solid var(--ml-focus);
+  outline-offset: 3px;
+}
+
+.mc .dp-avatar,
+.mc-onair,
+.mc .mc-wave,
+.mc-error-icon,
+.mc-loading div:nth-child(2),
+.mc-dirty {
+  background: var(--ml-surface);
+  box-shadow: none;
+}
+
+.mc-onair,
+.mc .dp-card,
+.mc-table,
+.mc .dp-run,
+.mc .dp-recent,
+.mc-paper,
+.mc-box,
+.dp .dp-card,
+.dp .dp-detail,
+.dp .dp-calls {
+  border-radius: var(--ml-radius);
+  box-shadow: none;
+}
+
+.mc .dp-dot {
+  border-radius: var(--ml-radius);
+  box-shadow: none;
+}
+
+.mc-rail {
+  width: var(--ml-rail);
+}
+
+.mk-portal {
+  background: var(--ml-canvas);
+  color: var(--ml-ink);
+  min-height: 100dvh;
+}
+
+.mk-portal .pt-pill,
+.mk-portal .ip-pill,
+.mk-portal .pt-card,
+.mk-portal .pt-view,
+.mk-portal .pt-linkbtn {
+  border-radius: var(--ml-radius);
+}
+
+.mk-portal .pt-top,
+.mk-portal .pt-card {
+  background: var(--ml-surface);
+  border-color: var(--ml-line);
+  box-shadow: none;
+}
+
+.auth[data-overlay="true"] {
+  background: var(--ml-canvas);
+}
+
+.auth .auth-in {
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-line);
+  border-radius: var(--ml-radius);
+  box-shadow: none;
+}
+
+@media (max-width: 1000px) {
+  .direction .ownerApp main {
+    padding-bottom: calc(128px + env(safe-area-inset-bottom));
+  }
+
+  .direction .ownerApp .ownerTabs {
+    background: var(--ml-surface);
+    border-top-color: var(--ml-line);
+    box-shadow: none;
+  }
+
+  .direction .ownerTabs :is(button, a)[aria-current="page"] {
+    color: var(--ml-ink);
+  }
+
+  .direction .ownerTabs :is(button, a) span {
+    border-radius: var(--ml-radius);
+    background: var(--ml-ink);
+    color: var(--ml-canvas);
+  }
+}
+
+/* Higher specificity so later Daybreak sheets cannot restore washes, pills or plum fills. */
+.direction.unified.uIdentity,
+.direction.unified.uIdentity.liveIdentity {
+  background: var(--ml-canvas);
+}
+
+.direction.uIdentity .signCard,
+.direction.uIdentity.liveIdentity .signCard {
+  width: min(100%, 434px);
+  padding: 32px 28px 28px;
+  border-radius: var(--ml-radius);
+  text-align: left;
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-line);
+  box-shadow: none;
+}
+
+.direction.uIdentity .signCard h1,
+.direction.uIdentity.liveIdentity .signCard h1 {
+  font-size: 28px;
+  line-height: 34px;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+}
+
+.direction.uIdentity .passcode span,
+.direction.uIdentity .addressField,
+.direction.uIdentity.liveIdentity .field,
+.direction.uIdentity.liveIdentity .code input,
+.direction.uIdentity.liveIdentity .entryDigits input {
+  border-radius: var(--ml-radius);
+  background: var(--ml-surface);
+  border-color: var(--ml-control);
+  box-shadow: none;
+}
+
+.direction.uIdentity .action,
+.direction.uIdentity.liveIdentity .signCard .btn,
+.direction.uIdentity.liveIdentity .accountActions :is(a, button) {
+  border-radius: var(--ml-radius);
+  background: var(--ml-ink);
+  color: var(--ml-canvas);
+  box-shadow: none;
+  transform: none;
+}
+
+.direction.uIdentity.liveIdentity .signCard .btn.light,
+.direction.uIdentity.liveIdentity .accountActions .ml-pill-line {
+  background: transparent;
+  color: var(--ml-ink);
+  border: 1px solid var(--ml-line);
+}
+
+.direction.uApp .appearance,
+.direction.uIdentity .appearance,
+.dp-app .appearance,
+.dp .mc .appearance {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--ml-radius);
+  background: var(--ml-surface);
+  border: 1px solid var(--ml-line);
+  box-shadow: none;
+}
+
+.direction.uApp .appearance button,
+.direction.uIdentity .appearance button,
+.dp-app .appearance button,
+.dp .mc .appearance button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0 8px;
+  border-radius: var(--ml-radius);
+  color: var(--ml-muted);
+  background: transparent;
+  box-shadow: none;
+}
+
+.direction.uApp .appearance button span,
+.direction.uIdentity .appearance button span,
+.dp-app .appearance button span,
+.dp .mc .appearance button span {
+  display: none;
+}
+
+.direction.uApp .appearance button[aria-pressed="true"],
+.direction.uIdentity .appearance button[aria-pressed="true"],
+.dp-app .appearance button[aria-pressed="true"],
+.dp .mc .appearance button[aria-pressed="true"] {
+  background: var(--ml-canvas);
+  color: var(--ml-ink);
+  border: 1px solid var(--ml-line);
+  box-shadow: none;
+}
+
+.direction.uApp .ownerApp .profileCircle,
+.direction.uApp .ownerApp .initials,
+.direction.uApp .ownerApp :is(.lilac, .peach, .rose, .sand, .sage, .sky) {
+  border-radius: var(--ml-radius);
+  background: var(--ml-ink);
+  color: var(--ml-canvas);
+  box-shadow: none;
+}
+
+.direction.uApp .ownerApp .ownerTabs :is(button, a) span,
+.direction.uApp .ownerApp .groupTitle span,
+.direction.uApp .ownerApp .callFilters span,
+.direction.uApp .ownerApp .callOutcome[data-need="true"] {
+  border-radius: var(--ml-radius);
+  background: color-mix(in srgb, var(--ml-ink) 8%, var(--ml-surface));
+  color: var(--ml-ink);
+}
+
+.dp .dp-mark {
+  border-radius: var(--ml-radius);
+  background: var(--ml-ink) !important;
+  color: var(--ml-canvas) !important;
+}
+
+.dp a.dp-btn,
+.dp button.dp-btn,
+.mc a.dp-btn,
+.mc button.dp-btn {
+  background: var(--ml-ink);
+  color: var(--ml-canvas);
+  border-color: var(--ml-ink);
+  border-radius: var(--ml-radius);
+  min-height: 36px;
+}
+
+.dp .dp-error {
+  color: var(--ml-danger);
+  border-color: var(--ml-line);
+  background: var(--ml-surface);
+}
+
+.dp-app .dp-pagehead-actions,
+.dp-app .dp-ownerbar {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 550px) {
+  .direction.uIdentity .signCard,
+  .direction.uIdentity.liveIdentity .signCard {
+    padding: 28px 20px 24px;
+    border-radius: var(--ml-radius);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .direction *,
+  .dp .mc *,
+  .mk-portal * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

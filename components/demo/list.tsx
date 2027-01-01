@@ -3,8 +3,6 @@
 import Link from "next/link"
 import { useState } from "react"
 import { ArrowUpRight, ChevronRight, Plus, Radio, Search, SlidersHorizontal } from "lucide-react"
-import { Ridge } from "@/components/mountline/ridge"
-import { useAppearance } from "@/components/mountline/appearance"
 import { Initials } from "./initials"
 import type { LineState } from "@/lib/demo/line"
 
@@ -47,7 +45,6 @@ export function DemoList({
   failed: boolean
   local: boolean
 }) {
-  const { dark } = useAppearance()
   const [query, search] = useState("")
   const [filter, select] = useState("Current")
   const active = demos.filter((demo) => demo.line === "live")
@@ -70,7 +67,6 @@ export function DemoList({
         </Link>
       </div>
       <section className="mc-onair" aria-label="Shared demo line">
-        <Ridge ink={!dark} />
         <div>
           <p className="mc-caption">
             <Radio size={17} />
